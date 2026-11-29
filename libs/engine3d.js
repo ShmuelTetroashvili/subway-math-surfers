@@ -591,85 +591,130 @@
       return tex;
     }
 
+    function wrapCanvasLines(ctx, text, maxWidth, maxLines = 2) {
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      const lines = [];
+      let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = cur + " " + words[i];
+        if (ctx.measureText(test).width <= maxWidth) {
+          cur = test;
+        } else {
+          lines.push(cur);
+          cur = words[i];
+          if (lines.length === maxLines - 1) {
+            const rest = words.slice(i).join(" ");
+            lines.push(rest);
+            return lines;
+          }
+        }
+      }
+      lines.push(cur);
+      return lines.slice(0, maxLines);
+    }
+
     function makeCardRevealTexture(card) {
-      const c = makeCanvas(512, 640);
+      const W = 560, H = 740;
+      const c = makeCanvas(W, H);
       const ctx = c.getContext("2d");
       const rBorder = (card && card.rarityBorder) || "#FACC15";
       const rBg = (card && card.rarityBg) || "#FEF3C7";
       const rColor = (card && card.rarityColor) || "#B45309";
       const rLabel = (card && card.rarityLabel) || "אגדי";
       const rStars = (card && card.rarityStars) || "★★★★★";
+      const reasonText = (card && (card.earnReason || card.req)) || "הישג חדש נפתח!";
 
       // Radiant metallic outer border
-      const outerGrad = ctx.createLinearGradient(0, 0, 512, 640);
+      const outerGrad = ctx.createLinearGradient(0, 0, W, H);
       outerGrad.addColorStop(0, rBorder);
       outerGrad.addColorStop(0.5, "#FFFFFF");
       outerGrad.addColorStop(1, rColor);
       ctx.fillStyle = outerGrad;
       ctx.beginPath();
-      ctx.roundRect(10, 10, 492, 620, 46);
+      ctx.roundRect(10, 10, W - 20, H - 20, 48);
       ctx.fill();
 
       // Inner card body
-      const innerGrad = ctx.createLinearGradient(0, 28, 0, 612);
+      const innerGrad = ctx.createLinearGradient(0, 28, 0, H - 28);
       innerGrad.addColorStop(0, "#FFFFFF");
-      innerGrad.addColorStop(0.55, rBg);
+      innerGrad.addColorStop(0.58, rBg);
       innerGrad.addColorStop(1, rBorder);
       ctx.fillStyle = innerGrad;
       ctx.beginPath();
-      ctx.roundRect(28, 28, 456, 584, 34);
+      ctx.roundRect(28, 28, W - 56, H - 56, 36);
       ctx.fill();
 
-      // Diagonal holographic shine sheen
-      ctx.fillStyle = "rgba(255,255,255,0.42)";
+      // Soft diagonal holographic sheen
+      ctx.fillStyle = "rgba(255,255,255,0.40)";
       ctx.beginPath();
-      ctx.moveTo(28, 180); ctx.lineTo(310, 28); ctx.lineTo(420, 28); ctx.lineTo(28, 280);
+      ctx.moveTo(28, 210); ctx.lineTo(350, 28); ctx.lineTo(460, 28); ctx.lineTo(28, 320);
       ctx.closePath();
       ctx.fill();
 
       // Rarity ribbon pill at top
       ctx.fillStyle = rColor;
       ctx.beginPath();
-      ctx.roundRect(76, 54, 360, 68, 34);
+      ctx.roundRect(66, 48, W - 132, 68, 34);
       ctx.fill();
       ctx.font = '900 34px Rubik, Heebo, "Segoe UI", Arial, sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(`${rLabel}  ${rStars}`, 256, 89);
+      ctx.fillText(`${rLabel}  ${rStars}`, W * 0.5, 83, W - 160);
 
       // Glowing medallion behind emoji
-      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
       ctx.beginPath();
-      ctx.arc(256, 295, 132, 0, Math.PI * 2);
+      ctx.arc(W * 0.5, 274, 126, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = rBorder;
       ctx.lineWidth = 10;
       ctx.stroke();
 
       // Big crisp card emoji
-      ctx.font = "164px Segoe UI Emoji, Apple Color Emoji, Arial";
-      ctx.fillText((card && card.icon) || "🌟", 256, 308);
+      ctx.font = "154px Segoe UI Emoji, Apple Color Emoji, Arial";
+      ctx.fillText((card && card.icon) || "🌟", W * 0.5, 288);
 
-      // Card title banner at bottom
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      // Dark high-contrast title + earn-reason panel at bottom
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
       ctx.beginPath();
-      ctx.roundRect(48, 468, 416, 114, 24);
+      ctx.roundRect(44, 434, W - 88, 248, 28);
       ctx.fill();
       ctx.strokeStyle = rBorder;
       ctx.lineWidth = 6;
       ctx.stroke();
 
-      ctx.font = '900 40px Rubik, Heebo, "Segoe UI", Arial, sans-serif';
+      // Card title
+      ctx.font = '900 42px Rubik, Heebo, "Segoe UI", Arial, sans-serif';
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillText((card && card.title) || "קלף חדש!", 256, 512, 386);
-      ctx.font = '800 26px Rubik, Heebo, "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = "#FDE047";
-      ctx.fillText("✨ קלף חדש נחשף! ✨", 256, 556, 386);
+      ctx.fillText((card && card.title) || "קלף חדש!", W * 0.5, 488, W - 120);
+
+      // Divider highlight
+      ctx.fillStyle = rBorder;
+      ctx.globalAlpha = 0.65;
+      ctx.fillRect(100, 524, W - 200, 4);
+      ctx.globalAlpha = 1;
+
+      // Clear achievement reason ("על מה הקלף ניתן") wrapped cleanly across 1-2 lines!
+      ctx.font = '800 30px Rubik, Heebo, "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = "#FEF08A";
+      const reasonLines = wrapCanvasLines(ctx, reasonText, W - 130, 2);
+      if (reasonLines.length <= 1) {
+        ctx.fillText(reasonLines[0] || reasonText, W * 0.5, 588, W - 120);
+      } else {
+        ctx.fillText(reasonLines[0], W * 0.5, 566, W - 120);
+        ctx.fillText(reasonLines[1], W * 0.5, 610, W - 120);
+      }
+
+      // Subtle celebration sparkle footer
+      ctx.font = '800 22px Rubik, Heebo, "Segoe UI", Arial, sans-serif';
+      ctx.fillStyle = "#BAE6FD";
+      ctx.fillText("✨ קלף חדש נפתח! ✨", W * 0.5, 654, W - 120);
 
       const tex = new THREE.CanvasTexture(c);
       if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
+      tex.anisotropy = 16;
       tex.needsUpdate = true;
       return tex;
     }
@@ -1680,7 +1725,7 @@
     const bonkDuration = opts.bonkDuration || 1.25;
     const fallTimer = opts.fallTimer || 0;
     const cardTimer = opts.cardCelebrateTimer || 0;
-    const cardObj = opts.celebrateCard || null;
+    const cardElapsed = opts.cardCelebrateElapsed || 0;
 
     // Reset dynamic offsets cleanly each frame before applying active animation state
     rig.bodyPivot.position.set(0, baseLift, 0);
@@ -1692,28 +1737,8 @@
     rig.leftLeg.rotation.set(0, 0, 0);
     rig.rightLeg.rotation.set(0, 0, 0);
 
-    // Toggle & update 3D Floating Card Reveal above character's head
-    if (rig.cardRevealGroup) {
-      if (cardTimer > 0 && cardObj) {
-        rig.cardRevealGroup.visible = true;
-        if (rig.activeCardId !== cardObj.id) {
-          rig.activeCardId = cardObj.id;
-          if (rig.cardFaceMat.map) rig.cardFaceMat.map.dispose();
-          rig.cardFaceMat.map = TexForge.makeCardRevealTexture(cardObj);
-          rig.cardFaceMat.needsUpdate = true;
-          rig.cardEdgeMat.color.set(cardObj.rarityBorder || "#FACC15");
-          rig.cardEdgeMat.emissive.set(cardObj.rarityColor || "#F59E0B");
-          rig.cardHaloMat.color.set(cardObj.rarityBorder || "#FDE047");
-        }
-        const popScale = cardTimer > 1.9 ? Math.min(1, (2.2 - cardTimer) / 0.25) : (cardTimer < 0.25 ? Math.max(0.01, cardTimer / 0.25) : 1);
-        const pulse = 1 + Math.sin(t * 7.5) * 0.06;
-        rig.cardRevealGroup.scale.setScalar(popScale * pulse);
-        rig.cardRevealGroup.position.y = 3.28 + Math.sin(t * 6.0) * 0.16;
-        rig.cardRevealGroup.rotation.y = Math.sin(t * 2.8) * 0.28;
-      } else {
-        rig.cardRevealGroup.visible = false;
-      }
-    }
+    // Keep legacy per-rig card hidden (multi-card stage in SubwayWorld3D renders all cards smoothly!)
+    if (rig.cardRevealGroup) rig.cardRevealGroup.visible = false;
 
     // --- PRIORITY 1: 3RD-STRIKE BUTT FALL (SIT-DOWN ON TRACK!) ---
     if (fallTimer > 0) {
@@ -1750,26 +1775,30 @@
         rig.dizzyGroup.rotation.y += dt * 4.8;
       }
     }
-    // --- PRIORITY 2: NEW CARD REVEAL CELEBRATION DANCE (JUMP & RAISE HANDS TO CARD!) ---
+    // --- PRIORITY 2: SILKY-SMOOTH CARD REVEAL CELEBRATION JUMP & DANCE (WALL-CLOCK SECONDS!) ---
     else if (cardTimer > 0) {
-      const dancePhase = t * 1.65;
-      const jumpArc = Math.abs(Math.sin(dancePhase * 3.2));
-      rig.bodyPivot.position.y = baseLift + jumpArc * 0.58;
-      // Happy side-to-side victory dance wiggle + playful character flair!
-      rig.bodyPivot.rotation.z = Math.sin(dancePhase * 3.2) * 0.16;
-      rig.torso.rotation.y = Math.sin(dancePhase * 3.2) * 0.28;
-      rig.torso.rotation.x = -0.10;
-      // Both arms raised high reaching straight up toward the floating 3D card overhead!
-      rig.leftArm.rotation.z = -2.68 + Math.sin(dancePhase * 6.4) * 0.20;
-      rig.rightArm.rotation.z = 2.68 - Math.sin(dancePhase * 6.4) * 0.20;
-      rig.leftArm.rotation.x = -0.22;
-      rig.rightArm.rotation.x = -0.22;
-      // Joyful alternating dance kick legs
-      rig.leftLeg.rotation.x = Math.sin(dancePhase * 3.2) * 0.55;
-      rig.rightLeg.rotation.x = -Math.sin(dancePhase * 3.2) * 0.55;
-      // Look proudly UP toward the floating card!
-      rig.head.rotation.x = -0.34;
-      rig.head.rotation.y = Math.sin(dancePhase * 3.2) * 0.24;
+      // Uses real seconds (cardElapsed) so jump & wave are silky-smooth (ZERO high-frequency flicker!)
+      const el = cardElapsed;
+      const sway = Math.sin(el * Math.PI * 1.15);
+      // Smooth parabolic jump arc (smooth lift-off, floaty peak, soft landing!)
+      const jumpArc = sway * sway;
+      rig.bodyPivot.position.y = baseLift + jumpArc * 0.46;
+      // Gentle, joyful victory dance sway
+      rig.bodyPivot.rotation.z = sway * 0.085;
+      rig.torso.rotation.y = sway * 0.16;
+      rig.torso.rotation.x = -0.06 - jumpArc * 0.05;
+      // Both arms raised high & smoothly waving toward the floating 3D card(s) overhead!
+      const armWave = Math.sin(el * 4.2) * 0.14;
+      rig.leftArm.rotation.z = -2.62 + armWave;
+      rig.rightArm.rotation.z = 2.62 - armWave;
+      rig.leftArm.rotation.x = -0.18;
+      rig.rightArm.rotation.x = -0.18;
+      // Smooth cheerful mid-air leg kick
+      rig.leftLeg.rotation.x = sway * 0.30;
+      rig.rightLeg.rotation.x = -sway * 0.30;
+      // Look proudly UP toward the revealed card(s)!
+      rig.head.rotation.x = -0.26;
+      rig.head.rotation.y = sway * 0.14;
       if (rig.dizzyGroup) rig.dizzyGroup.visible = false;
     }
     // --- PRIORITY 3: WRONG GATE HEAD BONK & HEAD-RUB ANIMATION ---
@@ -2719,11 +2748,94 @@
       }
     }
 
-    // --- 3D RUNNER CHARACTER ---
+    // --- 3D RUNNER CHARACTER & CAMERA-FACING MULTI-CARD REVEAL STAGE ---
     let runnerRig = null;
     let runnerKey = "";
     let appliedThemeId = "";
     let sleeperScrollZ = 0;
+    let camCelebrateBlend = 0;
+    let smoothCamX = 0;
+
+    // Dedicated world-space Multi-Card Reveal Stage (always faces camera cleanly, supports 1..6 cards side-by-side!)
+    const cardStageGroup = new THREE.Group();
+    cardStageGroup.visible = false;
+    scene.add(cardStageGroup);
+    const MAX_REVEAL_CARDS = 6;
+    const cardStageSlots = [];
+    const cardStageGeo = new THREE.BoxGeometry(1.36, 1.80, 0.06);
+    const cardHaloGeo = new THREE.RingGeometry(0.98, 1.12, 32);
+    for (let i = 0; i < MAX_REVEAL_CARDS; i++) {
+      const slotGroup = new THREE.Group();
+      const edgeMat = matStd("#FACC15", 0.2, 0.72, { emissive: "#F59E0B", emissiveIntensity: 0.45 });
+      const faceMat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false });
+      const backMat = matStd("#1E1B4B", 0.3, 0.4);
+      const mesh = new THREE.Mesh(cardStageGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, backMat]);
+      slotGroup.add(mesh);
+
+      const haloMat = new THREE.MeshBasicMaterial({ color: "#FDE047", transparent: true, opacity: 0.52, side: THREE.DoubleSide, fog: false });
+      const halo = new THREE.Mesh(cardHaloGeo, haloMat);
+      halo.position.z = -0.05;
+      slotGroup.add(halo);
+
+      slotGroup.visible = false;
+      cardStageGroup.add(slotGroup);
+      cardStageSlots.push({ group: slotGroup, edgeMat, faceMat, haloMat, cardKey: "" });
+    }
+
+    function updateCardStage(cards, laneWorldX, timer, elapsed, totalDur, aspect) {
+      if (!cards || !cards.length || timer <= 0) {
+        cardStageGroup.visible = false;
+        return;
+      }
+      cardStageGroup.visible = true;
+      const count = Math.min(cards.length, MAX_REVEAL_CARDS);
+
+      // Smooth ease-out-back pop in (0..0.34s) & smooth ease-out fade shrink (last 0.28s)
+      let pop = 1;
+      if (elapsed < 0.34) {
+        const u = Math.max(0, Math.min(1, elapsed / 0.34));
+        const c1 = 1.35, c3 = c1 + 1;
+        pop = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+      } else if (timer < 0.28) {
+        const u = Math.max(0, Math.min(1, timer / 0.28));
+        pop = u * u * (3 - 2 * u);
+      }
+
+      // Fit 1..6 cards side-by-side cleanly inside both desktop & mobile portrait viewports!
+      const isPortrait = aspect < 0.85;
+      let cardScale = count === 1 ? 1.06 : (count === 2 ? 0.96 : (count === 3 ? 0.86 : Math.max(0.56, 2.55 / count)));
+      if (isPortrait) {
+        cardScale *= count === 1 ? 0.92 : Math.min(0.86, 2.25 / (count * 1.12));
+      }
+      const spacing = 1.54 * cardScale;
+      const startX = -((count - 1) * spacing) * 0.5;
+
+      cardStageGroup.position.set(laneWorldX, 3.22, 0.08);
+      for (let i = 0; i < MAX_REVEAL_CARDS; i++) {
+        const slot = cardStageSlots[i];
+        if (i < count) {
+          const card = cards[i];
+          const key = `${card.id}|${card.earnReason || card.req || ""}`;
+          if (slot.cardKey !== key) {
+            slot.cardKey = key;
+            if (slot.faceMat.map) slot.faceMat.map.dispose();
+            slot.faceMat.map = TexForge.makeCardRevealTexture(card);
+            slot.faceMat.needsUpdate = true;
+            slot.edgeMat.color.set(card.rarityBorder || "#FACC15");
+            slot.edgeMat.emissive.set(card.rarityColor || "#F59E0B");
+            slot.haloMat.color.set(card.rarityBorder || "#FDE047");
+          }
+          slot.group.visible = true;
+          const relIdx = i - (count - 1) * 0.5;
+          const gentleFloat = Math.sin(elapsed * 2.5 + i * 0.85) * 0.065;
+          slot.group.position.set(startX + i * spacing, gentleFloat, -Math.abs(relIdx) * 0.14);
+          slot.group.rotation.y = -relIdx * 0.09 + Math.sin(elapsed * 1.6 + i) * 0.04;
+          slot.group.scale.setScalar(Math.max(0.01, cardScale * pop));
+        } else {
+          slot.group.visible = false;
+        }
+      }
+    }
 
     function syncTheme(theme, turboActive) {
       if (appliedThemeId !== theme.id) {
@@ -2894,27 +3006,32 @@
         if (cg.position.x > 85) cg.position.x = -85;
       }
 
-      // Position & Animate 3D Runner Character (with Head Bonk, 3rd-Strike Butt Fall & 2.2s Card Reveal Dance!)
+      // Position & Animate 3D Runner Character (with Head Bonk, 3rd-Strike Butt Fall & Silky-Smooth Card Reveal!)
       const laneWorldX = (runner.visualLane - 1) * 2.55;
-      const hopY = runner.hopTimer > 0 ? Math.sin((runner.hopTimer / 0.22) * Math.PI) * 1.15 : 0;
+      const hopY = runner.hopTimer > 0 && !(runner.cardCelebrateTimer > 0) ? Math.sin((runner.hopTimer / 0.22) * Math.PI) * 1.15 : 0;
       const lean = (runner.lane - runner.visualLane) * 0.42 + (runner.stumbleTimer > 0 && !(runner.bonkTimer > 0) ? Math.sin(runner.stumbleTimer * 35) * 0.22 : 0);
+      const celTimer = runner.cardCelebrateTimer || 0;
+      const celElapsed = runner.cardCelebrateElapsed || 0;
+      const celDur = runner.cardCelebrateDuration || 2.6;
+      const celCards = Array.isArray(runner.celebrateCards) ? runner.celebrateCards : [];
 
       if (runnerRig) {
         runnerRig.root.position.set(laneWorldX, hopY, 0);
-        // Smoothly spin to show character's joyful face & raised hands during new-card celebration!
+        // Smooth ease-in-out spin toward camera during new-card celebration!
         let targetYaw = Math.PI - lean * 0.65;
-        if (runner.cardCelebrateTimer > 0) {
-          const cDur = 2.2;
-          const elapsed = cDur - runner.cardCelebrateTimer;
-          const faceBlend = elapsed < 0.25 ? elapsed / 0.25 : (runner.cardCelebrateTimer < 0.25 ? runner.cardCelebrateTimer / 0.25 : 1);
-          targetYaw = Math.PI * (1 - faceBlend); // 0 = facing camera so you see the happy jump & raised arms!
+        if (celTimer > 0) {
+          const inB = Math.min(1, celElapsed / 0.32);
+          const outB = Math.min(1, celTimer / 0.32);
+          const rawB = Math.min(inB, outB);
+          const faceBlend = rawB * rawB * (3 - 2 * rawB);
+          targetYaw = Math.PI * (1 - faceBlend); // 0 = facing camera cleanly!
         } else if (runner.fallTimer > 0) {
           targetYaw = Math.PI * 0.22; // Slight 3/4 angle so the funny butt-sit fall & legs out are super clear!
         } else if (runner.bonkTimer > 0) {
           targetYaw = Math.PI * 0.72; // Slight turn so you clearly see the hand rubbing the forehead!
         }
-        runnerRig.root.rotation.y += (targetYaw - runnerRig.root.rotation.y) * Math.min(1, dt * 12);
-        runnerRig.root.rotation.z = runner.cardCelebrateTimer > 0 || runner.fallTimer > 0 ? 0 : -lean * 0.35;
+        runnerRig.root.rotation.y += (targetYaw - runnerRig.root.rotation.y) * Math.min(1, dt * 10);
+        runnerRig.root.rotation.z = celTimer > 0 || runner.fallTimer > 0 ? 0 : -lean * 0.35;
 
         animateCharacter3D(runnerRig, dt, {
           time: runner.runCycle,
@@ -2925,29 +3042,49 @@
           bonkTimer: runner.bonkTimer || 0,
           bonkDuration: 1.25,
           fallTimer: runner.fallTimer || 0,
-          cardCelebrateTimer: runner.cardCelebrateTimer || 0,
-          celebrateCard: runner.celebrateCard || null
+          cardCelebrateTimer: celTimer,
+          cardCelebrateElapsed: celElapsed
         });
       }
+
+      // Update Camera-Facing Multi-Card 3D Reveal Stage above character's head!
+      updateCardStage(celCards, laneWorldX, celTimer, celElapsed, celDur, camera.aspect);
 
       // Active lane carpet follows selected lane smoothly
       laneCarpet.position.x += ((runner.lane - 1) * 2.55 - laneCarpet.position.x) * Math.min(1, dt * 16);
 
-      // Dynamic Subway Surfers Chase Camera + Shake + Turbo FOV kick + Card Reveal Framing
-      const shakeX = runner.shakeTime > 0 ? (Math.random() - 0.5) * runner.shakeAmp * 0.08 : 0;
-      const shakeY = runner.shakeTime > 0 ? (Math.random() - 0.5) * runner.shakeAmp * 0.08 : 0;
-      const targetCamX = laneWorldX * 0.52;
-      camera.position.x += (targetCamX - camera.position.x) * Math.min(1, dt * 9);
+      // Smooth Cinematic Close-Up Camera Blend (fills screen with jumping character + all revealed cards!)
+      const wantZoom = celTimer > 0.22 ? 1 : 0;
+      camCelebrateBlend += (wantZoom - camCelebrateBlend) * Math.min(1, dt * 5.8);
+      if (Math.abs(camCelebrateBlend - wantZoom) < 0.002) camCelebrateBlend = wantZoom;
+      const zb = camCelebrateBlend * camCelebrateBlend * (3 - 2 * camCelebrateBlend);
+
+      const allowShake = zb < 0.08 && runner.shakeTime > 0;
+      const shakeX = allowShake ? (Math.random() - 0.5) * runner.shakeAmp * 0.08 : 0;
+      const shakeY = allowShake ? (Math.random() - 0.5) * runner.shakeAmp * 0.08 : 0;
+
+      const normalCamX = laneWorldX * 0.52;
+      const targetCamX = normalCamX + (laneWorldX - normalCamX) * zb;
+      smoothCamX += (targetCamX - smoothCamX) * Math.min(1, dt * 9);
+      camera.position.x = smoothCamX;
+
       const baseFov = camera.aspect < 0.85 ? 64 : 52;
-      const targetFov = runner.turboTimer > 0 ? baseFov + 5 : baseFov;
+      const targetFov = runner.turboTimer > 0 && zb < 0.2 ? baseFov + 5 : baseFov;
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
         camera.updateProjectionMatrix();
       }
-      const celebrating = (runner.cardCelebrateTimer || 0) > 0;
-      camera.position.y = (celebrating ? 4.35 : 4.65) + shakeY;
-      camera.position.z = celebrating ? 7.85 : 7.45;
-      camera.lookAt(camera.position.x * 0.65 + shakeX, celebrating ? 2.15 : 1.55, -22);
+
+      const multiExtraZ = celCards.length >= 3 ? 0.55 : (celCards.length === 2 ? 0.20 : 0);
+      const closeY = camera.aspect < 0.85 ? 2.50 : 2.38;
+      const closeZ = (camera.aspect < 0.85 ? 5.65 : 5.15) + multiExtraZ;
+      camera.position.y = (4.65 + (closeY - 4.65) * zb) + shakeY;
+      camera.position.z = 7.45 + (closeZ - 7.45) * zb;
+
+      const lookX = (camera.position.x * 0.65) + (laneWorldX - camera.position.x * 0.65) * zb + shakeX;
+      const lookY = 1.55 + (2.28 - 1.55) * zb;
+      const lookZ = -22 + (0 - -22) * zb;
+      camera.lookAt(lookX, lookY, lookZ);
 
       // Update 3D Gate Position & Instant High-DPI Answer Plaques
       syncGateTextures(runner.gate, runner.lane);

@@ -3093,17 +3093,24 @@
 
       function syncStickers(announce = true) {
         const p = session.profile;
+        const newlyUnlocked = [];
         for (const b of STICKER_BADGES) {
           if (b.isEasterEgg) continue; // Easter eggs unlock ONLY through their special trigger
           if (typeof b.check === "function" && b.check(p) && !p.unlockedStickers.includes(b.id)) {
             p.unlockedStickers.push(b.id);
-            if (announce) {
-              const rar = getCardRarity(b);
-              showToast(`🎉 קלף ${rar.label} (${rar.stars}) נפתח: ${b.icon} ${b.title}!`, 2800, true);
-              if (typeof Runner !== "undefined" && Runner.running && !Runner.ending) {
-                Runner.triggerCardCelebration(b);
-              }
-            }
+            newlyUnlocked.push(b);
+          }
+        }
+        if (announce && newlyUnlocked.length > 0) {
+          if (newlyUnlocked.length === 1) {
+            const b = newlyUnlocked[0];
+            const rar = getCardRarity(b);
+            showToast(`🎉 קלף ${rar.label} (${rar.stars}) נפתח: ${b.icon} ${b.title}!`, 2800, true);
+          } else {
+            showToast(`🎉 נפתחו ${newlyUnlocked.length} קלפים חדשים יחד!`, 3200, true);
+          }
+          if (typeof Runner !== "undefined" && Runner.running && !Runner.ending) {
+            Runner.triggerCardCelebration(newlyUnlocked);
           }
         }
       }
@@ -5850,8 +5857,9 @@
         bonkTimer: 0,
         fallTimer: 0,
         cardCelebrateTimer: 0,
-        celebrateCard: null,
-        cardCelebrateQueue: [],
+        cardCelebrateElapsed: 0,
+        cardCelebrateDuration: 2.6,
+        celebrateCards: [],
         shakeTime: 0,
         shakeAmp: 0,
         runCycle: 0,
@@ -5973,8 +5981,9 @@
           this.bonkTimer = 0;
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
-          this.celebrateCard = null;
-          this.cardCelebrateQueue = [];
+          this.cardCelebrateElapsed = 0;
+          this.cardCelebrateDuration = 2.6;
+          this.celebrateCards = [];
           this.shakeTime = 0;
           this.runCycle = 0;
           this.trackOffset = 0;
@@ -6109,8 +6118,9 @@
           this.bonkTimer = 0;
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
-          this.celebrateCard = null;
-          this.cardCelebrateQueue = [];
+          this.cardCelebrateElapsed = 0;
+          this.cardCelebrateDuration = 2.6;
+          this.celebrateCards = [];
           if (els.skyBannerOverlay) els.skyBannerOverlay.style.opacity = "0";
           if (els.worldFlashOverlay) els.worldFlashOverlay.style.opacity = "0";
           if (this.gameOverTimeoutId) {
@@ -6401,28 +6411,58 @@
           this.rafId = requestAnimationFrame(t => this.loop(t));
         },
 
-        triggerCardCelebration(card) {
-          if (!card || !this.running || this.ending) return;
-          const rar = getCardRarity(card);
-          const payload = {
-            id: card.id,
-            icon: card.icon,
-            title: card.title,
-            rarityLabel: card.isEasterEgg ? "אגדי סודי" : rar.label,
-            rarityStars: rar.stars,
-            rarityColor: rar.color,
-            rarityBg: rar.bg,
-            rarityBorder: rar.border
-          };
-          if (this.cardCelebrateTimer > 0) {
-            this.cardCelebrateQueue.push(payload);
-            return;
+        triggerCardCelebration(cardsOrCard) {
+          if (!cardsOrCard || !this.running || this.ending) return;
+          const list = Array.isArray(cardsOrCard) ? cardsOrCard : [cardsOrCard];
+          const payloads = [];
+          for (const card of list) {
+            if (!card) continue;
+            const rar = getCardRarity(card);
+            payloads.push({
+              id: card.id,
+              icon: card.icon,
+              title: card.title,
+              earnReason: card.isEasterEgg ? (card.adminHowTo || "גילית סוד נדיר במשחק!") : card.req,
+              rarityLabel: card.isEasterEgg ? "אגדי סודי" : rar.label,
+              rarityStars: rar.stars,
+              rarityColor: rar.color,
+              rarityBg: rar.bg,
+              rarityBorder: rar.border
+            });
           }
-          this.celebrateCard = payload;
-          this.cardCelebrateTimer = 2.2;
+          if (!payloads.length) return;
+
+          // Merge all simultaneously/concurrently unlocked cards side-by-side!
+          const existingIds = new Set(this.celebrateCards.map(c => c.id));
+          for (const p of payloads) {
+            if (!existingIds.has(p.id)) {
+              this.celebrateCards.push(p);
+              existingIds.add(p.id);
+            }
+          }
+
+          const totalCount = this.celebrateCards.length;
+          const dur = totalCount >= 2 ? 3.4 : 2.6;
+          if (this.cardCelebrateTimer <= 0) {
+            this.cardCelebrateElapsed = 0;
+            this.cardCelebrateDuration = dur;
+            this.cardCelebrateTimer = dur;
+          } else {
+            this.cardCelebrateTimer = Math.max(this.cardCelebrateTimer, dur - 0.3);
+            this.cardCelebrateDuration = this.cardCelebrateElapsed + this.cardCelebrateTimer;
+          }
+
+          // Cancel gate impact shake so the cinematic close-up jump is 100% velvety-smooth!
+          this.shakeTime = 0;
+          this.hopTimer = 0;
           playSFX("milestone");
           this.spawnBurst(this.w * 0.5, this.h * 0.42, 34);
-          this.addSkyPopup(`🃏 קלף ${payload.rarityLabel} (${payload.rarityStars}): ${payload.icon} ${payload.title}!`, rar.color, true);
+          if (totalCount === 1) {
+            const p = this.celebrateCards[0];
+            this.addSkyPopup(`🃏 קלף ${p.rarityLabel} (${p.rarityStars}): ${p.icon} ${p.title}!`, p.rarityColor, true);
+          } else {
+            this.addSkyPopup(`🃏✨ נחשפו ${totalCount} קלפים חדשים יחד!`, "#6D28D9", true);
+          }
         },
 
         update(dt) {
@@ -6443,11 +6483,11 @@
             speed = Math.max(speed, 44);
           }
 
-          // Slow-motion (~2.2s) when a new card is revealed so character jumps & dances reaching up to the card!
+          // Smooth slow-motion during new-card celebration so the full-screen jump & cards overhead shine!
           if (this.cardCelebrateTimer > 0 && !this.ending) {
-            speed *= 0.22;
-            // Safety cushion: never let an unresolved gate collide while celebrating a card!
-            if (this.gate && !this.gate.resolved && this.gate.z < 20) speed = 0;
+            speed *= 0.16;
+            // Safety cushion: never let an unresolved gate collide while celebrating card(s)!
+            if (this.gate && !this.gate.resolved && this.gate.z < 24) speed = 0;
           } else if (this.bonkTimer > 0 && !this.ending) {
             // Brief slowdown while rubbing head after a wrong gate bonk
             speed *= 0.38;
@@ -6467,16 +6507,11 @@
           if (this.bonkTimer > 0) this.bonkTimer = Math.max(0, this.bonkTimer - dt);
           if (this.ending && this.fallTimer > 0) this.fallTimer += dt;
           if (this.cardCelebrateTimer > 0) {
+            this.cardCelebrateElapsed += dt;
             this.cardCelebrateTimer = Math.max(0, this.cardCelebrateTimer - dt);
             if (this.cardCelebrateTimer <= 0) {
-              if (this.cardCelebrateQueue.length > 0 && !this.ending) {
-                this.celebrateCard = this.cardCelebrateQueue.shift();
-                this.cardCelebrateTimer = 2.2;
-                playSFX("milestone");
-                this.spawnBurst(this.w * 0.5, this.h * 0.42, 28);
-              } else {
-                this.celebrateCard = null;
-              }
+              this.celebrateCards = [];
+              this.cardCelebrateElapsed = 0;
             }
           }
           if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
@@ -6759,7 +6794,8 @@
               this.ending = true;
               this.bonkTimer = 0;
               this.cardCelebrateTimer = 0;
-              this.celebrateCard = null;
+              this.cardCelebrateElapsed = 0;
+              this.celebrateCards = [];
               this.fallTimer = 0.001; // Full funny sit-down / butt-fall animation + dizzy stars!
               this.gameOverTimeoutId = setTimeout(() => this.finishRun(), 1850);
             } else {
