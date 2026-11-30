@@ -719,6 +719,134 @@
       return tex;
     }
 
+    function getCharacterStyleMaps(avatarId, mainHex) {
+      const key = `charStyle_${avatarId}_${mainHex}`;
+      if (cache.has(key)) return cache.get(key);
+      const S = 256;
+      const cA = makeCanvas(S, S);
+      const ctxA = cA.getContext("2d");
+      const cB = makeCanvas(S, S);
+      const ctxB = cB.getContext("2d");
+
+      // Cheerful stylized Brawl-Stars toy gradient base (bright top highlight -> rich mid -> warm shaded bottom)
+      const grad = ctxA.createLinearGradient(0, 0, 0, S);
+      grad.addColorStop(0.0, "#FFFFFF");
+      grad.addColorStop(0.18, mainHex);
+      grad.addColorStop(0.82, mainHex);
+      grad.addColorStop(1.0, "#0F172A");
+      ctxA.fillStyle = mainHex;
+      ctxA.fillRect(0, 0, S, S);
+      ctxA.globalAlpha = 0.20;
+      ctxA.fillStyle = grad;
+      ctxA.fillRect(0, 0, S, S);
+      ctxA.globalAlpha = 1;
+
+      ctxB.fillStyle = "#808080";
+      ctxB.fillRect(0, 0, S, S);
+
+      if (avatarId === "dragon") {
+        // Friendly rounded painted cartoon dragon scales!
+        for (let row = 0; row < 12; row++) {
+          const y = row * 24;
+          const ox = (row % 2) * 16;
+          for (let col = -1; col < 10; col++) {
+            const x = col * 32 + ox;
+            ctxA.strokeStyle = "rgba(6, 78, 59, 0.24)";
+            ctxA.lineWidth = 3;
+            ctxA.beginPath();
+            ctxA.arc(x, y, 15, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctxA.stroke();
+            ctxA.fillStyle = "rgba(167, 243, 208, 0.16)";
+            ctxA.beginPath();
+            ctxA.arc(x, y - 3, 9, 0, Math.PI * 2);
+            ctxA.fill();
+
+            ctxB.fillStyle = "#B4B4B4";
+            ctxB.beginPath();
+            ctxB.arc(x, y, 12, 0, Math.PI * 2);
+            ctxB.fill();
+          }
+        }
+      } else if (avatarId === "owl") {
+        // Painted cartoon scalloped feathers!
+        for (let row = 0; row < 10; row++) {
+          const y = row * 28;
+          const ox = (row % 2) * 18;
+          for (let col = -1; col < 9; col++) {
+            const x = col * 36 + ox;
+            ctxA.fillStyle = row % 2 === 0 ? "rgba(237, 233, 254, 0.16)" : "rgba(76, 29, 149, 0.15)";
+            ctxA.beginPath();
+            ctxA.arc(x, y, 14, 0, Math.PI);
+            ctxA.fill();
+            ctxB.fillStyle = "#A4A4A4";
+            ctxB.beginPath();
+            ctxB.arc(x, y, 12, 0, Math.PI);
+            ctxB.fill();
+          }
+        }
+      } else if (avatarId === "unicorn") {
+        // Magical pearlescent pastel vinyl shimmer + painted stars!
+        const rGrad = ctxA.createLinearGradient(0, 0, S, S);
+        rGrad.addColorStop(0, "rgba(244, 114, 182, 0.18)");
+        rGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.15)");
+        rGrad.addColorStop(1, "rgba(192, 132, 252, 0.18)");
+        ctxA.fillStyle = rGrad;
+        ctxA.fillRect(0, 0, S, S);
+        for (let i = 0; i < 24; i++) {
+          const sx = ((i * 67) % 230) + 12;
+          const sy = ((i * 97) % 230) + 12;
+          ctxA.fillStyle = i % 2 === 0 ? "rgba(250, 204, 21, 0.35)" : "rgba(244, 114, 182, 0.32)";
+          ctxA.beginPath();
+          ctxA.arc(sx, sy, 3.2, 0, Math.PI * 2);
+          ctxA.fill();
+        }
+      } else if (avatarId === "astronaut") {
+        // Crisp toy spacesuit quilted panel seams!
+        ctxA.strokeStyle = "rgba(100, 116, 139, 0.25)";
+        ctxA.lineWidth = 3;
+        ctxB.strokeStyle = "#484848";
+        ctxB.lineWidth = 4;
+        for (let p = 32; p < S; p += 64) {
+          ctxA.beginPath(); ctxA.moveTo(0, p); ctxA.lineTo(S, p); ctxA.stroke();
+          ctxB.beginPath(); ctxB.moveTo(0, p); ctxB.lineTo(S, p); ctxB.stroke();
+          ctxA.beginPath(); ctxA.moveTo(p, 0); ctxA.lineTo(p, S); ctxA.stroke();
+          ctxB.beginPath(); ctxB.moveTo(p, 0); ctxB.lineTo(p, S); ctxB.stroke();
+        }
+      } else if (avatarId === "cat") {
+        // Sleek woven shinobi fabric diamond pattern!
+        ctxA.strokeStyle = "rgba(129, 140, 248, 0.18)";
+        ctxA.lineWidth = 2;
+        ctxB.strokeStyle = "#9E9E9E";
+        ctxB.lineWidth = 2;
+        for (let i = -S; i < S * 2; i += 28) {
+          ctxA.beginPath(); ctxA.moveTo(i, 0); ctxA.lineTo(i + S, S); ctxA.stroke();
+          ctxA.beginPath(); ctxA.moveTo(i, S); ctxA.lineTo(i + S, 0); ctxA.stroke();
+          ctxB.beginPath(); ctxB.moveTo(i, 0); ctxB.lineTo(i + S, S); ctxB.stroke();
+        }
+      } else {
+        // Soft painted plush toy strokes for Fox, Lion, Panda, Penguin!
+        for (let i = 0; i < 160; i++) {
+          const fx = (i * 53) % S;
+          const fy = (i * 89) % S;
+          ctxA.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.11)" : "rgba(15,23,42,0.06)";
+          ctxA.beginPath();
+          ctxA.ellipse(fx, fy, 4, 11, 0.08, 0, Math.PI * 2);
+          ctxA.fill();
+          ctxB.fillStyle = i % 2 === 0 ? "#969696" : "#6E6E6E";
+          ctxB.beginPath();
+          ctxB.ellipse(fx, fy, 3, 9, 0.08, 0, Math.PI * 2);
+          ctxB.fill();
+        }
+      }
+
+      const out = {
+        map: finalize(cA, 1, 1, true),
+        bumpMap: finalize(cB, 1, 1, false)
+      };
+      cache.set(key, out);
+      return out;
+    }
+
     return {
       getBallastTexture,
       getBallastBumpTexture,
@@ -731,9 +859,17 @@
       getBuildingTexture,
       makeGateSignTexture,
       makePowerUpIconTexture,
-      makeCardRevealTexture
+      makeCardRevealTexture,
+      getCharacterStyleMaps
     };
   })();
+
+  const assetListeners = new Set();
+  function notifyAssetChange() {
+    assetListeners.forEach(fn => {
+      try { fn(); } catch (_) {}
+    });
+  }
 
   /* ==========================================================================
      1B. REAL HDRI IBL ENVIRONMENT MANAGER (PMREM + INSTANT ROOM FALLBACK)
@@ -781,6 +917,7 @@
             for (const t of targets) {
               applyTextureToTarget(t, tex);
             }
+            notifyAssetChange();
           },
           undefined,
           (err) => {
@@ -847,29 +984,6 @@
         fall: "Death",
         tricks: ["Wave", "ThumbsUp", "Dance", "Jump"]
       }
-    },
-    fox: {
-      url: "assets/models/Fox.glb",
-      targetHeight: 1.28,
-      yawOffset: 0,
-      torsoAnchor: [0, 0.34, -0.06],
-      torsoScale: 0.78,
-      headAnchor: [0, 0.96, 0.64],
-      headScale: 0.64,
-      envMapIntensity: 1.15,
-      runTimeScale: 1.22,
-      isQuadruped: true,
-      clips: {
-        idle: "Survey",
-        run: "Run",
-        walk: "Walk",
-        jump: "Run",
-        cheer: "Run",
-        celebrate: "Survey",
-        zap: "Survey",
-        fall: "Survey",
-        tricks: ["Walk", "Run"]
-      }
     }
   };
 
@@ -904,6 +1018,7 @@
             -center.z * normScale
           );
           cache.set(avatarId, { gltf, cfg, normScale, normOffset });
+          notifyAssetChange();
         },
         undefined,
         (err) => {
@@ -1032,13 +1147,34 @@
     return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
   }
 
-  function matHero(color, roughness = 0.36, metalness = 0.06, extra = {}) {
+  function matHero(color, roughness = 0.34, metalness = 0.06, extra = {}) {
     return new THREE.MeshPhysicalMaterial({
       color,
       roughness,
       metalness,
-      clearcoat: 0.28,
-      clearcoatRoughness: 0.38,
+      clearcoat: 0.48,
+      clearcoatRoughness: 0.26,
+      sheen: 0.32,
+      sheenRoughness: 0.58,
+      envMapIntensity: 1.30,
+      ...extra
+    });
+  }
+
+  function matToyBody(avatarId, colorHex, roughness = 0.34, metalness = 0.05, extra = {}) {
+    const maps = TexForge.getCharacterStyleMaps(avatarId, colorHex);
+    return new THREE.MeshPhysicalMaterial({
+      color: "#FFFFFF",
+      map: maps.map,
+      bumpMap: maps.bumpMap,
+      bumpScale: 0.018,
+      roughness,
+      metalness,
+      clearcoat: 0.50,
+      clearcoatRoughness: 0.26,
+      sheen: 0.35,
+      sheenRoughness: 0.55,
+      envMapIntensity: 1.32,
       ...extra
     });
   }
@@ -1060,38 +1196,76 @@
 
   function makeSneaker(mainHex, soleHex = "#FFFFFF", accentHex = "#FACC15") {
     const g = new THREE.Group();
-    const sole = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.07, 0.42),
-      matStd(soleHex, 0.65, 0.02)
+    // Chunky Subway Surfers rubber outsole + white cushioned midsole
+    const outsole = new THREE.Mesh(
+      new THREE.BoxGeometry(0.255, 0.032, 0.44),
+      matHero(accentHex, 0.42, 0.08)
     );
-    sole.position.set(0, 0.035, 0.07);
+    outsole.position.set(0, 0.016, 0.075);
+    outsole.castShadow = true;
+    g.add(outsole);
+
+    const sole = new THREE.Mesh(
+      new THREE.BoxGeometry(0.25, 0.055, 0.43),
+      matHero(soleHex, 0.42, 0.02)
+    );
+    sole.position.set(0, 0.055, 0.075);
     sole.castShadow = true;
     g.add(sole);
 
     const upper = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.115, 0.14, 8, 16),
-      matStd(mainHex, 0.4, 0.08)
+      new THREE.CapsuleGeometry(0.12, 0.15, 10, 18),
+      matHero(mainHex, 0.30, 0.08)
     );
     upper.rotation.x = Math.PI * 0.5;
-    upper.position.set(0, 0.11, 0.08);
-    upper.scale.set(1.02, 1.0, 0.85);
+    upper.position.set(0, 0.125, 0.08);
+    upper.scale.set(1.04, 1.0, 0.88);
     upper.castShadow = true;
     g.add(upper);
 
+    // Glossy white toy toe-cap
     const toeCap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.115, 16, 12),
-      matStd(soleHex, 0.45, 0.04)
+      new THREE.SphereGeometry(0.12, 18, 14),
+      matHero(soleHex, 0.24, 0.04)
     );
-    toeCap.position.set(0, 0.095, 0.22);
-    toeCap.scale.set(1.0, 0.72, 0.88);
+    toeCap.position.set(0, 0.105, 0.23);
+    toeCap.scale.set(1.02, 0.72, 0.90);
     g.add(toeCap);
 
-    const stripe = new THREE.Mesh(
-      new THREE.BoxGeometry(0.245, 0.035, 0.16),
-      matStd(accentHex, 0.35, 0.15)
+    // Raised sporty sneaker tongue + 2 sculpted crisp white laces!
+    const tongue = new THREE.Mesh(
+      new THREE.BoxGeometry(0.13, 0.11, 0.04),
+      matHero(accentHex, 0.35, 0.08)
     );
-    stripe.position.set(0, 0.11, 0.06);
+    tongue.position.set(0, 0.21, 0.08);
+    tongue.rotation.x = -0.35;
+    g.add(tongue);
+
+    [0.12, 0.18].forEach(lz => {
+      const lace = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.016, 0.11, 6, 10),
+        matStd("#FFFFFF", 0.45, 0.02)
+      );
+      lace.rotation.z = Math.PI * 0.5;
+      lace.position.set(0, 0.19 - (lz - 0.12) * 0.35, lz);
+      g.add(lace);
+    });
+
+    // Side speed stripe + padded ankle collar
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.258, 0.04, 0.17),
+      matHero(accentHex, 0.28, 0.16)
+    );
+    stripe.position.set(0, 0.125, 0.06);
     g.add(stripe);
+
+    const collar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.105, 0.032, 10, 18),
+      matHero(soleHex, 0.42, 0.04)
+    );
+    collar.rotation.x = Math.PI * 0.5;
+    collar.position.set(0, 0.215, 0.0);
+    g.add(collar);
     return g;
   }
 
@@ -1136,34 +1310,42 @@
       eyeSocket.position.set(ex, y, z);
 
       const sclera = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 18, 16),
-        matStd(scleraCol, 0.16, 0.02)
+        new THREE.SphereGeometry(r * 1.08, 20, 18),
+        new THREE.MeshPhysicalMaterial({ color: scleraCol, roughness: 0.08, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.1 })
       );
-      sclera.scale.set(0.95, 1.08, 0.65);
+      sclera.scale.set(0.96, 1.12, 0.65);
       eyeSocket.add(sclera);
 
       const pupilGroup = new THREE.Group();
-      pupilGroup.position.set(0, 0, r * 0.42);
-      const pupil = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.62, 16, 14),
-        matStd(irisCol, 0.08, 0.12)
+      pupilGroup.position.set(0, 0, r * 0.46);
+      const irisRing = new THREE.Mesh(
+        new THREE.SphereGeometry(r * 0.70, 18, 14),
+        new THREE.MeshPhysicalMaterial({ color: irisCol, roughness: 0.12, metalness: 0.12, clearcoat: 0.95 })
       );
-      pupil.scale.set(1, 1.08, 0.5);
+      irisRing.scale.set(1, 1.10, 0.48);
+      pupilGroup.add(irisRing);
+
+      const pupil = new THREE.Mesh(
+        new THREE.SphereGeometry(r * 0.42, 14, 12),
+        matStd("#090D16", 0.06, 0.15)
+      );
+      pupil.scale.set(1, 1.08, 0.45);
+      pupil.position.set(0, 0, r * 0.16);
       pupilGroup.add(pupil);
 
-      // Dual glossy catchlights for Pixar/Subway Surfers life!
+      // Dual glossy catchlights for Pixar / Brawl Stars life!
       const shine1 = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.22, 10, 10),
+        new THREE.SphereGeometry(r * 0.24, 10, 10),
         new THREE.MeshBasicMaterial({ color: "#FFFFFF" })
       );
-      shine1.position.set(-r * 0.22, r * 0.26, r * 0.26);
+      shine1.position.set(-r * 0.22, r * 0.28, r * 0.34);
       pupilGroup.add(shine1);
 
       const shine2 = new THREE.Mesh(
-        new THREE.SphereGeometry(r * 0.11, 8, 8),
+        new THREE.SphereGeometry(r * 0.12, 8, 8),
         new THREE.MeshBasicMaterial({ color: "#FFFFFF" })
       );
-      shine2.position.set(r * 0.22, -r * 0.18, r * 0.26);
+      shine2.position.set(r * 0.22, -r * 0.18, r * 0.34);
       pupilGroup.add(shine2);
 
       eyeSocket.add(pupilGroup);
@@ -1340,7 +1522,7 @@
     } else {
       const torsoMesh = new THREE.Mesh(
         makeLatheTorso(1.0),
-        matHero(pal.main, 0.38, 0.05)
+        matToyBody(avatarId, pal.main, 0.34, 0.05)
       );
       torsoMesh.scale.set(1.02, 1.0, 0.88);
       torsoMesh.castShadow = true;
@@ -1350,7 +1532,7 @@
       if (avatarId !== "cat" && avatarId !== "astronaut") {
         const belly = new THREE.Mesh(
           new THREE.SphereGeometry(0.32, 22, 18),
-          matHero(pal.belly, 0.44, 0.02)
+          matHero(pal.belly, 0.36, 0.03)
         );
         belly.position.set(0, 0.42, 0.19);
         belly.scale.set(0.88, 1.12, 0.72);
@@ -1358,57 +1540,152 @@
       }
     }
 
-    // Character-specific Torso Sculpt Details (front + back!)
+    // Character-specific Torso Sculpt Details (rich toy-like Brawl Stars outfit layers!)
     if (avatarId === "fox") {
+      // Sporty blue adventurer hoodie-vest trim + gold star zipper emblem + cozy striped scarf!
+      const vestTrim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.415, 0.052, 12, 28),
+        matHero("#1D4ED8", 0.34, 0.12)
+      );
+      vestTrim.rotation.x = Math.PI * 0.5;
+      vestTrim.position.set(0, 0.20, 0);
+      rig.torso.add(vestTrim);
+      const pouch = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 0.14, 0.11),
+        matHero("#92400E", 0.40, 0.08)
+      );
+      pouch.position.set(0.34, 0.22, 0.18);
+      pouch.rotation.y = 0.55;
+      rig.torso.add(pouch);
+      const starPin = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.072, 0),
+        matHero("#FACC15", 0.18, 0.72, { emissive: "#F59E0B", emissiveIntensity: 0.32 })
+      );
+      starPin.position.set(0, 0.64, 0.38);
+      rig.torso.add(starPin);
+
       const scarf = new THREE.Mesh(
-        new THREE.TorusGeometry(0.31, 0.085, 14, 28),
-        matStd("#2563EB", 0.45, 0.06)
+        new THREE.TorusGeometry(0.32, 0.09, 16, 30),
+        matHero("#2563EB", 0.36, 0.08)
       );
       scarf.rotation.x = Math.PI * 0.5;
       scarf.position.set(0, 0.84, 0.02);
       scarf.castShadow = true;
       rig.torso.add(scarf);
+      const scarfStripe = new THREE.Mesh(
+        new THREE.TorusGeometry(0.325, 0.028, 10, 28),
+        matHero("#FACC15", 0.30, 0.25)
+      );
+      scarfStripe.rotation.x = Math.PI * 0.5;
+      scarfStripe.position.set(0, 0.86, 0.03);
+      rig.torso.add(scarfStripe);
       const foxScarfTail = new THREE.Group();
       foxScarfTail.position.set(-0.18, 0.82, -0.26);
-      const tailMeshS = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.30, 8, 12), matStd("#3B82F6", 0.42, 0.06));
+      const tailMeshS = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.32, 8, 14), matHero("#3B82F6", 0.36, 0.08));
       tailMeshS.position.set(0, -0.14, -0.14);
       tailMeshS.rotation.x = 0.92;
       foxScarfTail.add(tailMeshS);
       rig.torso.add(foxScarfTail);
       rig.extraAnim.scarfTail = foxScarfTail;
+    } else if (avatarId === "unicorn") {
+      // Magical pastel collar ribbon + glowing star medallion!
+      const ribbon = new THREE.Mesh(
+        new THREE.TorusGeometry(0.32, 0.062, 14, 28),
+        matHero("#EC4899", 0.28, 0.15)
+      );
+      ribbon.rotation.x = Math.PI * 0.5;
+      ribbon.position.set(0, 0.82, 0.02);
+      rig.torso.add(ribbon);
+      const charm = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.085, 0),
+        matHero("#FDE047", 0.16, 0.65, { emissive: "#F59E0B", emissiveIntensity: 0.45 })
+      );
+      charm.position.set(0, 0.72, 0.35);
+      rig.torso.add(charm);
+    } else if (avatarId === "lion") {
+      // Royal crimson hero collar + embossed gold sun medallion!
+      const royalCollar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.36, 0.075, 14, 28),
+        matHero("#DC2626", 0.34, 0.12)
+      );
+      royalCollar.rotation.x = Math.PI * 0.5;
+      royalCollar.position.set(0, 0.78, 0.01);
+      rig.torso.add(royalCollar);
+      const medallion = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.105, 0.105, 0.045, 20),
+        matHero("#FACC15", 0.18, 0.78, { emissive: "#D97706", emissiveIntensity: 0.25 })
+      );
+      medallion.rotation.x = Math.PI * 0.5;
+      medallion.position.set(0, 0.68, 0.38);
+      rig.torso.add(medallion);
     } else if (avatarId === "panda") {
       const band = new THREE.Mesh(
         new THREE.TorusGeometry(0.37, 0.11, 14, 28),
-        matStd("#1F2937", 0.55, 0.02)
+        matHero("#1F2937", 0.42, 0.04)
       );
       band.rotation.x = Math.PI * 0.5;
       band.position.set(0, 0.74, 0);
       rig.torso.add(band);
+      // Bright emerald-and-gold martial-arts waist sash!
+      const sash = new THREE.Mesh(
+        new THREE.TorusGeometry(0.41, 0.055, 12, 28),
+        matHero("#10B981", 0.34, 0.08)
+      );
+      sash.rotation.x = Math.PI * 0.5;
+      sash.position.set(0, 0.28, 0);
+      rig.torso.add(sash);
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), matHero("#FACC15", 0.25, 0.4));
+      knot.position.set(0.18, 0.28, 0.39);
+      rig.torso.add(knot);
       // Cute green bamboo sprig tucked beside panda's belt!
       const bamG = new THREE.Group();
       bamG.position.set(-0.34, 0.48, 0.24);
-      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.42, 10), matStd("#16A34A", 0.38));
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.42, 10), matHero("#16A34A", 0.34));
       stalk.rotation.z = 0.26;
-      const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matStd("#22C55E", 0.38));
+      const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matHero("#22C55E", 0.34));
       leaf1.scale.set(1.6, 0.42, 0.5); leaf1.position.set(-0.10, 0.18, 0.03); leaf1.rotation.z = 0.55;
       const leaf2 = leaf1.clone();
       leaf2.position.set(0.04, 0.12, -0.02); leaf2.rotation.z = -0.45;
       bamG.add(stalk, leaf1, leaf2);
       rig.torso.add(bamG);
       rig.extraAnim.bamboo = bamG;
+    } else if (avatarId === "owl") {
+      // Scholarly crimson-gold bow-tie + layered chest feather scallops!
+      const bowCenter = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), matHero("#FACC15", 0.22, 0.5));
+      bowCenter.position.set(0, 0.77, 0.35);
+      rig.torso.add(bowCenter);
+      [-0.10, 0.10].forEach((bx, idx) => {
+        const wingB = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.16, 10), matHero("#EF4444", 0.32));
+        wingB.rotation.z = idx === 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+        wingB.position.set(bx, 0.77, 0.34);
+        rig.torso.add(wingB);
+      });
     } else if (avatarId === "penguin") {
       const scarf = new THREE.Mesh(
-        new THREE.TorusGeometry(0.33, 0.09, 14, 28),
-        matStd("#EF4444", 0.5, 0.03)
+        new THREE.TorusGeometry(0.33, 0.095, 14, 28),
+        matHero("#EF4444", 0.38, 0.05)
       );
       scarf.rotation.x = Math.PI * 0.5;
       scarf.position.set(0, 0.83, 0.02);
       rig.torso.add(scarf);
+      const scarfBand = new THREE.Mesh(
+        new THREE.TorusGeometry(0.336, 0.028, 10, 28),
+        matHero("#FFFFFF", 0.38, 0.02)
+      );
+      scarfBand.rotation.x = Math.PI * 0.5;
+      scarfBand.position.set(0, 0.85, 0.03);
+      rig.torso.add(scarfBand);
+      // Glossy gold winter coat buttons!
+      [0.54, 0.36].forEach(by => {
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), matHero("#FACC15", 0.2, 0.6));
+        btn.position.set(0, by, 0.40);
+        rig.torso.add(btn);
+      });
       const scarfTailPivot = new THREE.Group();
       scarfTailPivot.position.set(0.22, 0.76, 0.28);
       const scarfTail = new THREE.Mesh(
         new THREE.CapsuleGeometry(0.072, 0.24, 8, 14),
-        matStd("#EF4444", 0.5, 0.03)
+        matHero("#EF4444", 0.40, 0.04)
       );
       scarfTail.position.set(0, -0.12, 0.02);
       scarfTail.rotation.z = -0.18;
@@ -1416,26 +1693,48 @@
       rig.torso.add(scarfTailPivot);
       rig.extraAnim.scarfTail = scarfTailPivot;
     } else if (avatarId === "cat") {
+      // Crossed crimson shinobi chest straps + golden shuriken belt buckle!
+      [-1, 1].forEach(dir => {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.62, 0.05), matHero("#DC2626", 0.36, 0.08));
+        strap.position.set(0, 0.56, 0.37);
+        strap.rotation.z = dir * 0.52;
+        rig.torso.add(strap);
+      });
       const belt = new THREE.Mesh(
-        new THREE.TorusGeometry(0.41, 0.065, 12, 28),
-        matStd("#EF4444", 0.42, 0.08)
+        new THREE.TorusGeometry(0.41, 0.068, 12, 28),
+        matHero("#EF4444", 0.36, 0.1)
       );
       belt.rotation.x = Math.PI * 0.5;
       belt.position.set(0, 0.36, 0);
       rig.torso.add(belt);
       const buckle = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.095, 0.095, 0.06, 20),
-        matStd("#FACC15", 0.22, 0.65)
+        new THREE.OctahedronGeometry(0.10, 0),
+        matHero("#FACC15", 0.18, 0.78)
       );
-      buckle.rotation.x = Math.PI * 0.5;
-      buckle.position.set(0, 0.36, 0.42);
+      buckle.scale.set(1, 1, 0.45);
+      buckle.position.set(0, 0.36, 0.44);
       rig.torso.add(buckle);
     } else if (avatarId === "dragon") {
-      // Sculpted golden dorsal ridge spikes down the back!
+      // 3 sculpted golden armored belly ribs + glowing fire gem + golden dorsal ridge spikes!
+      [0.62, 0.44, 0.26].forEach((ry, idx) => {
+        const rib = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.052, 0.26 - idx * 0.02, 8, 12),
+          matHero("#FDE047", 0.28, 0.22)
+        );
+        rib.rotation.z = Math.PI * 0.5;
+        rib.position.set(0, ry, 0.37 - idx * 0.01);
+        rig.torso.add(rib);
+      });
+      const fireGem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.075, 0),
+        matHero("#FB923C", 0.15, 0.45, { emissive: "#EA580C", emissiveIntensity: 0.65 })
+      );
+      fireGem.position.set(0, 0.76, 0.36);
+      rig.torso.add(fireGem);
       [0.72, 0.52, 0.32].forEach((sy, idx) => {
         const sp = new THREE.Mesh(
           new THREE.ConeGeometry(0.085 - idx * 0.01, 0.22, 12),
-          matStd("#F59E0B", 0.32, 0.2)
+          matHero("#F59E0B", 0.26, 0.25)
         );
         sp.rotation.x = -Math.PI * 0.55;
         sp.position.set(0, sy, -0.40);
@@ -1525,20 +1824,37 @@
           armG.add(tip);
         }
       } else {
+        // Rounded toy shoulder cap + painted limb + colorful wrist cuff + rounded mitten paw!
+        const shoulder = new THREE.Mesh(
+          new THREE.SphereGeometry(0.115, 14, 12),
+          matHero(avatarId === "astronaut" ? "#2563EB" : armCol, 0.34, 0.08)
+        );
+        shoulder.position.set(0, 0.01, 0);
+        armG.add(shoulder);
+
         const limb = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.095, 0.28, 10, 16),
-          matHero(armCol, 0.38, 0.05)
+          new THREE.CapsuleGeometry(0.098, 0.28, 10, 16),
+          matHero(armCol, 0.34, 0.05)
         );
         limb.position.set(0, -0.18, 0);
         limb.rotation.z = side * 0.16;
         limb.castShadow = true;
         armG.add(limb);
 
-        const hand = new THREE.Mesh(
-          new THREE.SphereGeometry(0.11, 14, 12),
-          matStd(avatarId === "robot" ? "#94A3B8" : pal.belly, 0.4, 0.1)
+        const cuff = new THREE.Mesh(
+          new THREE.TorusGeometry(0.098, 0.028, 10, 18),
+          matHero(pal.accent, 0.28, 0.20)
         );
-        hand.position.set(-side * 0.05, -0.37, 0.02);
+        cuff.rotation.x = Math.PI * 0.5;
+        cuff.position.set(-side * 0.04, -0.30, 0.01);
+        armG.add(cuff);
+
+        const hand = new THREE.Mesh(
+          new THREE.SphereGeometry(0.118, 16, 14),
+          matHero(avatarId === "robot" ? "#94A3B8" : pal.belly, 0.32, 0.08)
+        );
+        hand.position.set(-side * 0.055, -0.38, 0.02);
+        hand.castShadow = true;
         armG.add(hand);
       }
       rig.torso.add(armG);
@@ -1657,44 +1973,56 @@
       collarRing.position.set(0, -0.44, 0);
       rig.head.add(collarRing);
     } else {
-      // Sculpted organic rounded character head (satin clearcoat)
+      // Sculpted organic rounded toy character head (painted vinyl clearcoat PBR!)
       const headMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.50, 28, 24),
-        matHero(avatarId === "lion" ? "#FCD34D" : pal.main, 0.36, 0.04)
+        new THREE.SphereGeometry(0.50, 32, 26),
+        matToyBody(avatarId, avatarId === "lion" ? "#FCD34D" : pal.main, 0.32, 0.04)
       );
       headMesh.scale.set(1.04, 0.96, 0.98);
       headMesh.castShadow = true;
       rig.head.add(headMesh);
 
       if (avatarId === "fox") {
-        // Cream sculpted cheeks + muzzle + black nose + tall articulated ears
-        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), matStd("#FFF7ED", 0.5));
+        // Fluffy cream side cheek tufts + sculpted muzzle + glossy nose + tall articulated ears!
+        [-0.45, 0.45].forEach((cx, ci) => {
+          const fluff = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 12), matHero("#FFF7ED", 0.38));
+          fluff.position.set(cx, -0.14, 0.12);
+          fluff.rotation.z = ci === 0 ? 1.15 : -1.15;
+          rig.head.add(fluff);
+        });
+        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.26, 22, 18), matHero("#FFF7ED", 0.38));
         muzzle.position.set(0, -0.11, 0.36); muzzle.scale.set(1.15, 0.78, 0.95);
         rig.head.add(muzzle);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), matStd("#1F2937", 0.2, 0.1));
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 12), matHero("#1F2937", 0.14, 0.18));
         nose.position.set(0, -0.05, 0.59); nose.scale.set(1.15, 0.85, 0.9);
         rig.head.add(nose);
         [-0.31, 0.31].forEach((ex, i) => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 16), matHero("#F97316", 0.38));
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.46, 18), matHero("#F97316", 0.34));
           ear.position.set(ex, 0.48, 0.02); ear.rotation.z = i === 0 ? 0.26 : -0.26;
           ear.userData.baseRz = ear.rotation.z;
           ear.castShadow = true;
-          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.28, 12), matStd("#FFF7ED", 0.55));
+          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.29, 14), matHero("#FFF7ED", 0.42));
           inner.position.set(0, -0.02, 0.07);
           ear.add(inner);
           rig.head.add(ear);
           rig.ears.push(ear);
         });
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, lid: "#F97316", smileCol: "#7C2D12" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, iris: "#2563EB", lid: "#F97316", smileCol: "#7C2D12" });
       } else if (avatarId === "unicorn") {
-        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), matStd("#FCE7F3", 0.46));
+        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.24, 22, 18), matHero("#FCE7F3", 0.36));
         muzzle.position.set(0, -0.12, 0.37); muzzle.scale.set(1.1, 0.78, 0.95);
         rig.head.add(muzzle);
-        // Sculpted golden spiral horn + orbiting magic sparkles!
-        const hornMat = matStd("#FACC15", 0.18, 0.72, { emissive: "#F59E0B", emissiveIntensity: 0.32 });
-        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.54, 18), hornMat);
+        // Sculpted golden spiral horn with 3 metallic ridges + orbiting magic sparkles!
+        const hornMat = matHero("#FACC15", 0.14, 0.78, { emissive: "#F59E0B", emissiveIntensity: 0.36 });
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.56, 20), hornMat);
         horn.position.set(0, 0.56, 0.22); horn.rotation.x = 0.28;
         horn.castShadow = true;
+        [0.10, 0.22, 0.34].forEach((hy, ri) => {
+          const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.088 - ri * 0.02, 0.015, 8, 16), matHero("#FEF08A", 0.16, 0.85));
+          ridge.rotation.x = Math.PI * 0.5 + 0.18;
+          ridge.position.set(0, hy - 0.18, 0);
+          horn.add(ridge);
+        });
         rig.head.add(horn);
         rig.extraAnim.hornMat = hornMat;
         const magicRing = new THREE.Group();
@@ -1713,44 +2041,44 @@
           { y: 0.22, z: -0.44, r: 0.17, col: "#38BDF8" },
           { y: 0.0, z: -0.48, r: 0.15, col: "#F472B6" }
         ].forEach(m => {
-          const tuff = new THREE.Mesh(new THREE.SphereGeometry(m.r, 16, 14), matHero(m.col, 0.38));
+          const tuff = new THREE.Mesh(new THREE.SphereGeometry(m.r, 16, 14), matHero(m.col, 0.32));
           tuff.position.set(0, m.y, m.z);
           rig.head.add(tuff);
         });
         [-0.28, 0.28].forEach((ex, i) => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 14), matHero("#FFFFFF", 0.36));
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 14), matHero("#FFFFFF", 0.32));
           ear.position.set(ex, 0.44, -0.02); ear.rotation.z = i === 0 ? 0.3 : -0.3;
           ear.userData.baseRz = ear.rotation.z;
           rig.head.add(ear);
           rig.ears.push(ear);
         });
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, iris: "#6D28D9", lid: "#FFFFFF", smileCol: "#BE185D" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, iris: "#7C3AED", lid: "#FFFFFF", smileCol: "#BE185D" });
       } else if (avatarId === "lion") {
-        // Lush 12-lobe 3D sculpted lion mane group (pulses proudly!)
+        // Lush two-tone double-layered 16-lobe sculpted lion mane!
         const maneGroup = new THREE.Group();
-        for (let m = 0; m < 12; m++) {
-          const a = (m / 12) * Math.PI * 2;
-          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), matHero("#B45309", 0.52));
-          puff.position.set(Math.cos(a) * 0.44, Math.sin(a) * 0.42, -0.06);
+        for (let m = 0; m < 14; m++) {
+          const a = (m / 14) * Math.PI * 2;
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), matHero(m % 2 === 0 ? "#B45309" : "#D97706", 0.40));
+          puff.position.set(Math.cos(a) * 0.45, Math.sin(a) * 0.43, -0.08);
           puff.castShadow = true;
           maneGroup.add(puff);
         }
         rig.head.add(maneGroup);
         rig.extraAnim.maneGroup = maneGroup;
         [-0.36, 0.36].forEach(ex => {
-          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), matHero("#D97706", 0.45));
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), matHero("#D97706", 0.38));
           ear.position.set(ex, 0.38, 0.05);
           ear.userData.baseRz = 0;
           rig.head.add(ear);
           rig.ears.push(ear);
         });
-        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), matStd("#FEF3C7", 0.48));
+        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), matHero("#FEF3C7", 0.38));
         muzzle.position.set(0, -0.10, 0.40); muzzle.scale.set(1.12, 0.78, 0.85);
         rig.head.add(muzzle);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), matStd("#78350F", 0.25));
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), matHero("#78350F", 0.18));
         nose.position.set(0, -0.04, 0.57); nose.scale.set(1.2, 0.85, 0.8);
         rig.head.add(nose);
-        addExpressiveEyes(rig.head, rig, { y: 0.08, z: 0.44, lid: "#FCD34D", smileCol: "#78350F" });
+        addExpressiveEyes(rig.head, rig, { y: 0.08, z: 0.44, iris: "#B45309", lid: "#FCD34D", smileCol: "#78350F" });
       } else if (avatarId === "panda") {
         [-0.38, 0.38].forEach(ex => {
           const ear = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 14), matHero("#1F2937", 0.48));
@@ -2827,52 +3155,72 @@
     const turntableGroup = new THREE.Group();
     scene.add(turntableGroup);
 
-    const podTop = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.22, 1.32, 0.22, 40),
-      matHero("#1E3A8A", 0.22, 0.58)
-    );
-    podTop.position.set(0, -0.11, 0);
-    podTop.receiveShadow = true;
-    turntableGroup.add(podTop);
+    if (opts.miniStage) {
+      // Compact subtle glowing halo pad under feet for Login / Home / Study / Summary cards!
+      const shadowPad = new THREE.Mesh(
+        new THREE.CircleGeometry(0.95, 32),
+        new THREE.MeshBasicMaterial({ color: "#1E3A8A", transparent: true, opacity: 0.22 })
+      );
+      shadowPad.rotation.x = -Math.PI * 0.5;
+      shadowPad.position.set(0, 0.005, 0);
+      turntableGroup.add(shadowPad);
 
-    const podRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.24, 0.045, 14, 48),
-      matStd("#FACC15", 0.2, 0.7, { emissive: "#F59E0B", emissiveIntensity: 0.52 })
-    );
-    podRing.rotation.x = Math.PI * 0.5;
-    podRing.position.set(0, 0.01, 0);
-    turntableGroup.add(podRing);
+      const haloRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.88, 0.032, 10, 36),
+        matStd("#FACC15", 0.2, 0.65, { emissive: "#F59E0B", emissiveIntensity: 0.55 })
+      );
+      haloRing.rotation.x = Math.PI * 0.5;
+      haloRing.position.set(0, 0.012, 0);
+      turntableGroup.add(haloRing);
+    } else {
+      const podTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.22, 1.32, 0.22, 40),
+        matHero("#1E3A8A", 0.22, 0.58)
+      );
+      podTop.position.set(0, -0.11, 0);
+      podTop.receiveShadow = true;
+      turntableGroup.add(podTop);
 
-    const innerGlowRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.86, 0.022, 10, 40),
-      new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.55 })
-    );
-    innerGlowRing.rotation.x = Math.PI * 0.5;
-    innerGlowRing.position.set(0, 0.015, 0);
-    turntableGroup.add(innerGlowRing);
+      const podRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.24, 0.045, 14, 48),
+        matStd("#FACC15", 0.2, 0.7, { emissive: "#F59E0B", emissiveIntensity: 0.52 })
+      );
+      podRing.rotation.x = Math.PI * 0.5;
+      podRing.position.set(0, 0.01, 0);
+      turntableGroup.add(podRing);
+
+      const innerGlowRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.86, 0.022, 10, 40),
+        new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.55 })
+      );
+      innerGlowRing.rotation.x = Math.PI * 0.5;
+      innerGlowRing.position.set(0, 0.015, 0);
+      turntableGroup.add(innerGlowRing);
+
+      // Compass tick markers around the 3D podium
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(i === 0 ? 0.055 : 0.028, 10, 8),
+          new THREE.MeshBasicMaterial({ color: i === 0 ? "#FDE047" : "#7DD3FC" })
+        );
+        dot.position.set(Math.sin(a) * 1.06, 0.02, Math.cos(a) * 1.06);
+        turntableGroup.add(dot);
+      }
+    }
 
     const studioMotes = [];
     const moteGeo = new THREE.OctahedronGeometry(0.036, 0);
     const moteColors = ["#FDE047", "#38BDF8", "#F472B6", "#34D399"];
-    for (let m = 0; m < 14; m++) {
-      const a = (m / 14) * Math.PI * 2;
-      const r = 1.05 + (m % 3) * 0.26;
-      const mote = new THREE.Mesh(moteGeo, new THREE.MeshBasicMaterial({ color: moteColors[m % moteColors.length], transparent: true, opacity: 0.75 }));
-      mote.position.set(Math.cos(a) * r, 0.35 + (m % 5) * 0.38, Math.sin(a) * r);
+    const moteCount = opts.miniStage ? 8 : 14;
+    for (let m = 0; m < moteCount; m++) {
+      const a = (m / moteCount) * Math.PI * 2;
+      const r = (opts.miniStage ? 0.88 : 1.05) + (m % 3) * 0.22;
+      const mote = new THREE.Mesh(moteGeo, new THREE.MeshBasicMaterial({ color: moteColors[m % moteColors.length], transparent: true, opacity: 0.72 }));
+      mote.position.set(Math.cos(a) * r, 0.35 + (m % 5) * 0.36, Math.sin(a) * r);
       mote.userData = { a, r, baseY: mote.position.y, spd: 0.5 + (m % 4) * 0.22, phase: m * 0.9 };
       scene.add(mote);
       studioMotes.push(mote);
-    }
-
-    // Compass tick markers around the 3D podium
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(i === 0 ? 0.055 : 0.028, 10, 8),
-        new THREE.MeshBasicMaterial({ color: i === 0 ? "#FDE047" : "#7DD3FC" })
-      );
-      dot.position.set(Math.sin(a) * 1.06, 0.02, Math.cos(a) * 1.06);
-      turntableGroup.add(dot);
     }
 
     let currentKey = "";
@@ -2890,13 +3238,15 @@
       turntableGroup.add(charRig.root);
     }
 
-    function render(dt, yaw, pitch, animTime, avatarId, eq) {
+    function render(dt, yaw, pitch, animTime, avatarId, eq, extraOpts = null) {
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return;
       renderer.setSize(rect.width, rect.height, false);
       camera.aspect = rect.width / rect.height;
-      camera.position.set(0, 1.35 + pitch * 1.4, opts.compact ? 4.7 : 4.95);
-      camera.lookAt(0, 1.08, 0);
+      const camZ = opts.miniStage ? 4.35 : (opts.compact ? 4.7 : 4.95);
+      const camY = opts.miniStage ? 1.24 + pitch * 0.7 : 1.35 + pitch * 1.4;
+      camera.position.set(0, camY, camZ);
+      camera.lookAt(0, opts.miniStage ? 1.06 : 1.08, 0);
       camera.updateProjectionMatrix();
 
       syncCharacter(avatarId, eq);
@@ -2911,13 +3261,102 @@
         }
       }
       if (charRig) {
-        animateCharacter3D(charRig, dt, { time: animTime, running: false });
+        const isCelebrate = Boolean(extraOpts && extraOpts.celebrate);
+        animateCharacter3D(charRig, dt, {
+          time: animTime,
+          running: false,
+          cardCelebrateTimer: isCelebrate ? 1.0 : 0,
+          cardCelebrateElapsed: isCelebrate ? animTime : 0
+        });
       }
       renderer.render(scene, camera);
     }
 
     return { render };
   }
+
+  /* ==========================================================================
+     3B. SHARED GPU HD 3D PORTRAIT BAKER (FOR CARDS, LEADERBOARD, SOCIAL & ADMIN)
+         Uses ONE offscreen WebGL2 renderer + real HDRI + LRU cache!
+  ========================================================================== */
+  const PortraitForge = (() => {
+    const cache = new Map();
+    const MAX_CACHE = 72;
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let failed = false;
+
+    function init() {
+      if (renderer || failed) return Boolean(renderer);
+      try {
+        const off = document.createElement("canvas");
+        off.width = 216;
+        off.height = 252;
+        renderer = new THREE.WebGLRenderer({ canvas: off, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(1);
+        renderer.setSize(216, 252, false);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        scene = new THREE.Scene();
+        EnvForge.attachToScene(renderer, scene, { intensity: 1.2 });
+
+        camera = new THREE.PerspectiveCamera(34, 216 / 252, 0.1, 30);
+        camera.position.set(0, 1.38, 4.35);
+        camera.lookAt(0, 1.06, 0);
+
+        scene.add(new THREE.HemisphereLight("#E0F2FE", "#1E1B4B", 0.85));
+        const key = new THREE.DirectionalLight("#FFF7ED", 1.85);
+        key.position.set(3.0, 5.2, 4.6);
+        scene.add(key);
+        const rim = new THREE.DirectionalLight("#38BDF8", 1.25);
+        rim.position.set(-4.0, 3.2, -3.8);
+        scene.add(rim);
+        const bounce = new THREE.DirectionalLight("#C084FC", 0.62);
+        bounce.position.set(2.5, 1.0, -4.0);
+        scene.add(bounce);
+        return true;
+      } catch (err) {
+        failed = true;
+        return false;
+      }
+    }
+
+    function clearCache() {
+      cache.clear();
+    }
+
+    assetListeners.add(clearCache);
+
+    function getPortraitDataURL(avatarId = "fox", eq = {}) {
+      const safeEq = eq || {};
+      const key = `${avatarId}|${ModelForge.getKeyTag(avatarId)}|${EnvForge.isLoaded() ? "hdr" : "rm"}|${JSON.stringify(safeEq)}`;
+      if (cache.has(key)) return cache.get(key);
+      if (!init()) return null;
+
+      const rig = buildCharacter3D(avatarId, safeEq);
+      rig.root.rotation.y = 0.22; // Heroic 3/4 Brawl-Stars toy angle!
+      scene.add(rig.root);
+      // Settle skeletal/procedural pose nicely before snapshot
+      animateCharacter3D(rig, 0.016, { time: 0.4, running: false });
+      if (rig.glb && rig.glb.mixer) rig.glb.mixer.update(0.12);
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL("image/png");
+      if (rig.glb && rig.glb.mixer) rig.glb.mixer.stopAllAction();
+      scene.remove(rig.root);
+
+      if (cache.size >= MAX_CACHE) {
+        const firstKey = cache.keys().next().value;
+        cache.delete(firstKey);
+      }
+      cache.set(key, url);
+      return url;
+    }
+
+    return { getPortraitDataURL, clearCache };
+  })();
 
   /* ==========================================================================
      4. SUBWAY SURFERS FULL-DEPTH WEBGL2 3D RUNNER RENDERER (SubwayWorld3D)
@@ -4068,6 +4507,8 @@
   global.Engine3D = {
     createStudio360,
     createSubwayWorld3D,
+    getPortraitDataURL: PortraitForge.getPortraitDataURL,
+    onAssetsChange: (fn) => { if (typeof fn === "function") assetListeners.add(fn); },
     isGLBCharacter: ModelForge.isGLBCharacter,
     getAssetStatus: () => ({
       hdriLoaded: EnvForge.isLoaded(),

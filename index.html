@@ -491,8 +491,14 @@
     }
 
     .login-mascot {
-      width: 82px;
-      height: 98px;
+      width: 124px;
+      height: 136px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 56%, rgba(56, 189, 248, 0.24) 0%, rgba(168, 85, 247, 0.08) 58%, transparent 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
 
     .login-title {
@@ -1030,9 +1036,42 @@
     }
 
     .menu-buddy-preview {
-      width: 56px;
-      height: 66px;
+      width: 82px;
+      height: 92px;
       flex-shrink: 0;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 58%, rgba(56, 189, 248, 0.22) 0%, rgba(250, 204, 21, 0.08) 62%, transparent 82%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .mini3d-live-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .avatar-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.20));
+    }
+
+    .study-buddy-preview {
+      width: 78px;
+      height: 86px;
+      margin: 0 auto 2px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 58%, rgba(56, 189, 248, 0.22) 0%, transparent 76%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
 
     .menu-user-meta {
@@ -1158,8 +1197,11 @@
     }
 
     .avatar-svg-box {
-      width: 54px;
-      height: 64px;
+      width: 66px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .avatar-label {
@@ -1794,7 +1836,16 @@
       text-align: center;
     }
 
-    .summary-buddy { width: 92px; height: 110px; }
+    .summary-buddy {
+      width: 134px;
+      height: 146px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 56%, rgba(250, 204, 21, 0.28) 0%, rgba(56, 189, 248, 0.12) 60%, transparent 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
     .summary-record-pill {
       background: linear-gradient(90deg, #F59E0B, #EC4899);
@@ -3236,6 +3287,7 @@
     <section id="studyScreen" class="screen scroll-screen">
       <div class="screen-inner">
         <div class="study-header-card">
+          <div id="studyBuddyPreview" class="study-buddy-preview"></div>
           <h2 id="studyTitle" class="study-title">התבוננו בלוח הכפל הצבעוני לפני הריצה!</h2>
           <div class="study-badges-row">
             <span id="studyCountdown" class="countdown-badge">⏳ הריצה מתחילה בעוד: 60 שניות</span>
@@ -5812,6 +5864,68 @@
         animTime: 0,
         studios: new WeakMap(),
         failedWebGL: new WeakSet(),
+        miniCanvas: null,
+        miniStudio: null,
+        miniFailed: false,
+        miniHost: null,
+
+        ensureMiniStage(hostEl) {
+          if (!hostEl || !window.Engine3D || this.miniFailed) return null;
+          if (!this.miniCanvas) {
+            this.miniCanvas = document.createElement("canvas");
+            this.miniCanvas.className = "mini3d-live-canvas";
+            this.miniCanvas.setAttribute("aria-label", "תצוגת דמות תלת-ממד חיה");
+          }
+          if (this.miniHost !== hostEl || this.miniCanvas.parentElement !== hostEl) {
+            hostEl.innerHTML = "";
+            hostEl.appendChild(this.miniCanvas);
+            this.miniHost = hostEl;
+          }
+          if (!this.miniStudio) {
+            this.miniStudio = window.Engine3D.createStudio360(this.miniCanvas, { miniStage: true });
+            if (!this.miniStudio) {
+              this.miniFailed = true;
+              return null;
+            }
+          }
+          return this.miniStudio;
+        },
+
+        getActiveMiniTarget() {
+          if (session.activeScreen === "login" && els.loginMascot) {
+            return {
+              host: els.loginMascot,
+              avatarId: "fox",
+              eq: { eyes: "sunglasses", head: "crown", back: null, board: "hoverboard" },
+              celebrate: false
+            };
+          }
+          if (session.activeScreen === "menu" && session.menuTab === "home" && els.menuBuddyPreview) {
+            return {
+              host: els.menuBuddyPreview,
+              avatarId: session.profile.selectedAvatar,
+              eq: session.profile.equippedAccessories,
+              celebrate: false
+            };
+          }
+          if (session.activeScreen === "study" && els.studyBuddyPreview) {
+            return {
+              host: els.studyBuddyPreview,
+              avatarId: session.profile.selectedAvatar,
+              eq: session.profile.equippedAccessories,
+              celebrate: false
+            };
+          }
+          if (session.activeScreen === "summary" && els.summaryBuddy) {
+            return {
+              host: els.summaryBuddy,
+              avatarId: session.profile.selectedAvatar,
+              eq: session.profile.equippedAccessories,
+              celebrate: true
+            };
+          }
+          return null;
+        },
 
         startLoop() {
           if (this.rafId) return;
@@ -5826,10 +5940,18 @@
             }
             const heroesVisible = session.activeScreen === "menu" && session.menuTab === "heroes";
             const shopVisible = session.activeScreen === "menu" && session.menuTab === "shop";
+            const miniTarget = this.getActiveMiniTarget();
             if (heroesVisible) this.renderCanvas(els.char360Canvas, true);
             if (shopVisible) this.renderCanvas(els.shop360Canvas, false);
+            if (miniTarget) {
+              const ms = this.ensureMiniStage(miniTarget.host);
+              if (ms) {
+                const swayYaw = Math.sin(this.animTime * 0.9) * 0.34;
+                ms.render(this.lastDt, swayYaw, 0.08, this.animTime, miniTarget.avatarId, miniTarget.eq, { celebrate: miniTarget.celebrate });
+              }
+            }
 
-            if (heroesVisible || shopVisible) {
+            if (heroesVisible || shopVisible || miniTarget) {
               this.rafId = requestAnimationFrame(step);
             } else {
               this.rafId = null;
@@ -6000,6 +6122,7 @@
 
         loginScreen: document.getElementById("loginScreen"),
         loginMascot: document.getElementById("loginMascot"),
+        studyBuddyPreview: document.getElementById("studyBuddyPreview"),
         loginForm: document.getElementById("loginForm"),
         loginSubmitBtn: document.getElementById("loginSubmitBtn"),
         usernameInput: document.getElementById("usernameInput"),
@@ -6307,6 +6430,33 @@
         }
       }
 
+      function renderAvatarVisual(id, eq = session.profile.equippedAccessories) {
+        const safeEq = eq || {};
+        if (window.Engine3D && typeof window.Engine3D.getPortraitDataURL === "function") {
+          const url = window.Engine3D.getPortraitDataURL(id, safeEq);
+          if (url) {
+            const eqAttr = encodeURIComponent(JSON.stringify(safeEq));
+            return `<img class="avatar-3d-img" data-av-id="${id}" data-av-eq="${eqAttr}" src="${url}" alt="" />`;
+          }
+        }
+        return buildCharacterSVG(id, safeEq);
+      }
+
+      function refreshAll3DPortraits() {
+        if (!window.Engine3D || typeof window.Engine3D.getPortraitDataURL !== "function") return;
+        document.querySelectorAll("img.avatar-3d-img[data-av-id]").forEach(img => {
+          const id = img.dataset.avId;
+          let eq = {};
+          try { eq = JSON.parse(decodeURIComponent(img.dataset.avEq || "%7B%7D")); } catch (_) {}
+          const nextUrl = window.Engine3D.getPortraitDataURL(id, eq);
+          if (nextUrl && img.src !== nextUrl) img.src = nextUrl;
+        });
+      }
+
+      if (window.Engine3D && typeof window.Engine3D.onAssetsChange === "function") {
+        window.Engine3D.onAssetsChange(refreshAll3DPortraits);
+      }
+
       function showScreen(name) {
         stopStudyTimer();
         if (name !== "game") Runner.stop();
@@ -6328,10 +6478,16 @@
           screens[name].scrollTop = 0;
         }
         updateHeaderUI();
+        if (name === "login" || name === "menu" || name === "study" || name === "summary") {
+          requestAnimationFrame(() => Turntable360.startLoop());
+        }
       }
 
       function renderLoginScreen() {
-        els.loginMascot.innerHTML = buildCharacterSVG("fox", { eyes: "sunglasses", head: "crown", back: null, board: "hoverboard" });
+        if (!Turntable360.ensureMiniStage(els.loginMascot)) {
+          els.loginMascot.innerHTML = renderAvatarVisual("fox", { eyes: "sunglasses", head: "crown", back: null, board: "hoverboard" });
+        }
+        requestAnimationFrame(() => Turntable360.startLoop());
         els.usernameInput.value = "";
         hideLoginError();
 
@@ -6416,7 +6572,14 @@
 
       function renderMenuUI() {
         const p = session.profile;
-        els.menuBuddyPreview.innerHTML = buildCharacterSVG(p.selectedAvatar, p.equippedAccessories);
+        if (session.activeScreen === "menu" && session.menuTab === "home") {
+          if (!Turntable360.ensureMiniStage(els.menuBuddyPreview)) {
+            els.menuBuddyPreview.innerHTML = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
+          }
+          requestAnimationFrame(() => Turntable360.startLoop());
+        } else if (els.menuBuddyPreview && !els.menuBuddyPreview.querySelector(".mini3d-live-canvas")) {
+          els.menuBuddyPreview.innerHTML = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
+        }
         const curAv = currentAvatarObj();
         if (els.char360Name) els.char360Name.textContent = `${curAv.name} — תלת־ממד 360°`;
         els.menuWelcomeName.textContent = session.isGuest
@@ -6489,10 +6652,8 @@
           const card = document.createElement("button");
           card.type = "button";
           card.className = "avatar-card" + (isSel ? " selected" : "");
-          const isHD = Boolean(window.Engine3D && Engine3D.isGLBCharacter && Engine3D.isGLBCharacter(av.id));
           card.innerHTML = `
-            ${isHD ? `<span class="avatar-hd-badge">HD 3D</span>` : ""}
-            <div class="avatar-svg-box">${buildCharacterSVG(av.id, isSel ? p.equippedAccessories : {})}</div>
+            <div class="avatar-svg-box">${renderAvatarVisual(av.id, isSel ? p.equippedAccessories : {})}</div>
             <span class="avatar-label">${av.name}</span>
           `;
           card.addEventListener("click", () => {
@@ -6730,7 +6891,7 @@
               saveActiveProfile();
               renderShopUI();
               if (session.activeScreen === "menu") renderMenuUI();
-              if (session.activeScreen === "summary") els.summaryBuddy.innerHTML = buildCharacterSVG(p.selectedAvatar, p.equippedAccessories);
+              if (session.activeScreen === "summary" && !Turntable360.ensureMiniStage(els.summaryBuddy)) els.summaryBuddy.innerHTML = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
             });
           } else if (owned) {
             btn.textContent = "הלבש עליי ✨";
@@ -6740,7 +6901,7 @@
               saveActiveProfile();
               renderShopUI();
               if (session.activeScreen === "menu") renderMenuUI();
-              if (session.activeScreen === "summary") els.summaryBuddy.innerHTML = buildCharacterSVG(p.selectedAvatar, p.equippedAccessories);
+              if (session.activeScreen === "summary" && !Turntable360.ensureMiniStage(els.summaryBuddy)) els.summaryBuddy.innerHTML = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
             });
           } else {
             btn.textContent = `קנה ב-${item.price} 🪙`;
@@ -6757,7 +6918,7 @@
               updateHeaderUI(true);
               renderShopUI();
               if (session.activeScreen === "menu") renderMenuUI();
-              if (session.activeScreen === "summary") els.summaryBuddy.innerHTML = buildCharacterSVG(p.selectedAvatar, p.equippedAccessories);
+              if (session.activeScreen === "summary" && !Turntable360.ensureMiniStage(els.summaryBuddy)) els.summaryBuddy.innerHTML = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
             });
           }
           card.appendChild(btn);
@@ -6994,7 +7155,7 @@
 
           row.innerHTML = `
             <div class="lb-rank">${idx < 3 ? medals[idx] : `#${idx + 1}`}</div>
-            <div class="lb-avatar">${buildCharacterSVG(prof.selectedAvatar, prof.equippedAccessories)}</div>
+            <div class="lb-avatar">${renderAvatarVisual(prof.selectedAvatar, prof.equippedAccessories)}</div>
             <div class="lb-info">
               <div class="lb-name-line">
                 <span class="lb-name-txt"></span>
@@ -7319,7 +7480,7 @@
           card.innerHTML = `
             <div class="admin-player-top">
               <div class="admin-player-id">
-                <div class="admin-player-svg">${buildCharacterSVG(prof.selectedAvatar, prof.equippedAccessories)}</div>
+                <div class="admin-player-svg">${renderAvatarVisual(prof.selectedAvatar, prof.equippedAccessories)}</div>
                 <div>
                   <div class="admin-player-name" style="cursor:pointer;text-decoration:underline;color:#1D4ED8;" title="לחצו לפתיחת פרטי Engagement מלאים"></div>
                   <div class="admin-player-dates">
@@ -7471,7 +7632,7 @@
         headCard.style.cssText = "background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:14px;padding:10px 12px;";
         headCard.innerHTML = `
           <div class="admin-player-id">
-            <div class="admin-player-svg">${buildCharacterSVG(prof.selectedAvatar, prof.equippedAccessories)}</div>
+            <div class="admin-player-svg">${renderAvatarVisual(prof.selectedAvatar, prof.equippedAccessories)}</div>
             <div>
               <div class="admin-player-name" id="modalPlayerNameTxt"></div>
               <div class="admin-player-dates">
@@ -8843,7 +9004,9 @@
           updateHeaderUI(true);
           this.stop();
 
-          els.summaryBuddy.innerHTML = buildCharacterSVG(session.profile.selectedAvatar, session.profile.equippedAccessories);
+          if (!Turntable360.ensureMiniStage(els.summaryBuddy)) {
+            els.summaryBuddy.innerHTML = renderAvatarVisual(session.profile.selectedAvatar, session.profile.equippedAccessories);
+          }
           els.summaryRecordPill.classList.toggle("hidden", !isNewBestGates);
           els.summaryTitle.textContent = this.gatesPassed >= 10
             ? "ריצה מדהימה! אלוף לוח הכפל! 🏆"
