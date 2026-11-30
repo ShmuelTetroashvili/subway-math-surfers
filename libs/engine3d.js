@@ -736,6 +736,295 @@
   })();
 
   /* ==========================================================================
+     1B. REAL HDRI IBL ENVIRONMENT MANAGER (PMREM + INSTANT ROOM FALLBACK)
+  ========================================================================== */
+  const EnvForge = (() => {
+    const HDRI_URL = "assets/hdri/venice_sunset_1k.hdr";
+    let hdrTexture = null;
+    let loadStarted = false;
+    let hdriLoaded = false;
+    const targets = [];
+
+    function applyTextureToTarget(target, tex) {
+      if (!target || !target.renderer || !target.scene) return;
+      try {
+        const pmrem = new THREE.PMREMGenerator(target.renderer);
+        pmrem.compileEquirectangularShader();
+        const envRT = pmrem.fromEquirectangular(tex);
+        if (target.prevEnvTex && target.prevEnvTex !== envRT.texture) {
+          target.prevEnvTex.dispose();
+        }
+        target.scene.environment = envRT.texture;
+        if ("environmentIntensity" in target.scene) {
+          target.scene.environmentIntensity = target.intensity;
+        }
+        target.prevEnvTex = envRT.texture;
+        pmrem.dispose();
+      } catch (err) {
+        console.warn("HDRI PMREM apply failed:", err);
+      }
+    }
+
+    function startLoad() {
+      if (loadStarted) return;
+      loadStarted = true;
+      const LoaderCtor = global.HDRLoader || global.RGBELoader;
+      if (!LoaderCtor) return;
+      try {
+        const loader = new LoaderCtor();
+        loader.load(
+          HDRI_URL,
+          (tex) => {
+            tex.mapping = THREE.EquirectangularReflectionMapping;
+            hdrTexture = tex;
+            hdriLoaded = true;
+            for (const t of targets) {
+              applyTextureToTarget(t, tex);
+            }
+          },
+          undefined,
+          (err) => {
+            console.warn("HDRI load fallback to RoomEnvironment:", err);
+          }
+        );
+      } catch (err) {
+        console.warn("HDRI loader init failed:", err);
+      }
+    }
+
+    function attachToScene(renderer, scene, opts = {}) {
+      const intensity = opts.intensity !== undefined ? opts.intensity : 1.0;
+      const target = { renderer, scene, intensity, prevEnvTex: null };
+      if (global.RoomEnvironment) {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envRT = pmrem.fromScene(new global.RoomEnvironment(), 0.04);
+        scene.environment = envRT.texture;
+        if ("environmentIntensity" in scene) {
+          scene.environmentIntensity = intensity;
+        }
+        target.prevEnvTex = envRT.texture;
+        pmrem.dispose();
+      }
+      targets.push(target);
+      if (hdrTexture) {
+        applyTextureToTarget(target, hdrTexture);
+      } else {
+        startLoad();
+      }
+    }
+
+    return {
+      attachToScene,
+      isLoaded: () => hdriLoaded,
+      getUrl: () => HDRI_URL
+    };
+  })();
+
+  /* ==========================================================================
+     1C. GLTF / .GLB RIGGED CHARACTER ASSET PIPELINE (SKELETAL + MORPH + MIXER)
+         Plug-and-play registry: add any Blender/Mixamo .glb character below!
+  ========================================================================== */
+  const GLB_CHARACTER_CONFIGS = {
+    robot: {
+      url: "assets/models/RobotExpressive.glb",
+      targetHeight: 2.02,
+      yawOffset: 0,
+      torsoAnchor: [0, 0.52, 0],
+      torsoScale: 0.90,
+      headAnchor: [0, 1.62, 0.02],
+      headScale: 0.86,
+      envMapIntensity: 1.28,
+      runTimeScale: 1.08,
+      morphHead: "Head",
+      clips: {
+        idle: "Idle",
+        run: "Running",
+        walk: "Walking",
+        jump: "Jump",
+        cheer: "ThumbsUp",
+        celebrate: "Dance",
+        zap: "No",
+        fall: "Death",
+        tricks: ["Wave", "ThumbsUp", "Dance", "Jump"]
+      }
+    },
+    fox: {
+      url: "assets/models/Fox.glb",
+      targetHeight: 1.28,
+      yawOffset: 0,
+      torsoAnchor: [0, 0.34, -0.06],
+      torsoScale: 0.78,
+      headAnchor: [0, 0.96, 0.64],
+      headScale: 0.64,
+      envMapIntensity: 1.15,
+      runTimeScale: 1.22,
+      isQuadruped: true,
+      clips: {
+        idle: "Survey",
+        run: "Run",
+        walk: "Walk",
+        jump: "Run",
+        cheer: "Run",
+        celebrate: "Survey",
+        zap: "Survey",
+        fall: "Survey",
+        tricks: ["Walk", "Run"]
+      }
+    }
+  };
+
+  const ModelForge = (() => {
+    const cache = new Map();
+    const loading = new Set();
+
+    function isGLBCharacter(avatarId) {
+      return Boolean(GLB_CHARACTER_CONFIGS[avatarId] && global.GLTFLoader);
+    }
+
+    function load(avatarId) {
+      const cfg = GLB_CHARACTER_CONFIGS[avatarId];
+      if (!cfg || !global.GLTFLoader || cache.has(avatarId) || loading.has(avatarId)) return;
+      loading.add(avatarId);
+      const loader = new global.GLTFLoader();
+      loader.load(
+        cfg.url,
+        (gltf) => {
+          loading.delete(avatarId);
+          gltf.scene.updateMatrixWorld(true);
+          const box = new THREE.Box3().setFromObject(gltf.scene);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const safeH = Math.max(0.001, size.y);
+          const normScale = cfg.targetHeight / safeH;
+          const normOffset = new THREE.Vector3(
+            -center.x * normScale,
+            -box.min.y * normScale,
+            -center.z * normScale
+          );
+          cache.set(avatarId, { gltf, cfg, normScale, normOffset });
+        },
+        undefined,
+        (err) => {
+          loading.delete(avatarId);
+          console.warn("GLB model load failed for " + avatarId + " (falling back to procedural 3D):", err);
+        }
+      );
+    }
+
+    function preloadAll() {
+      Object.keys(GLB_CHARACTER_CONFIGS).forEach(id => load(id));
+    }
+
+    function getKeyTag(avatarId) {
+      if (!isGLBCharacter(avatarId)) return "proc";
+      if (!cache.has(avatarId)) {
+        load(avatarId);
+        return "proc";
+      }
+      return "glb";
+    }
+
+    function createInstance(avatarId) {
+      if (!isGLBCharacter(avatarId)) return null;
+      const entry = cache.get(avatarId);
+      if (!entry) {
+        load(avatarId);
+        return null;
+      }
+      const { gltf, cfg, normScale, normOffset } = entry;
+      const cloned = (global.SkeletonUtils && typeof global.SkeletonUtils.clone === "function")
+        ? global.SkeletonUtils.clone(gltf.scene)
+        : gltf.scene.clone(true);
+
+      let morphMesh = null;
+      cloned.traverse(obj => {
+        if (obj.isMesh || obj.isSkinnedMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.isSkinnedMesh) obj.frustumCulled = false;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach(m => {
+            if (!m) return;
+            if ("envMapIntensity" in m) m.envMapIntensity = cfg.envMapIntensity || 1.15;
+            m.needsUpdate = true;
+          });
+          if (cfg.morphHead && obj.morphTargetDictionary && obj.morphTargetInfluences) {
+            if (obj.name.includes(cfg.morphHead) || !morphMesh) {
+              morphMesh = obj;
+            }
+          }
+        }
+      });
+
+      const wrapper = new THREE.Group();
+      cloned.scale.setScalar(normScale);
+      cloned.position.copy(normOffset);
+      if (cfg.yawOffset) cloned.rotation.y = cfg.yawOffset;
+      wrapper.add(cloned);
+
+      const mixer = new THREE.AnimationMixer(cloned);
+      const actions = {};
+      for (const clip of (gltf.animations || [])) {
+        actions[clip.name] = mixer.clipAction(clip);
+      }
+
+      const inst = {
+        wrapper,
+        model: cloned,
+        cfg,
+        mixer,
+        actions,
+        morphMesh,
+        activeName: null,
+        activeAction: null,
+        trickIdx: 0,
+        lastTrickCycle: -1,
+        playAction(name, opts = {}) {
+          const targetName = actions[name] ? name : (actions[cfg.clips.idle] ? cfg.clips.idle : Object.keys(actions)[0]);
+          if (!targetName) return;
+          const next = actions[targetName];
+          const timeScale = opts.timeScale !== undefined ? opts.timeScale : 1;
+          next.timeScale = timeScale;
+          if (this.activeName === targetName) return;
+          const fade = opts.fade !== undefined ? opts.fade : 0.18;
+          const loopMode = opts.loopOnce ? THREE.LoopOnce : THREE.LoopRepeat;
+          next.reset();
+          next.setLoop(loopMode, opts.loopOnce ? 1 : Infinity);
+          next.clampWhenFinished = Boolean(opts.loopOnce);
+          if (this.activeAction) {
+            this.activeAction.fadeOut(fade);
+            next.fadeIn(fade).play();
+          } else {
+            next.play();
+          }
+          this.activeName = targetName;
+          this.activeAction = next;
+        }
+      };
+
+      inst.playAction(cfg.clips.idle, { fade: 0 });
+      return inst;
+    }
+
+    return {
+      isGLBCharacter,
+      load,
+      preloadAll,
+      getKeyTag,
+      createInstance,
+      getLoadedList: () => Array.from(cache.keys()),
+      getConfiguredList: () => Object.keys(GLB_CHARACTER_CONFIGS)
+    };
+  })();
+
+  // Start background preload of rigged GLB heroes right away!
+  if (global.GLTFLoader) {
+    ModelForge.preloadAll();
+  }
+
+  /* ==========================================================================
      2. SCULPTED ORGANIC 3D CHARACTER BUILDER (ALL 10 CHARACTERS + 28 ITEMS)
         Uses LatheGeometry, CapsuleGeometry, TubeGeometry, PBR Materials!
   ========================================================================== */
@@ -965,7 +1254,9 @@
       eyeLookTimer: 1.6,
       eyeTargetX: 0,
       eyeTargetY: 0,
-      hasBoard: false
+      hasBoard: false,
+      isGLB: false,
+      glb: null
     };
 
     const PALS = {
@@ -983,6 +1274,20 @@
     const pal = PALS[avatarId] || PALS.fox;
 
     root.add(rig.bodyPivot);
+
+    const glbInst = ModelForge.createInstance(avatarId);
+    if (glbInst) {
+      rig.isGLB = true;
+      rig.glb = glbInst;
+      rig.bodyPivot.add(glbInst.wrapper);
+      const tAnc = glbInst.cfg.torsoAnchor || [0, 0.52, 0];
+      const hAnc = glbInst.cfg.headAnchor || [0, 1.56, 0];
+      rig.torso.position.set(tAnc[0], tAnc[1], tAnc[2]);
+      rig.torso.scale.setScalar(glbInst.cfg.torsoScale || 1);
+      rig.head.position.set(hAnc[0], hAnc[1], hAnc[2]);
+      rig.head.scale.setScalar(glbInst.cfg.headScale || 1);
+      rig.bodyPivot.add(rig.torso, rig.head);
+    } else {
 
     // --- 1. SCULPTED LEGS + SUBWAY SURFERS SNEAKERS ---
     const legCol = avatarId === "panda" ? "#1F2937" : (avatarId === "owl" ? "#F59E0B" : pal.main);
@@ -1549,6 +1854,7 @@
         addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.47, r: 0.082, lid: "#FDE68A", brow: "#312E81", noCheeks: true, smileCol: "#BE185D" });
       }
     }
+    } // end procedural character branch
 
     // --- 6. ALL 28 SCULPTED 3D COSMETIC ACCESSORIES ---
     // (A) EYES (5)
@@ -1927,6 +2233,34 @@
     return rig;
   }
 
+  function animateSharedOverlays(rig, dt, t, running, fallTimer, cardTimer, opts) {
+    if (rig.wingL && rig.wingR) {
+      const f = Math.sin(t * (running ? 2.2 : 3.8)) * (cardTimer > 0 ? 0.55 : 0.38);
+      rig.wingL.rotation.y = f;
+      rig.wingR.rotation.y = -f;
+    }
+    if (rig.cape) rig.cape.rotation.x = 0.18 + Math.sin(t * (running ? 1.6 : 2.8)) * 0.14;
+    if (rig.jetFlames.length) {
+      const sc = 0.8 + Math.sin(t * 12) * 0.25;
+      rig.jetFlames.forEach(fl => fl.scale.set(1, sc, 1));
+    }
+    if (rig.board) {
+      rig.board.position.y = fallTimer > 0 ? -0.15 : Math.sin(t * (running ? 0.7 : 2.5)) * 0.05;
+    }
+    if (rig.auraGroup) {
+      rig.auraGroup.rotation.y += dt * 1.45;
+      rig.auraGroup.rotation.z = Math.sin(t * 1.2) * 0.15;
+    }
+    if (rig.shieldMesh) {
+      rig.shieldMesh.visible = Boolean(opts.hasShield);
+      if (rig.shieldMesh.visible) rig.shieldMesh.rotation.y += dt * 0.9;
+    }
+    if (rig.magnetRing) {
+      rig.magnetRing.visible = Boolean(opts.hasMagnet);
+      if (rig.magnetRing.visible) rig.magnetRing.rotation.z += dt * 2.4;
+    }
+  }
+
   function animateCharacter3D(rig, dt, opts = {}) {
     if (!rig) return;
     const t = opts.time || 0;
@@ -1940,6 +2274,101 @@
     const cardTimer = opts.cardCelebrateTimer || 0;
     const cardElapsed = opts.cardCelebrateElapsed || 0;
     const cheerTimer = opts.cheerTimer || 0;
+
+    // --- RIGGED GLB CHARACTER ANIMATION PIPELINE (AnimationMixer + Crossfade + Morph Targets) ---
+    if (rig.isGLB && rig.glb) {
+      const g = rig.glb;
+      const clips = g.cfg.clips || {};
+      const safeDt = Math.min(0.08, Math.max(0, dt || 0));
+      rig.bodyPivot.position.set(0, baseLift, 0);
+      rig.bodyPivot.rotation.set(0, 0, 0);
+      if (rig.cardRevealGroup) rig.cardRevealGroup.visible = false;
+      if (rig.zapGroup) rig.zapGroup.visible = false;
+      if (rig.dizzyGroup) rig.dizzyGroup.visible = false;
+
+      // Reset morph targets gently before applying current emotion
+      let targetSurprised = 0;
+      let targetAngry = 0;
+      let targetSad = 0;
+
+      if (fallTimer > 0) {
+        g.playAction(clips.fall || clips.idle, { loopOnce: true, fade: 0.15, timeScale: 1.0 });
+        if (g.cfg.isQuadruped) {
+          const sp = Math.min(1, fallTimer / 0.45);
+          rig.bodyPivot.rotation.x = -sp * 0.42;
+          rig.bodyPivot.position.y = baseLift - sp * 0.16;
+        }
+        targetSad = 0.85;
+        if (rig.dizzyGroup) {
+          rig.dizzyGroup.visible = true;
+          rig.dizzyGroup.rotation.y += safeDt * 5.2;
+        }
+      } else if (bonkTimer > 0) {
+        const elapsed = Math.max(0, bonkDuration - bonkTimer);
+        g.playAction(clips.zap || clips.idle, { fade: 0.12, timeScale: 1.35 });
+        if (elapsed < 0.72) {
+          rig.bodyPivot.position.x = Math.sin(elapsed * 72) * 0.08;
+          rig.bodyPivot.position.y = baseLift + 0.14 + Math.abs(Math.sin(elapsed * 42)) * 0.12;
+          rig.bodyPivot.rotation.z = Math.sin(elapsed * 64) * 0.10;
+          if (rig.zapGroup) {
+            rig.zapGroup.visible = true;
+            rig.zapGroup.rotation.y += safeDt * 11;
+            const flk = 0.92 + Math.sin(elapsed * 58) * 0.14;
+            rig.zapGroup.scale.set(flk, 1.05, flk);
+            if (rig.zapAura) rig.zapAura.material.opacity = 0.22 + Math.abs(Math.sin(elapsed * 48)) * 0.24;
+          }
+          targetSurprised = 1.0;
+        } else {
+          targetSad = 0.45;
+        }
+        if (rig.dizzyGroup) {
+          rig.dizzyGroup.visible = true;
+          rig.dizzyGroup.rotation.y += safeDt * 6.5;
+        }
+      } else if (cardTimer > 0) {
+        g.playAction(clips.celebrate || clips.idle, { fade: 0.16, timeScale: 1.15 });
+        rig.bodyPivot.position.y = baseLift + Math.abs(Math.sin(cardElapsed * 4.5)) * 0.34;
+        targetSurprised = 0.35;
+      } else if (running) {
+        const speedNorm = opts.speed ? Math.max(0.65, Math.min(1.65, opts.speed / 19)) : 1.0;
+        if (cheerTimer > 0) {
+          g.playAction(clips.cheer || clips.run, { fade: 0.12, timeScale: 1.25 });
+          rig.bodyPivot.position.y = baseLift + Math.sin((cheerTimer / 0.58) * Math.PI) * 0.42;
+        } else {
+          g.playAction(clips.run || clips.walk, { fade: 0.16, timeScale: (g.cfg.runTimeScale || 1.0) * speedNorm });
+        }
+      } else {
+        // Studio 360° Showcase: lively idle + rotating personality animations every ~4.6s!
+        const cycleIdx = Math.floor(t / 4.6);
+        const phase = t % 4.6;
+        const tricks = clips.tricks || [];
+        if (phase > 2.65 && phase < 4.35 && tricks.length > 0) {
+          if (cycleIdx !== g.lastTrickCycle) {
+            g.lastTrickCycle = cycleIdx;
+            g.trickIdx = (g.trickIdx + 1) % tricks.length;
+          }
+          const trickName = tricks[g.trickIdx];
+          g.playAction(trickName, { fade: 0.22, timeScale: 1.0 });
+          if (trickName === "Jump") targetSurprised = 0.45;
+        } else {
+          g.playAction(clips.idle, { fade: 0.28, timeScale: 1.0 });
+        }
+      }
+
+      // Smoothly drive facial morph targets (RobotExpressive Head: Angry/Surprised/Sad)
+      if (g.morphMesh && g.morphMesh.morphTargetDictionary && g.morphMesh.morphTargetInfluences) {
+        const dict = g.morphMesh.morphTargetDictionary;
+        const inf = g.morphMesh.morphTargetInfluences;
+        const k = Math.min(1, safeDt * 10);
+        if (dict.Surprised !== undefined) inf[dict.Surprised] += (targetSurprised - inf[dict.Surprised]) * k;
+        if (dict.Angry !== undefined) inf[dict.Angry] += (targetAngry - inf[dict.Angry]) * k;
+        if (dict.Sad !== undefined) inf[dict.Sad] += (targetSad - inf[dict.Sad]) * k;
+      }
+
+      g.mixer.update(safeDt);
+      animateSharedOverlays(rig, safeDt, t, running, fallTimer, cardTimer, opts);
+      return;
+    }
 
     // Reset dynamic offsets cleanly each frame before applying active animation state
     rig.bodyPivot.position.set(0, baseLift, 0);
@@ -2313,31 +2742,7 @@
       rig.tail.rotation.y = Math.sin(t * tailSpeed) * tailAmp;
       if (id === "cat" || id === "fox") rig.tail.rotation.x = Math.cos(t * tailSpeed * 0.5) * 0.15;
     }
-    if (rig.wingL && rig.wingR) {
-      const f = Math.sin(t * (running ? 2.2 : 3.8)) * (cardTimer > 0 ? 0.55 : 0.38);
-      rig.wingL.rotation.y = f;
-      rig.wingR.rotation.y = -f;
-    }
-    if (rig.cape) rig.cape.rotation.x = 0.18 + Math.sin(t * (running ? 1.6 : 2.8)) * 0.14;
-    if (rig.jetFlames.length) {
-      const sc = 0.8 + Math.sin(t * 12) * 0.25;
-      rig.jetFlames.forEach(fl => fl.scale.set(1, sc, 1));
-    }
-    if (rig.board) {
-      rig.board.position.y = fallTimer > 0 ? -0.15 : Math.sin(t * (running ? 0.7 : 2.5)) * 0.05;
-    }
-    if (rig.auraGroup) {
-      rig.auraGroup.rotation.y += dt * 1.45;
-      rig.auraGroup.rotation.z = Math.sin(t * 1.2) * 0.15;
-    }
-    if (rig.shieldMesh) {
-      rig.shieldMesh.visible = Boolean(opts.hasShield);
-      if (rig.shieldMesh.visible) rig.shieldMesh.rotation.y += dt * 0.9;
-    }
-    if (rig.magnetRing) {
-      rig.magnetRing.visible = Boolean(opts.hasMagnet);
-      if (rig.magnetRing.visible) rig.magnetRing.rotation.z += dt * 2.4;
-    }
+    animateSharedOverlays(rig, dt, t, running, fallTimer, cardTimer, opts);
 
     // Natural eye blinking, living eye saccades & expressive eyebrows!
     rig.blinkTimer -= dt;
@@ -2395,11 +2800,7 @@
     if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    if (global.RoomEnvironment) {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new global.RoomEnvironment(), 0.04).texture;
-      pmrem.dispose();
-    }
+    EnvForge.attachToScene(renderer, scene, { intensity: 1.15 });
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
     camera.position.set(0, 1.55, 5.2);
@@ -2478,10 +2879,11 @@
     let charRig = null;
 
     function syncCharacter(avatarId, eq) {
-      const key = avatarId + "|" + JSON.stringify(eq || {});
+      const key = avatarId + "|" + ModelForge.getKeyTag(avatarId) + "|" + JSON.stringify(eq || {});
       if (key === currentKey && charRig) return;
       currentKey = key;
       if (charRig) {
+        if (charRig.glb && charRig.glb.mixer) charRig.glb.mixer.stopAllAction();
         turntableGroup.remove(charRig.root);
       }
       charRig = buildCharacter3D(avatarId, eq || {});
@@ -2541,12 +2943,7 @@
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2("#7DD3FC", 0.0068);
-
-    if (global.RoomEnvironment) {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new global.RoomEnvironment(), 0.04).texture;
-      pmrem.dispose();
-    }
+    EnvForge.attachToScene(renderer, scene, { intensity: 0.90 });
 
     // Iconic Subway Surfers Chase Camera
     const camera = new THREE.PerspectiveCamera(52, 1.3, 0.2, 240);
@@ -3347,10 +3744,13 @@
     function syncRunnerModel(avatarId, eq, turbo) {
       const effEq = { ...(eq || {}) };
       if (!effEq.board && turbo) effEq.board = "hoverboard";
-      const key = avatarId + "|" + JSON.stringify(effEq);
+      const key = avatarId + "|" + ModelForge.getKeyTag(avatarId) + "|" + JSON.stringify(effEq);
       if (key === runnerKey && runnerRig) return;
       runnerKey = key;
-      if (runnerRig) scene.remove(runnerRig.root);
+      if (runnerRig) {
+        if (runnerRig.glb && runnerRig.glb.mixer) runnerRig.glb.mixer.stopAllAction();
+        scene.remove(runnerRig.root);
+      }
       runnerRig = buildCharacter3D(avatarId, effEq);
       runnerRig.root.rotation.y = Math.PI; // Facing forward down -Z railway!
       scene.add(runnerRig.root);
@@ -3518,6 +3918,7 @@
 
         animateCharacter3D(runnerRig, dt, {
           time: runner.runCycle,
+          speed,
           running: !runner.waitingAtGate && !runner.ending,
           turbo: runner.turboTimer > 0,
           hasShield: runner.hasShield,
@@ -3666,6 +4067,13 @@
 
   global.Engine3D = {
     createStudio360,
-    createSubwayWorld3D
+    createSubwayWorld3D,
+    isGLBCharacter: ModelForge.isGLBCharacter,
+    getAssetStatus: () => ({
+      hdriLoaded: EnvForge.isLoaded(),
+      hdriUrl: EnvForge.getUrl(),
+      loadedModels: ModelForge.getLoadedList(),
+      configuredModels: ModelForge.getConfiguredList()
+    })
   };
 })(window);

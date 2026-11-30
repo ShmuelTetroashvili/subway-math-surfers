@@ -4,6 +4,19 @@
 
 ---
 
+## v3.7.0 — תשתית מודלי `.glb` עם שלד ואנימציות (`GLTFLoader` + `AnimationMixer`) ותאורת `HDRI` אמיתית
+- **שדרוג חבילת Three.js r187 (`libs/three.min.js`)**:
+  - הוטמעו בחבילה יחידה `GLTFLoader`, `HDRLoader` (`RGBELoader`), `SkeletonUtils.clone` ו־`RoomEnvironment` על גבי מופע Three.js יחיד (`REVISION 187`), ללא תלות חיצונית בזמן ריצה.
+- **מנהל תאורת `HDRI` סביבתית (`EnvForge` ב־`libs/engine3d.js`)**:
+  - טעינה אוטומטית של מפת `HDRI` אמיתית (`assets/hdri/venice_sunset_1k.hdr`, CC0) דרך `HDRLoader` + `PMREMGenerator.fromEquirectangular` עם מעבר חלק מ־`RoomEnvironment` כ־fallback מיידי בפריים הראשון — משדרגת את ההשתקפויות, העומק והחומרים גם בסטודיו ה־`360°` וגם בעולם המסלולים התלת־ממדי.
+- **תשתית מודלי 3D מפוסלים עם שלד עצמות (`ModelForge` + `GLB_CHARACTER_CONFIGS`)**:
+  - מערכת מודולרית מבוססת קונפיגורציה לטעינת כל דמות `.glb` מ־Blender / Mixamo / כלי 3D, כולל נרמול גובה ואדמה אוטומטי (`Box3`), שכפול שלד עצמאי לסטודיו/חנות/מסלול (`SkeletonUtils.clone`), מעברי אנימציה חלקים (`AnimationMixer` + `fadeIn`/`fadeOut`), אנימציות פנים (`morphTargetInfluences`), והתאמת מהירות הריצה של השלד למהירות המסלול (`איטי` / `רגיל` / `מהיר`).
+  - שמירה מלאה על התאימות של כל 28 האביזרים הקוסמטיים (כובעים, משקפיים, כנפיים, גלשנים והילות) ושל אפקטי המשחק (מגן בועה, מגנט, התחשמלות וחגיגת קלפים) גם על דמויות `.glb`.
+- **שתי דמויות `.glb` משודרגות לדוגמה (מסומנות בתגית `HD 3D` במסך הדמויות)**:
+  - **רובו-כפל (`robot`)** — `assets/models/RobotExpressive.glb` (CC0): שלד דו־רגלי מלא, הבעות פנים (`Surprised` / `Sad` / `Angry`), ו־14 אנימציות (`Idle`, `Running`, `Jump`, `Wave`, `ThumbsUp`, `Dance`, `No`, `Death`).
+  - **שועלי החכם (`fox`)** — `assets/models/Fox.glb` (CC-BY 4.0): דמות שועל מרוגגת עם שלד מלא ואנימציות `Survey`, `Walk` ו־`Run`.
+  - קרדיטים ורישיונות תועדו ב־`assets/models/CREDITS.md`.
+
 ## v3.6.0 — שדרוג גרפיקת 3D, אנימציות אישיות לכל 10 הדמויות ובורר מהירות מסלול בתפריט ה־`☰`
 - **שדרוג חומרים, הבעות פנים ותאורה ב־3D (`libs/engine3d.js`)**:
   - מעבר לחומרי `MeshPhysicalMaterial` עם `clearcoat` עדין (`matHero`) לדמויות ולבמת הסטודיו, חיזוק תאורת ה־Rim והאקספוזיציה בתוך המסלול (`toneMappingExposure = 1.02`) והוספת במה מוארת עם 14 חלקיקים מרחפים בסטודיו של ה־`360°`.

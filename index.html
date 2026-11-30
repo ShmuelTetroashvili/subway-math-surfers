@@ -1120,6 +1120,7 @@
     }
 
     .avatar-card {
+      position: relative;
       background: #FFFFFF;
       border: 2px solid #DDD6C3;
       border-bottom-width: 5px;
@@ -1133,6 +1134,21 @@
       cursor: pointer;
       font-family: inherit;
       transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .avatar-hd-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      pointer-events: none;
     }
 
     .avatar-card.selected {
@@ -6473,7 +6489,9 @@
           const card = document.createElement("button");
           card.type = "button";
           card.className = "avatar-card" + (isSel ? " selected" : "");
+          const isHD = Boolean(window.Engine3D && Engine3D.isGLBCharacter && Engine3D.isGLBCharacter(av.id));
           card.innerHTML = `
+            ${isHD ? `<span class="avatar-hd-badge">HD 3D</span>` : ""}
             <div class="avatar-svg-box">${buildCharacterSVG(av.id, isSel ? p.equippedAccessories : {})}</div>
             <span class="avatar-label">${av.name}</span>
           `;
