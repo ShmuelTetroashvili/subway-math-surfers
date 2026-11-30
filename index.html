@@ -1852,6 +1852,169 @@
       margin-top: 6px;
     }
 
+    .sticker-unlocked-tag {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #D1FAE5;
+      color: #047857;
+      font-size: 0.68rem;
+      font-weight: 900;
+    }
+
+    /* Admin View Tabs, Cards Achievers Page & Player Deep-Dive Modal */
+    .admin-view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admin-view-tab {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      border-bottom-width: 4px;
+      background: #FFFFFF;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .admin-view-tab.active {
+      background: linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 100%);
+      border-color: #2563EB;
+      color: #1E3A8A;
+    }
+
+    .admin-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .admin-card-item {
+      background: #FFFFFF;
+      border: 2px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .admin-card-item.has-achievers {
+      border-color: #93C5FD;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    }
+
+    .admin-card-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-card-item-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .admin-card-item-req {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4B5563;
+      line-height: 1.35;
+    }
+
+    .achievers-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .achiever-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+      color: #1D4ED8;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .achiever-chip:hover {
+      background: #DBEAFE;
+      transform: translateY(-1px);
+    }
+
+    .admin-modal-wide {
+      max-width: 780px;
+      width: min(96vw, 780px);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .engagement-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .engagement-kpi {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .engagement-kpi-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #1E3A8A;
+    }
+
+    .engagement-kpi-lbl {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #64748B;
+      margin-top: 2px;
+    }
+
+    .teacher-reset-box {
+      background: #FFFBEB;
+      border: 2px dashed #F59E0B;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .teacher-reset-box.hidden { display: none; }
+
+    .btn-player-details {
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      min-height: 32px;
+    }
+
     @media (max-width: 480px) {
       .lb-row {
         grid-template-columns: 30px 38px minmax(0, 1fr) auto;
@@ -2382,6 +2545,7 @@
             <button id="openLeaderboardBtn" class="btn btn-3d btn-blue btn-menu-mini" type="button">🏆 טבלת אלופים</button>
             <button id="openShopBtn" class="btn btn-3d btn-pink btn-menu-mini" type="button">🛍️ חנות</button>
             <button id="openAlbumBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">🃏 קלפים</button>
+            <button id="openPlayerPassBtn" class="btn btn-3d btn-purple btn-menu-mini" type="button">🔓 סיסמה</button>
             <button id="menuLogoutBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚪 יציאה</button>
           </div>
         </div>
@@ -2586,45 +2750,70 @@
           </div>
         </div>
 
-        <div id="adminKpiGrid" class="admin-kpi-grid"></div>
-
-        <div class="admin-two-col">
-          <div class="admin-card">
-            <h2 class="admin-card-title">📈 מה שיחקו יותר ומה פחות (רמות ומצבים)</h2>
-            <div id="adminModeDiffBars" class="admin-bars-list"></div>
-          </div>
-          <div class="admin-card">
-            <h2 class="admin-card-title">🎭 פופולריות דמויות ושימוש בפיצ'רים</h2>
-            <div id="adminFeaturesBars" class="admin-bars-list"></div>
-          </div>
+        <div class="admin-view-tabs" role="tablist">
+          <button id="adminTabOverview" class="admin-view-tab active" data-admin-tab="overview" type="button">📊 סקירה ושחקנים</button>
+          <button id="adminTabCards" class="admin-view-tab" data-admin-tab="cards" type="button">🃏 עמוד קלפים (מי השיג כל קלף)</button>
         </div>
 
-        <div class="admin-two-col">
-          <div class="admin-card">
-            <h2 class="admin-card-title">⚠️ תרגילים מאתגרים במיוחד (הכי הרבה טעויות)</h2>
-            <div id="adminHardFactsList" class="admin-bars-list"></div>
-          </div>
-          <div class="admin-card">
-            <h2 class="admin-card-title">🥚 מעקב קלפי Easter Egg (מדריך יוצר)</h2>
-            <div id="adminEasterEggsSummary" class="admin-bars-list"></div>
-          </div>
-        </div>
+        <div id="adminOverviewView" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="adminKpiGrid" class="admin-kpi-grid"></div>
 
-        <div class="admin-card">
-          <div class="admin-controls-row">
-            <h2 class="admin-card-title">👥 פירוט מלא לפי שחקן</h2>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1 1 260px;justify-content:flex-end;">
-              <input id="adminSearchInput" class="admin-search-input" type="search" placeholder="חיפוש שחקן לפי שם..." aria-label="חיפוש שחקן" />
-              <select id="adminSortSelect" class="admin-select" aria-label="מיון שחקנים">
-                <option value="lastSeen">מיון: פעילות אחרונה</option>
-                <option value="playTime">מיון: זמן משחק</option>
-                <option value="gates">מיון: שערים שעבר</option>
-                <option value="accuracy">מיון: אחוז דיוק</option>
-                <option value="cards">מיון: קלפים שנפתחו</option>
-              </select>
+          <div class="admin-two-col">
+            <div class="admin-card">
+              <h2 class="admin-card-title">📈 מה שיחקו יותר ומה פחות (רמות ומצבים)</h2>
+              <div id="adminModeDiffBars" class="admin-bars-list"></div>
+            </div>
+            <div class="admin-card">
+              <h2 class="admin-card-title">🎭 פופולריות דמויות ושימוש בפיצ'רים</h2>
+              <div id="adminFeaturesBars" class="admin-bars-list"></div>
             </div>
           </div>
-          <div id="adminPlayersList" class="admin-players-list"></div>
+
+          <div class="admin-two-col">
+            <div class="admin-card">
+              <h2 class="admin-card-title">⚠️ תרגילים מאתגרים במיוחד (הכי הרבה טעויות)</h2>
+              <div id="adminHardFactsList" class="admin-bars-list"></div>
+            </div>
+            <div class="admin-card">
+              <h2 class="admin-card-title">🥚 מעקב קלפי Easter Egg (מדריך יוצר)</h2>
+              <div id="adminEasterEggsSummary" class="admin-bars-list"></div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="admin-controls-row">
+              <h2 class="admin-card-title">👥 פירוט מלא לפי שחקן (לחצו לפרטי Engagement מלאים)</h2>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1 1 260px;justify-content:flex-end;">
+                <input id="adminSearchInput" class="admin-search-input" type="search" placeholder="חיפוש שחקן לפי שם..." aria-label="חיפוש שחקן" />
+                <select id="adminSortSelect" class="admin-select" aria-label="מיון שחקנים">
+                  <option value="lastSeen">מיון: פעילות אחרונה</option>
+                  <option value="playTime">מיון: זמן משחק</option>
+                  <option value="gates">מיון: שערים שעבר</option>
+                  <option value="accuracy">מיון: אחוז דיוק</option>
+                  <option value="cards">מיון: קלפים שנפתחו</option>
+                </select>
+              </div>
+            </div>
+            <div id="adminPlayersList" class="admin-players-list"></div>
+          </div>
+        </div>
+
+        <div id="adminCardsView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="admin-card">
+            <div class="admin-controls-row">
+              <h2 class="admin-card-title">🃏 כל 55 הקלפים — מי בדיוק השיג כל קלף (לחצו על שם שחקן לפרטים המלאים!)</h2>
+              <select id="adminCardsRarityFilter" class="admin-select" aria-label="סינון קלפים לפי נדירות">
+                <option value="all">כל הנדירויות (55)</option>
+                <option value="common">★ נפוץ</option>
+                <option value="uncommon">★★ לא נפוץ</option>
+                <option value="rare">★★★ נדיר</option>
+                <option value="epic">★★★★ אפי</option>
+                <option value="legendary">★★★★★ אגדי / סודי</option>
+                <option value="achieved">רק קלפים שמישהו השיג</option>
+              </select>
+            </div>
+            <div id="adminCardsGrid" class="admin-cards-grid"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -2753,6 +2942,79 @@
   </div>
 
   <!-- =========================================================================
+       MODAL 2D: ADMIN FULL PLAYER DETAILS & ENGAGEMENT MODAL
+  ========================================================================= -->
+  <div id="adminPlayerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminPlayerModalTitle">
+    <div class="modal-card admin-modal-wide">
+      <div class="modal-header">
+        <h3 id="adminPlayerModalTitle" class="modal-title">👤 פרטים מלאים ו-Engagement</h3>
+        <button class="btn btn-close" data-close-modal="adminPlayerModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div id="adminPlayerModalBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2E: PLAYER PROFILE PASSWORD SETUP / MANAGE MODAL
+  ========================================================================= -->
+  <div id="playerPassSetupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playerPassSetupTitle">
+    <div class="modal-card" style="max-width: 430px;">
+      <div class="modal-header">
+        <h3 id="playerPassSetupTitle" class="modal-title">🔒 הגנת סיסמה לפרופיל</h3>
+        <button class="btn btn-close" data-close-modal="playerPassSetupModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <p id="playerPassSetupDesc" style="margin:0;font-size:0.88rem;font-weight:700;color:var(--text-muted);text-align:center;"></p>
+      <form id="playerPassSetupForm" style="display:flex;flex-direction:column;gap:9px;" novalidate>
+        <input id="playerPassOldInput" class="login-input hidden" type="password" autocomplete="off" maxlength="24" placeholder="הזינו סיסמה נוכחית..." style="text-align:center;" />
+        <input id="playerPassNewInput" class="login-input" type="password" autocomplete="off" maxlength="24" placeholder="בחרו סיסמה חדשה (לפחות 3 תווים)..." style="text-align:center;" />
+        <input id="playerPassConfirmInput" class="login-input" type="password" autocomplete="off" maxlength="24" placeholder="הקלידו שוב את הסיסמה החדשה..." style="text-align:center;" />
+        <div id="playerPassSetupError" class="login-error-slot" role="alert"></div>
+        <div class="modal-footer" style="margin-top:2px;">
+          <button id="playerPassSaveBtn" class="btn btn-3d btn-green btn-menu-mini" type="submit">שמור סיסמה 🔒</button>
+          <button id="playerPassRemoveBtn" class="btn btn-3d btn-amber btn-menu-mini hidden" type="button">בטל סיסמה 🔓</button>
+        </div>
+      </form>
+      <div id="setupTeacherWrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+        <button id="setupForgotPassToggleBtn" class="btn btn-neutral btn-menu-mini" type="button">👩‍🏫 שכחתי סיסמה? בקש מהמורה לבטל</button>
+        <div id="setupTeacherResetBox" class="teacher-reset-box hidden">
+          <div style="font-size:0.82rem;font-weight:800;color:#92400E;">לביטול הסיסמה ללא הסיסמה הישנה, המורה בכיתה יזין את קוד המורה:</div>
+          <input id="setupTeacherCodeInput" class="login-input" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="קוד מורה..." style="text-align:center;direction:ltr;" />
+          <div id="setupTeacherError" class="login-error-slot" role="alert"></div>
+          <button id="setupTeacherResetBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">אשר קוד מורה ובטל סיסמה 🔓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL 2F: PLAYER PASSWORD LOGIN PROMPT + TEACHER RESET OVERRIDE
+  ========================================================================= -->
+  <div id="playerPassLoginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="playerPassLoginTitle">
+    <div class="modal-card" style="max-width: 430px;">
+      <div class="modal-header">
+        <h3 id="playerPassLoginTitle" class="modal-title">🔒 הפרופיל מוגן בסיסמה</h3>
+        <button class="btn btn-close" data-close-modal="playerPassLoginModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <p id="playerPassLoginDesc" style="margin:0;font-size:0.9rem;font-weight:800;color:#1E3A8A;text-align:center;"></p>
+      <form id="playerPassLoginForm" style="display:flex;flex-direction:column;gap:9px;" novalidate>
+        <input id="playerPassLoginInput" class="login-input" type="password" autocomplete="off" maxlength="24" placeholder="הזינו את הסיסמה של הפרופיל..." style="text-align:center;" />
+        <div id="playerPassLoginError" class="login-error-slot" role="alert"></div>
+        <div class="modal-footer" style="margin-top:2px;">
+          <button id="playerPassLoginSubmitBtn" class="btn btn-3d btn-green btn-menu-mini" type="submit">כניסה לפרופיל ▶</button>
+          <button id="playerPassLoginCancelBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">ביטול</button>
+        </div>
+      </form>
+      <button id="loginForgotPassToggleBtn" class="btn btn-neutral btn-menu-mini" type="button">👩‍🏫 שכחתי סיסמה? (אישור מורה)</button>
+      <div id="loginTeacherResetBox" class="teacher-reset-box hidden">
+        <div style="font-size:0.82rem;font-weight:800;color:#92400E;">שכחתם את הסיסמה? קראו למורה בכיתה כדי להזין את קוד המורה ולבטל את הסיסמה:</div>
+        <input id="loginTeacherCodeInput" class="login-input" type="password" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="קוד מורה..." style="text-align:center;direction:ltr;" />
+        <div id="loginTeacherError" class="login-error-slot" role="alert"></div>
+        <button id="loginTeacherResetBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">אשר ובטל סיסמה 🔓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL 3: VISUAL CPA HINT MODAL
   ========================================================================= -->
   <div id="hintModal" class="modal-backdrop">
@@ -2813,6 +3075,19 @@
           h = Math.imul(h, 16777619) >>> 0;
         }
         return (h >>> 0).toString(16) === ADMIN_PASS_HASH;
+      }
+
+      function hashPlayerPassword(userKey, rawPass) {
+        const s = `sm3d_usr_${normalizeUsername(userKey)}::${String(rawPass || "")}`;
+        let h1 = 2166136261 >>> 0;
+        let h2 = 5381 >>> 0;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 16777619) >>> 0;
+          h2 = ((h2 << 5) + h2 + ch) >>> 0;
+        }
+        return `p1_${h1.toString(16)}_${h2.toString(16)}`;
       }
       const HINT_OFFER_MS = 60000; // Offer visual hint ONLY after 60 full seconds on the same gate
 
@@ -3081,6 +3356,7 @@
           unlockedStickers: [],
           preferredMode: "action",
           preferredTopic: "mult",
+          passwordHash: null,
           soundEnabled: true,
           musicEnabled: true,
           gamesPlayed: 0,
@@ -3124,6 +3400,9 @@
         albumRarityFilter: "all",
         leaderboardSort: "bestGates",
         cloudAdminData: null,
+        adminTab: "overview",
+        adminCardsFilter: "all",
+        pendingPassLogin: null,
         loginBusy: false,
         studyTimerId: null,
         toastTimerId: null,
@@ -3276,6 +3555,7 @@
         base.preferredMode = modeVal === "relaxed" ? "relaxed" : "action";
         const validTopics = ["mult", "div", "addsub", "mix"];
         base.preferredTopic = validTopics.includes(raw.preferredTopic) ? raw.preferredTopic : "mult";
+        base.passwordHash = typeof raw.passwordHash === "string" && raw.passwordHash.length > 0 ? raw.passwordHash.slice(0, 64) : null;
         base.soundEnabled = raw.soundEnabled !== undefined ? Boolean(raw.soundEnabled) : true;
         base.musicEnabled = raw.musicEnabled !== undefined ? Boolean(raw.musicEnabled) : true;
         base.gamesPlayed = Math.max(0, Number(raw.gamesPlayed) || 0);
@@ -3383,7 +3663,51 @@
         MusicEngine.stop();
       }
 
-      async function loginWithUsername(rawName, isAutoRestore = false) {
+      function openPlayerPassLoginModal(pending) {
+        session.pendingPassLogin = pending;
+        if (els.playerPassLoginDesc) {
+          els.playerPassLoginDesc.textContent = `הפרופיל "${pending.displayName}" מוגן בסיסמה. הזינו סיסמה כדי להיכנס:`;
+        }
+        if (els.playerPassLoginInput) els.playerPassLoginInput.value = "";
+        if (els.playerPassLoginError) {
+          els.playerPassLoginError.textContent = "";
+          els.playerPassLoginError.classList.remove("visible");
+        }
+        if (els.loginTeacherResetBox) els.loginTeacherResetBox.classList.add("hidden");
+        if (els.loginTeacherCodeInput) els.loginTeacherCodeInput.value = "";
+        if (els.loginTeacherError) {
+          els.loginTeacherError.textContent = "";
+          els.loginTeacherError.classList.remove("visible");
+        }
+        if (els.playerPassLoginModal) {
+          els.playerPassLoginModal.classList.add("open");
+          setTimeout(() => { if (els.playerPassLoginInput) els.playerPassLoginInput.focus(); }, 60);
+        }
+      }
+
+      function openPlayerPassSetupModal() {
+        if (!session.isLoggedIn || session.isGuest || session.isAdmin) return;
+        playSFX("click");
+        const hasPass = Boolean(session.profile.passwordHash);
+        els.playerPassSetupDesc.textContent = hasPass
+          ? `לפרופיל "${session.profile.displayName}" מוגדרת סיסמה 🔒. אפשר לשנות אותה, לבטל עם הסיסמה הנוכחית, או לבקש מהמורה לאפס.`
+          : `הוסיפו סיסמה לפרופיל "${session.profile.displayName}" כדי שאחרים לא יוכלו להיכנס אליו:`;
+        els.playerPassOldInput.classList.toggle("hidden", !hasPass);
+        els.playerPassOldInput.value = "";
+        els.playerPassNewInput.value = "";
+        els.playerPassConfirmInput.value = "";
+        els.playerPassSetupError.textContent = "";
+        els.playerPassSetupError.classList.remove("visible");
+        els.playerPassRemoveBtn.classList.toggle("hidden", !hasPass);
+        els.setupTeacherWrap.classList.toggle("hidden", !hasPass);
+        els.setupTeacherResetBox.classList.add("hidden");
+        els.setupTeacherCodeInput.value = "";
+        els.setupTeacherError.textContent = "";
+        els.setupTeacherError.classList.remove("visible");
+        els.playerPassSetupModal.classList.add("open");
+      }
+
+      async function loginWithUsername(rawName, isAutoRestore = false, passOpts = null) {
         if (session.loginBusy) return false;
         const cleanedRaw = cleanDisplayName(rawName);
         const keyRaw = normalizeUsername(cleanedRaw);
@@ -3414,6 +3738,44 @@
         try {
           const all = readAllProfiles();
           const localRaw = all[key] || null;
+
+          // Step 1: Peek cloud + local password protection & simultaneous lock BEFORE mutating/locking!
+          let cloudPeek = null;
+          if (window.CloudDB && typeof window.CloudDB.peekPlayerAuth === "function") {
+            cloudPeek = await window.CloudDB.peekPlayerAuth(key);
+            if (cloudPeek && cloudPeek.isLockedByOther) {
+              if (isAutoRestore) {
+                try { localStorage.removeItem(ACTIVE_USER_KEY); } catch (e) {}
+                showScreen("login");
+                renderLoginScreen();
+              }
+              showLoginError(`⚠️ שם המשתמש "${cloudPeek.displayName || cleaned}" מחובר כרגע במכשיר אחר! בחרו שם אחר או המתינו שיתנתק.`);
+              return false;
+            }
+          }
+
+          const effectivePassHash = (cloudPeek && cloudPeek.fromCloud && cloudPeek.exists)
+            ? (cloudPeek.passwordHash || null)
+            : (localRaw && localRaw.passwordHash ? localRaw.passwordHash : null);
+
+          let tabAlreadyVerified = false;
+          try { tabAlreadyVerified = sessionStorage.getItem("mult_surfer_pw_ok") === key; } catch (e) {}
+
+          if (effectivePassHash && !(passOpts && (passOpts.verified || passOpts.clearPassword))) {
+            if (!(isAutoRestore && tabAlreadyVerified)) {
+              if (isAutoRestore) {
+                showScreen("login");
+                renderLoginScreen();
+              }
+              openPlayerPassLoginModal({
+                key,
+                displayName: (cloudPeek && cloudPeek.displayName) || (localRaw && localRaw.displayName) || cleaned,
+                expectedHash: effectivePassHash
+              });
+              return false;
+            }
+          }
+
           let existed = Boolean(localRaw);
           let loadedProfile = null;
           let fromCloud = false;
@@ -3424,7 +3786,8 @@
               cleaned,
               localRaw,
               createDefaultProfile,
-              sanitizeProfile
+              sanitizeProfile,
+              { clearPassword: Boolean(passOpts && passOpts.clearPassword) }
             );
             if (!res.ok && res.reason === "SESSION_LOCKED") {
               if (isAutoRestore) {
@@ -3448,8 +3811,13 @@
             } else {
               loadedProfile = createDefaultProfile(cleaned);
             }
+            if (passOpts && passOpts.clearPassword) loadedProfile.passwordHash = null;
             loadedProfile.analytics.sessionsCount = (loadedProfile.analytics.sessionsCount || 0) + 1;
             loadedProfile.analytics.lastSeenAt = Date.now();
+          }
+
+          if (passOpts && passOpts.clearPassword) {
+            loadedProfile.passwordHash = null;
           }
 
           session.profile = loadedProfile;
@@ -3460,8 +3828,11 @@
           session.isGuest = false;
           session.isAdmin = false;
           session.userKey = key;
+          if (loadedProfile.passwordHash) {
+            try { sessionStorage.setItem("mult_surfer_pw_ok", key); } catch (e) {}
+          }
           syncStickers(false);
-          saveActiveProfile(false, true);
+          saveActiveProfile(Boolean(passOpts && passOpts.clearPassword), !(passOpts && passOpts.clearPassword));
 
           if (window.CloudDB) {
             window.CloudDB.startHeartbeat(key, () => (session.isLoggedIn && !session.isGuest && !session.isAdmin ? session.profile : null));
@@ -3471,7 +3842,9 @@
 
           if (!isAutoRestore) {
             const cloudTag = fromCloud ? " (מסונכרן לענן ☁️)" : "";
-            if (existed) {
+            if (passOpts && passOpts.clearPassword) {
+              showToast(`🔓 הסיסמה של ${session.profile.displayName} בוטלה באישור המורה! אפשר לשחק!`, 3400, true);
+            } else if (existed) {
               showToast(`ברוך שובך, ${session.profile.displayName}! כל הנתונים והאביזרים שלך שוחזרו${cloudTag} 🎉`);
             } else {
               showToast(`איזה כיף להכיר, ${session.profile.displayName}! ההתקדמות שלך תישמר אוטומטית${cloudTag} 🌟`);
@@ -3491,6 +3864,7 @@
         hideLoginError();
         try {
           localStorage.removeItem(ACTIVE_USER_KEY);
+          sessionStorage.removeItem("mult_surfer_pw_ok");
         } catch (err) {}
         session.isLoggedIn = true;
         session.isGuest = true;
@@ -3519,6 +3893,7 @@
         }
         try {
           localStorage.removeItem(ACTIVE_USER_KEY);
+          sessionStorage.removeItem("mult_surfer_pw_ok");
         } catch (err) {}
 
         session.isLoggedIn = false;
@@ -5019,6 +5394,7 @@
         loginScreen: document.getElementById("loginScreen"),
         loginMascot: document.getElementById("loginMascot"),
         loginForm: document.getElementById("loginForm"),
+        loginSubmitBtn: document.getElementById("loginSubmitBtn"),
         usernameInput: document.getElementById("usernameInput"),
         loginErrorSlot: document.getElementById("loginErrorSlot"),
         savedPlayersBox: document.getElementById("savedPlayersBox"),
@@ -5034,6 +5410,7 @@
         openLeaderboardBtn: document.getElementById("openLeaderboardBtn"),
         openShopBtn: document.getElementById("openShopBtn"),
         openAlbumBtn: document.getElementById("openAlbumBtn"),
+        openPlayerPassBtn: document.getElementById("openPlayerPassBtn"),
         menuLogoutBtn: document.getElementById("menuLogoutBtn"),
         char360Canvas: document.getElementById("char360Canvas"),
         char360Name: document.getElementById("char360Name"),
@@ -5116,6 +5493,34 @@
         adminPassInput: document.getElementById("adminPassInput"),
         adminPassError: document.getElementById("adminPassError"),
         adminPassCancelBtn: document.getElementById("adminPassCancelBtn"),
+        adminPlayerModal: document.getElementById("adminPlayerModal"),
+        adminPlayerModalTitle: document.getElementById("adminPlayerModalTitle"),
+        adminPlayerModalBody: document.getElementById("adminPlayerModalBody"),
+        playerPassSetupModal: document.getElementById("playerPassSetupModal"),
+        playerPassSetupDesc: document.getElementById("playerPassSetupDesc"),
+        playerPassSetupForm: document.getElementById("playerPassSetupForm"),
+        playerPassOldInput: document.getElementById("playerPassOldInput"),
+        playerPassNewInput: document.getElementById("playerPassNewInput"),
+        playerPassConfirmInput: document.getElementById("playerPassConfirmInput"),
+        playerPassSetupError: document.getElementById("playerPassSetupError"),
+        playerPassRemoveBtn: document.getElementById("playerPassRemoveBtn"),
+        setupTeacherWrap: document.getElementById("setupTeacherWrap"),
+        setupForgotPassToggleBtn: document.getElementById("setupForgotPassToggleBtn"),
+        setupTeacherResetBox: document.getElementById("setupTeacherResetBox"),
+        setupTeacherCodeInput: document.getElementById("setupTeacherCodeInput"),
+        setupTeacherError: document.getElementById("setupTeacherError"),
+        setupTeacherResetBtn: document.getElementById("setupTeacherResetBtn"),
+        playerPassLoginModal: document.getElementById("playerPassLoginModal"),
+        playerPassLoginDesc: document.getElementById("playerPassLoginDesc"),
+        playerPassLoginForm: document.getElementById("playerPassLoginForm"),
+        playerPassLoginInput: document.getElementById("playerPassLoginInput"),
+        playerPassLoginError: document.getElementById("playerPassLoginError"),
+        playerPassLoginCancelBtn: document.getElementById("playerPassLoginCancelBtn"),
+        loginForgotPassToggleBtn: document.getElementById("loginForgotPassToggleBtn"),
+        loginTeacherResetBox: document.getElementById("loginTeacherResetBox"),
+        loginTeacherCodeInput: document.getElementById("loginTeacherCodeInput"),
+        loginTeacherError: document.getElementById("loginTeacherError"),
+        loginTeacherResetBtn: document.getElementById("loginTeacherResetBtn"),
         inlineResetBox: document.getElementById("inlineResetBox"),
         inlineResetText: document.getElementById("inlineResetText"),
         askResetBtn: document.getElementById("askResetBtn"),
@@ -5141,6 +5546,12 @@
         adminRefreshBtn: document.getElementById("adminRefreshBtn"),
         adminExportBtn: document.getElementById("adminExportBtn"),
         adminExitBtn: document.getElementById("adminExitBtn"),
+        adminTabOverview: document.getElementById("adminTabOverview"),
+        adminTabCards: document.getElementById("adminTabCards"),
+        adminOverviewView: document.getElementById("adminOverviewView"),
+        adminCardsView: document.getElementById("adminCardsView"),
+        adminCardsRarityFilter: document.getElementById("adminCardsRarityFilter"),
+        adminCardsGrid: document.getElementById("adminCardsGrid"),
         adminKpiGrid: document.getElementById("adminKpiGrid"),
         adminModeDiffBars: document.getElementById("adminModeDiffBars"),
         adminFeaturesBars: document.getElementById("adminFeaturesBars"),
@@ -5211,7 +5622,17 @@
       }
 
       function closeAllModals() {
-        [els.shopModal, els.albumModal, els.leaderboardModal, els.adminPassModal, els.hintModal, els.tableModal].forEach(m => { if (m) m.classList.remove("open"); });
+        [
+          els.shopModal,
+          els.albumModal,
+          els.leaderboardModal,
+          els.adminPassModal,
+          els.adminPlayerModal,
+          els.playerPassSetupModal,
+          els.playerPassLoginModal,
+          els.hintModal,
+          els.tableModal
+        ].forEach(m => { if (m) m.classList.remove("open"); });
         els.inlineResetBox.classList.add("hidden");
       }
 
@@ -5322,6 +5743,10 @@
           : `שלום, ${p.displayName}! 👋`;
         els.menuUserStats.textContent = `🏆 שיא שערים: ${p.bestGates} | 🔥 שיא רצף: ${p.bestStreak}`;
         els.menuGuestNote.classList.toggle("hidden", !session.isGuest);
+        if (els.openPlayerPassBtn) {
+          els.openPlayerPassBtn.classList.toggle("hidden", session.isGuest);
+          els.openPlayerPassBtn.textContent = p.passwordHash ? "🔒 מוגן בסיסמה" : "🔓 הגדר סיסמה";
+        }
 
         els.modeActionBtn.classList.toggle("active", p.preferredMode === "action");
         els.modeRelaxedBtn.classList.toggle("active", p.preferredMode === "relaxed");
@@ -5653,14 +6078,16 @@
               <span class="sticker-rarity-pill rarity-${rar.id}">🥚 אגדי סודי ${rar.stars}</span>
               <div class="sticker-icon">${unlocked ? b.icon : "🥚"}</div>
               <div class="sticker-title">${unlocked ? b.title : "???"}</div>
-              <div class="sticker-desc">${unlocked ? "פעולה נדירה נחשפה! ✔" : b.req}</div>
+              <div class="sticker-desc">${unlocked ? (b.adminHowTo || "פעולה נדירה נחשפה!") : b.req}</div>
+              ${unlocked ? '<span class="sticker-unlocked-tag">✔ הושג!</span>' : ""}
             `;
           } else {
             div.innerHTML = `
               <span class="sticker-rarity-pill rarity-${rar.id}">${rar.label} ${rar.stars}</span>
               <div class="sticker-icon">${unlocked ? b.icon : "🔒"}</div>
               <div class="sticker-title">${b.title}</div>
-              <div class="sticker-req">${unlocked ? "נפתח! ✔" : b.req}</div>
+              <div class="sticker-req">${b.req}</div>
+              ${unlocked ? '<span class="sticker-unlocked-tag">✔ הושג!</span>' : ""}
             `;
           }
           els.stickersGrid.appendChild(div);
@@ -5895,7 +6322,17 @@
         const totalAns = totalCorrect + totalWrong;
         const globalAcc = totalAns > 0 ? Math.round((totalCorrect / totalAns) * 100) : 0;
 
-        els.adminSubtitle.textContent = `מחובר כמנהל (${ADMIN_EMAIL}) • עודכן: ${formatDateTimeHe(Date.now())}`;
+        els.adminSubtitle.textContent = mergedData.fromCloud
+          ? `☁️ מסונכרן לענן (${ADMIN_EMAIL}) • ${players.length} שחקנים מכל המכשירים • 🟢 ${mergedData.onlineCount} מחוברים • עודכן: ${formatDateTimeHe(Date.now())}`
+          : `📱 תצוגה מקומית (${ADMIN_EMAIL}) • ${players.length} שחקנים • עודכן: ${formatDateTimeHe(Date.now())}`;
+
+        // Toggle Admin View Tabs (Overview vs Cards Achievers Explorer)
+        const isCardsTab = session.adminTab === "cards";
+        if (els.adminTabOverview) els.adminTabOverview.classList.toggle("active", !isCardsTab);
+        if (els.adminTabCards) els.adminTabCards.classList.toggle("active", isCardsTab);
+        if (els.adminOverviewView) els.adminOverviewView.classList.toggle("hidden", isCardsTab);
+        if (els.adminCardsView) els.adminCardsView.classList.toggle("hidden", !isCardsTab);
+        renderAdminCardsExplorer(players);
 
         // KPI Cards
         const kpis = [
@@ -5992,7 +6429,7 @@
           return;
         }
 
-        filtered.forEach(({ prof }) => {
+        filtered.forEach(({ key, prof }) => {
           const a = prof.analytics;
           const ansTot = a.totalCorrect + a.totalWrong;
           const acc = ansTot > 0 ? Math.round((a.totalCorrect / ansTot) * 100) : null;
@@ -6043,14 +6480,16 @@
               <div class="admin-player-id">
                 <div class="admin-player-svg">${buildCharacterSVG(prof.selectedAvatar, prof.equippedAccessories)}</div>
                 <div>
-                  <div class="admin-player-name"></div>
+                  <div class="admin-player-name" style="cursor:pointer;text-decoration:underline;color:#1D4ED8;" title="לחצו לפתיחת פרטי Engagement מלאים"></div>
                   <div class="admin-player-dates">
                     הצטרף: ${formatDateTimeHe(a.createdAt)} • פעילות אחרונה: ${formatDateTimeHe(a.lastSeenAt || prof.lastPlayedAt)} • כניסות: ${a.sessionsCount || 1}
                   </div>
                 </div>
               </div>
               <div class="admin-pills-wrap">
+                <button class="btn btn-3d btn-blue btn-player-details" type="button">🔍 פרטים מלאים ו-Engagement</button>
                 ${prof._isOnlineNow ? '<span class="admin-pill good">🟢 מחובר עכשיו</span>' : ""}
+                ${prof.passwordHash ? '<span class="admin-pill warn">🔒 מוגן בסיסמה</span>' : ""}
                 <span class="admin-pill good">⏱️ ריצה: ${formatDurationHe(a.totalPlaySeconds)}</span>
                 <span class="admin-pill">🕒 אפליקציה: ${formatDurationHe(a.totalAppSeconds)}</span>
                 <span class="admin-pill warn">🪙 ${prof.coins} | ⭐ ${prof.totalStars}</span>
@@ -6066,9 +6505,306 @@
             </div>
             <div class="admin-runs-list">${runsHtml}</div>
           `;
-          card.querySelector(".admin-player-name").textContent = prof.displayName;
+          const nameEl = card.querySelector(".admin-player-name");
+          nameEl.textContent = prof.displayName;
+          nameEl.addEventListener("click", () => openAdminPlayerModal(key));
+          const detailsBtn = card.querySelector(".btn-player-details");
+          if (detailsBtn) detailsBtn.addEventListener("click", () => openAdminPlayerModal(key));
           els.adminPlayersList.appendChild(card);
         });
+      }
+
+      function renderAdminCardsExplorer(players) {
+        if (!els.adminCardsGrid) return;
+        const filter = session.adminCardsFilter || "all";
+        if (els.adminCardsRarityFilter) els.adminCardsRarityFilter.value = filter;
+
+        const cardsData = STICKER_BADGES.map(b => {
+          const achievers = players.filter(({ prof }) => (prof.unlockedStickers || []).includes(b.id));
+          return { card: b, rar: getCardRarity(b), achievers };
+        }).filter(item => {
+          if (filter === "all") return true;
+          if (filter === "achieved") return item.achievers.length > 0;
+          return (item.card.rarity || "common") === filter;
+        }).sort((a, b) => (b.achievers.length - a.achievers.length) || (a.rar.order - b.rar.order));
+
+        els.adminCardsGrid.innerHTML = "";
+        if (cardsData.length === 0) {
+          els.adminCardsGrid.innerHTML = `<div class="admin-empty">לא נמצאו קלפים בסינון זה.</div>`;
+          return;
+        }
+
+        cardsData.forEach(({ card: b, rar, achievers }) => {
+          const el = document.createElement("div");
+          el.className = "admin-card-item" + (achievers.length > 0 ? " has-achievers" : "");
+          const howTo = b.isEasterEgg ? (b.adminHowTo || b.req) : b.req;
+          el.innerHTML = `
+            <div class="admin-card-item-head">
+              <div class="admin-card-item-title">
+                <span>${b.icon}</span>
+                <span>${b.title}</span>
+              </div>
+              <span class="sticker-rarity-pill rarity-${rar.id}">${b.isEasterEgg ? "🥚 סודי" : rar.label} ${rar.stars}</span>
+            </div>
+            <div class="admin-card-item-req">🎯 איך משיגים: ${howTo}</div>
+            <div style="font-size:0.76rem;font-weight:900;color:${achievers.length > 0 ? "#047857" : "#64748B"};">
+              🏅 השיגו (${achievers.length}/${players.length}):
+            </div>
+            <div class="achievers-wrap"></div>
+          `;
+          const wrap = el.querySelector(".achievers-wrap");
+          if (achievers.length === 0) {
+            const empty = document.createElement("span");
+            empty.style.cssText = "font-size:0.74rem;font-weight:700;color:#94A3B8;";
+            empty.textContent = "טרם הושג על ידי אף שחקן";
+            wrap.appendChild(empty);
+          } else {
+            achievers.forEach(({ key, prof }) => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "achiever-chip";
+              chip.title = `לחצו לפתיחת פרטים מלאים על ${prof.displayName}`;
+              chip.textContent = `👤 ${prof.displayName}`;
+              chip.addEventListener("click", () => openAdminPlayerModal(key));
+              wrap.appendChild(chip);
+            });
+          }
+          els.adminCardsGrid.appendChild(el);
+        });
+      }
+
+      function openAdminPlayerModal(userKey) {
+        if (!els.adminPlayerModal || !els.adminPlayerModalBody) return;
+        playSFX("click");
+        const map = (session.cloudAdminData && session.cloudAdminData.playersMap) || readAllProfiles();
+        const raw = map[userKey];
+        if (!raw) return;
+        const prof = sanitizeProfile(raw, raw.displayName || userKey);
+        prof._isOnlineNow = Boolean(raw._isOnlineNow);
+        const a = prof.analytics;
+        const ansTot = a.totalCorrect + a.totalWrong;
+        const acc = ansTot > 0 ? Math.round((a.totalCorrect / ansTot) * 100) : null;
+        const avgRunSec = prof.gamesPlayed > 0 ? Math.round(a.totalPlaySeconds / prof.gamesPlayed) : 0;
+
+        // Engagement highlights
+        const diffEngagement = [
+          { key: "5", label: "🌱 קל (1–5)", runs: a.byDifficulty["5"].runs || 0, sec: a.byDifficulty["5"].playSeconds || 0, correct: a.byDifficulty["5"].correct || 0, wrong: a.byDifficulty["5"].wrong || 0, cls: "good" },
+          { key: "10", label: "🚀 בינוני (1–10)", runs: a.byDifficulty["10"].runs || 0, sec: a.byDifficulty["10"].playSeconds || 0, correct: a.byDifficulty["10"].correct || 0, wrong: a.byDifficulty["10"].wrong || 0, cls: "" },
+          { key: "12", label: "👑 מאתגר (1–12)", runs: a.byDifficulty["12"].runs || 0, sec: a.byDifficulty["12"].playSeconds || 0, correct: a.byDifficulty["12"].correct || 0, wrong: a.byDifficulty["12"].wrong || 0, cls: "warn" }
+        ];
+        const topDiffEng = [...diffEngagement].sort((x, y) => (y.sec - x.sec) || (y.runs - x.runs))[0];
+        const topDiffStr = (topDiffEng.sec > 0 || topDiffEng.runs > 0)
+          ? `${topDiffEng.label} (${topDiffEng.runs} ריצות • ${formatDurationHe(topDiffEng.sec)})`
+          : "טרם שיחק";
+
+        const modeAction = a.byMode.action || { runs: 0, playSeconds: 0 };
+        const modeRelaxed = a.byMode.relaxed || { runs: 0, playSeconds: 0 };
+        const topModeStr = (modeAction.runs + modeRelaxed.runs) === 0
+          ? "טרם שיחק"
+          : ((modeAction.playSeconds >= modeRelaxed.playSeconds && modeAction.runs >= modeRelaxed.runs)
+              ? `🏃 אקשן (${modeAction.runs} ריצות)`
+              : `🐢 רגוע (${modeRelaxed.runs} ריצות)`);
+
+        const favAvEntry = Object.entries(a.avatarUsage || {}).sort((x, y) => y[1] - x[1])[0];
+        const favAvName = favAvEntry
+          ? `${AVATARS.find(x => x.id === favAvEntry[0])?.name || favAvEntry[0]} (${favAvEntry[1]} ריצות)`
+          : (AVATARS.find(x => x.id === prof.selectedAvatar)?.name || prof.selectedAvatar);
+
+        // Highest engaged feature
+        const featItems = [
+          { label: "🛍️ חנות אביזרים", val: a.featureCounts.shopOpened || 0, unit: "כניסות" },
+          { label: "🃏 אלבום קלפים", val: a.featureCounts.albumOpened || 0, unit: "כניסות" },
+          { label: "💡 רמז ויזואלי", val: a.featureCounts.hintsOpened || 0, unit: "פתיחות" },
+          { label: "📊 לוח כפל במשחק", val: a.featureCounts.tableOpened || 0, unit: "פתיחות" },
+          { label: "🧲 מגנטים + 🛡️ מגינים + 🚀 טורבו", val: (a.featureCounts.magnetsCollected || 0) + (a.featureCounts.shieldsCollected || 0) + (a.featureCounts.turbosTriggered || 0), unit: "איסופים" },
+          { label: "⏭️ דילוג חימום", val: a.featureCounts.studySkipped || 0, unit: "פעמים" }
+        ];
+        const topFeat = [...featItems].sort((x, y) => y.val - x.val)[0];
+
+        els.adminPlayerModalTitle.textContent = `👤 פרטים מלאים ו-Engagement — ${prof.displayName}`;
+        els.adminPlayerModalBody.innerHTML = "";
+
+        // 1. Header identity + Teacher Password Reset action
+        const headCard = document.createElement("div");
+        headCard.className = "admin-player-top";
+        headCard.style.cssText = "background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:14px;padding:10px 12px;";
+        headCard.innerHTML = `
+          <div class="admin-player-id">
+            <div class="admin-player-svg">${buildCharacterSVG(prof.selectedAvatar, prof.equippedAccessories)}</div>
+            <div>
+              <div class="admin-player-name" id="modalPlayerNameTxt"></div>
+              <div class="admin-player-dates">
+                הצטרף: ${formatDateTimeHe(a.createdAt)} • פעילות אחרונה: ${formatDateTimeHe(a.lastSeenAt || prof.lastPlayedAt)} • כניסות: ${a.sessionsCount || 1}
+              </div>
+              <div class="admin-pills-wrap" style="margin-top:5px;">
+                ${prof._isOnlineNow ? '<span class="admin-pill good">🟢 מחובר עכשיו</span>' : ""}
+                <span class="admin-pill ${prof.passwordHash ? "warn" : "good"}">${prof.passwordHash ? "🔒 פרופיל מוגן בסיסמה" : "🔓 ללא סיסמה"}</span>
+                <span class="admin-pill">🛍️ ${prof.ownedAccessories.length}/${SHOP_ITEMS.length} אביזרים</span>
+                <span class="admin-pill warn">🪙 ${prof.coins} | ⭐ ${prof.totalStars}</span>
+              </div>
+            </div>
+          </div>
+          <div id="modalPlayerActionsWrap"></div>
+        `;
+        headCard.querySelector("#modalPlayerNameTxt").textContent = prof.displayName;
+        if (prof.passwordHash) {
+          const resetPwBtn = document.createElement("button");
+          resetPwBtn.type = "button";
+          resetPwBtn.className = "btn btn-3d btn-amber btn-player-details";
+          resetPwBtn.textContent = "🔓 בטל סיסמת שחקן";
+          resetPwBtn.addEventListener("click", async () => {
+            resetPwBtn.disabled = true;
+            resetPwBtn.textContent = "מבטל סיסמה... ⏳";
+            if (window.CloudDB && typeof window.CloudDB.clearPlayerPasswordCloud === "function") {
+              await window.CloudDB.clearPlayerPasswordCloud(userKey);
+            }
+            const allLocal = readAllProfiles();
+            if (allLocal[userKey]) {
+              allLocal[userKey].passwordHash = null;
+              writeAllProfiles(allLocal);
+            }
+            if (session.cloudAdminData && session.cloudAdminData.playersMap[userKey]) {
+              session.cloudAdminData.playersMap[userKey].passwordHash = null;
+            }
+            playSFX("correct");
+            showToast(`🔓 הסיסמה של ${prof.displayName} בוטלה בהצלחה!`, 2600, true);
+            openAdminPlayerModal(userKey);
+            renderAdminDashboard(false);
+          });
+          headCard.querySelector("#modalPlayerActionsWrap").appendChild(resetPwBtn);
+        }
+        els.adminPlayerModalBody.appendChild(headCard);
+
+        // 2. Engagement KPI Grid
+        const kpiWrap = document.createElement("div");
+        kpiWrap.className = "engagement-hero-grid";
+        const modalKpis = [
+          { val: formatDurationHe(a.totalPlaySeconds), lbl: "⏱️ זמן משחק פעיל" },
+          { val: formatDurationHe(a.totalAppSeconds), lbl: "🕒 זמן כולל באפליקציה" },
+          { val: `${prof.gamesPlayed} (${formatDurationHe(avgRunSec)} ממוצע)`, lbl: "🏃 ריצות וממוצע לריצה" },
+          { val: `${a.totalGatesPassed} (שיא: ${prof.bestGates})`, lbl: "🚧 שערים שעבר" },
+          { val: acc !== null ? `${acc}% (${a.totalCorrect}✅ / ${a.totalWrong}❌)` : "—", lbl: "🎯 אחוז דיוק" },
+          { val: `🔥 ${prof.bestStreak} | 🃏 ${prof.unlockedStickers.length}/${STICKER_BADGES.length}`, lbl: "שיא רצף וקלפים" }
+        ];
+        kpiWrap.innerHTML = modalKpis.map(k => `
+          <div class="engagement-kpi">
+            <div class="engagement-kpi-val">${k.val}</div>
+            <div class="engagement-kpi-lbl">${k.lbl}</div>
+          </div>
+        `).join("");
+        els.adminPlayerModalBody.appendChild(kpiWrap);
+
+        // 3. Peak Engagement Summary Box
+        const peakBox = document.createElement("div");
+        peakBox.className = "admin-detail-grid";
+        peakBox.innerHTML = `
+          <div><strong>🔥 שיא Engagement (איפה בילה הכי הרבה):</strong><br/>רמה מובילה: ${topDiffStr}<br/>מצב מועדף: ${topModeStr}</div>
+          <div><strong>🎭 העדפות אישיות:</strong><br/>דמות מועדפת: ${favAvName}<br/>פיצ'ר הכי פעיל: ${topFeat && topFeat.val > 0 ? `${topFeat.label} (${topFeat.val} ${topFeat.unit})` : "טרם נעשה שימוש"}</div>
+        `;
+        els.adminPlayerModalBody.appendChild(peakBox);
+
+        // 4. Visual Engagement Bars (Difficulty + Modes + Features)
+        const barsGrid = document.createElement("div");
+        barsGrid.className = "admin-two-col";
+        barsGrid.innerHTML = `
+          <div class="admin-card" style="padding:10px;">
+            <h4 class="admin-card-title" style="font-size:0.9rem;">📊 Engagement לפי רמה ומצב</h4>
+            <div id="modalPlayerDiffBars" class="admin-bars-list"></div>
+          </div>
+          <div class="admin-card" style="padding:10px;">
+            <h4 class="admin-card-title" style="font-size:0.9rem;">✨ Engagement בפיצ'רים וכלי למידה</h4>
+            <div id="modalPlayerFeatBars" class="admin-bars-list"></div>
+          </div>
+        `;
+        els.adminPlayerModalBody.appendChild(barsGrid);
+        renderAdminBarList(
+          barsGrid.querySelector("#modalPlayerDiffBars"),
+          [
+            ...diffEngagement.map(d => ({
+              label: d.label,
+              val: Math.max(d.sec, d.runs),
+              valueText: `${d.runs} ריצות • ${formatDurationHe(d.sec)} • ${d.correct}✅/${d.wrong}❌`,
+              cls: d.cls
+            })),
+            { label: "🏃 מצב אקשן", val: Math.max(modeAction.playSeconds, modeAction.runs), valueText: `${modeAction.runs} ריצות • ${formatDurationHe(modeAction.playSeconds)}` },
+            { label: "🐢 מצב רגוע", val: Math.max(modeRelaxed.playSeconds, modeRelaxed.runs), valueText: `${modeRelaxed.runs} ריצות • ${formatDurationHe(modeRelaxed.playSeconds)}`, cls: "good" }
+          ],
+          "אין עדיין נתוני ריצות."
+        );
+        renderAdminBarList(
+          barsGrid.querySelector("#modalPlayerFeatBars"),
+          featItems.map(f => ({ label: f.label, val: f.val, valueText: `${f.val} ${f.unit}`, cls: "good" })),
+          "אין עדיין נתוני פיצ'רים."
+        );
+
+        // 5. Hardest Math Facts for This Player
+        const factsCard = document.createElement("div");
+        factsCard.className = "admin-card";
+        factsCard.style.padding = "10px";
+        factsCard.innerHTML = `<h4 class="admin-card-title" style="font-size:0.9rem;">⚠️ תרגילים מאתגרים של השחקן</h4><div id="modalPlayerFacts" class="admin-bars-list"></div>`;
+        els.adminPlayerModalBody.appendChild(factsCard);
+        const pHardFacts = Object.entries(a.factStats || {})
+          .filter(([, st]) => st.fail > 0)
+          .map(([fk, st]) => {
+            const tot = st.ok + st.fail;
+            const accPct = Math.round((st.ok / tot) * 100);
+            return {
+              label: `תרגיל ${ltr(fk.replace("x", " × "))}`,
+              val: st.fail,
+              valueText: `${st.fail} טעויות מתוך ${tot} (דיוק ${accPct}%)`,
+              cls: "warn"
+            };
+          })
+          .sort((x, y) => y.val - x.val)
+          .slice(0, 8);
+        renderAdminBarList(factsCard.querySelector("#modalPlayerFacts"), pHardFacts, "אין טעויות מתועדות — דיוק מושלם! 🎯", "warn");
+
+        // 6. Unlocked Cards Collection for This Player
+        const unlockedCards = STICKER_BADGES.filter(b => prof.unlockedStickers.includes(b.id));
+        const cardsCard = document.createElement("div");
+        cardsCard.className = "admin-card";
+        cardsCard.style.padding = "10px";
+        cardsCard.innerHTML = `<h4 class="admin-card-title" style="font-size:0.9rem;">🃏 קלפים שהשחקן השיג (${unlockedCards.length}/${STICKER_BADGES.length})</h4>`;
+        const chipsWrap = document.createElement("div");
+        chipsWrap.className = "achievers-wrap";
+        if (unlockedCards.length === 0) {
+          chipsWrap.innerHTML = `<span style="font-size:0.8rem;font-weight:700;color:#64748B;">השחקן טרם פתח קלפים.</span>`;
+        } else {
+          unlockedCards.forEach(b => {
+            const rar = getCardRarity(b);
+            const pill = document.createElement("span");
+            pill.className = `sticker-rarity-pill rarity-${rar.id}`;
+            pill.style.fontSize = "0.75rem";
+            pill.style.padding = "4px 9px";
+            pill.title = b.isEasterEgg ? (b.adminHowTo || b.req) : b.req;
+            pill.textContent = `${b.icon} ${b.title} (${b.isEasterEgg ? b.adminHowTo : b.req})`;
+            chipsWrap.appendChild(pill);
+          });
+        }
+        cardsCard.appendChild(chipsWrap);
+        els.adminPlayerModalBody.appendChild(cardsCard);
+
+        // 7. Recent Runs Log
+        const runsCard = document.createElement("div");
+        runsCard.className = "admin-card";
+        runsCard.style.padding = "10px";
+        const allRunsHtml = (a.recentRuns && a.recentRuns.length > 0)
+          ? a.recentRuns.slice(0, 15).map(r => {
+              const modeHe = r.mode === "relaxed" ? "רגוע" : "אקשן";
+              const avHe = AVATARS.find(x => x.id === r.avatar)?.name || r.avatar;
+              const endHe = r.endedBy === "hearts" ? "סיום לבבות" : (r.endedBy === "logout" ? "יציאה" : "חזרה לבית");
+              return `
+                <div class="admin-run-item">
+                  <span>🕒 ${formatDateTimeHe(r.ts)} • רמה 1–${r.maxNum} (${modeHe}) • ${avHe}</span>
+                  <span>🚧 ${r.gates} שערים | ✅ ${r.correct} ❌ ${r.wrong} | ⏱️ ${formatDurationHe(r.durationSec)} | ${endHe}</span>
+                </div>
+              `;
+            }).join("")
+          : `<div class="admin-run-item">עדיין לא נרשמו ריצות מפורטות.</div>`;
+        runsCard.innerHTML = `<h4 class="admin-card-title" style="font-size:0.9rem;">🕒 היסטוריית ריצות אחרונות</h4><div class="admin-runs-list" style="max-height:220px;">${allRunsHtml}</div>`;
+        els.adminPlayerModalBody.appendChild(runsCard);
+
+        els.adminPlayerModal.classList.add("open");
       }
 
       function exportAdminAnalyticsJSON() {
@@ -6097,6 +6833,7 @@
         fresh.soundEnabled = p.soundEnabled;
         fresh.musicEnabled = p.musicEnabled;
         fresh.preferredMode = p.preferredMode;
+        fresh.passwordHash = p.passwordHash || null;
         session.profile = fresh;
         saveActiveProfile();
         updateHeaderUI(true);
@@ -8806,6 +9543,26 @@
         exportAdminAnalyticsJSON();
       });
       els.adminExitBtn.addEventListener("click", logoutCurrentUser);
+      if (els.adminTabOverview) {
+        els.adminTabOverview.addEventListener("click", () => {
+          playSFX("click");
+          session.adminTab = "overview";
+          if (session.isAdmin) renderAdminDashboard(false);
+        });
+      }
+      if (els.adminTabCards) {
+        els.adminTabCards.addEventListener("click", () => {
+          playSFX("click");
+          session.adminTab = "cards";
+          if (session.isAdmin) renderAdminDashboard(false);
+        });
+      }
+      if (els.adminCardsRarityFilter) {
+        els.adminCardsRarityFilter.addEventListener("change", () => {
+          session.adminCardsFilter = els.adminCardsRarityFilter.value || "all";
+          if (session.isAdmin) renderAdminDashboard(false);
+        });
+      }
       els.adminSearchInput.addEventListener("input", () => {
         if (session.isAdmin) renderAdminDashboard();
       });
@@ -8865,8 +9622,198 @@
         });
       }
 
-      [els.shopModal, els.albumModal, els.leaderboardModal, els.adminPassModal].forEach(m => {
+      // Player Profile Password Setup, Login & Teacher Reset (code 260920)
+      if (els.openPlayerPassBtn) {
+        els.openPlayerPassBtn.addEventListener("click", openPlayerPassSetupModal);
+      }
+
+      function showSlotErr(slotEl, msg) {
+        if (!slotEl) return;
+        slotEl.textContent = msg;
+        slotEl.classList.add("visible");
+      }
+      function clearSlotErr(slotEl) {
+        if (!slotEl) return;
+        slotEl.textContent = "";
+        slotEl.classList.remove("visible");
+      }
+
+      if (els.playerPassSetupForm) {
+        els.playerPassSetupForm.addEventListener("submit", e => {
+          e.preventDefault();
+          if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
+          clearSlotErr(els.playerPassSetupError);
+          const hasPass = Boolean(session.profile.passwordHash);
+          if (hasPass) {
+            const oldPw = els.playerPassOldInput ? els.playerPassOldInput.value : "";
+            if (hashPlayerPassword(session.userKey, oldPw) !== session.profile.passwordHash) {
+              playSFX("wrong");
+              showSlotErr(els.playerPassSetupError, "הסיסמה הנוכחית שגויה ❌ אם שכחתם אותה, בקשו מהמורה לבטל למטה.");
+              return;
+            }
+          }
+          const newPw = (els.playerPassNewInput ? els.playerPassNewInput.value : "").trim();
+          const confPw = (els.playerPassConfirmInput ? els.playerPassConfirmInput.value : "").trim();
+          if (newPw.length < 3) {
+            playSFX("wrong");
+            showSlotErr(els.playerPassSetupError, "הסיסמה חייבת להכיל לפחות 3 תווים.");
+            return;
+          }
+          if (newPw !== confPw) {
+            playSFX("wrong");
+            showSlotErr(els.playerPassSetupError, "שתי הסיסמאות אינן תואמות ❌ נסו שוב.");
+            return;
+          }
+          session.profile.passwordHash = hashPlayerPassword(session.userKey, newPw);
+          try { sessionStorage.setItem("mult_surfer_pw_ok", session.userKey); } catch (err) {}
+          saveActiveProfile(true);
+          renderMenuUI();
+          els.playerPassSetupModal.classList.remove("open");
+          playSFX("correct");
+          showToast("🔒 הסיסמה נשמרה! הפרופיל שלך מוגן עכשיו בכל המכשירים.", 3200, true);
+        });
+      }
+
+      if (els.playerPassRemoveBtn) {
+        els.playerPassRemoveBtn.addEventListener("click", () => {
+          if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
+          clearSlotErr(els.playerPassSetupError);
+          const oldPw = els.playerPassOldInput ? els.playerPassOldInput.value : "";
+          if (hashPlayerPassword(session.userKey, oldPw) !== session.profile.passwordHash) {
+            playSFX("wrong");
+            showSlotErr(els.playerPassSetupError, "לביטול הסיסמה הזינו קודם את הסיסמה הנוכחית, או בקשו מהמורה לאפס.");
+            return;
+          }
+          session.profile.passwordHash = null;
+          try { sessionStorage.removeItem("mult_surfer_pw_ok"); } catch (err) {}
+          saveActiveProfile(true);
+          renderMenuUI();
+          els.playerPassSetupModal.classList.remove("open");
+          playSFX("correct");
+          showToast("🔓 הסיסמה הוסרה מהפרופיל שלך.", 2600);
+        });
+      }
+
+      if (els.setupForgotPassToggleBtn) {
+        els.setupForgotPassToggleBtn.addEventListener("click", () => {
+          playSFX("click");
+          els.setupTeacherResetBox.classList.toggle("hidden");
+          clearSlotErr(els.setupTeacherError);
+          if (!els.setupTeacherResetBox.classList.contains("hidden") && els.setupTeacherCodeInput) {
+            els.setupTeacherCodeInput.focus();
+          }
+        });
+      }
+
+      if (els.setupTeacherResetBtn) {
+        els.setupTeacherResetBtn.addEventListener("click", () => {
+          if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
+          clearSlotErr(els.setupTeacherError);
+          const code = els.setupTeacherCodeInput ? els.setupTeacherCodeInput.value : "";
+          if (!verifyAdminPass(code)) {
+            playSFX("wrong");
+            showSlotErr(els.setupTeacherError, "קוד מורה שגוי ❌ בקשו מהמורה להזין את הקוד.");
+            if (els.setupTeacherCodeInput) { els.setupTeacherCodeInput.value = ""; els.setupTeacherCodeInput.focus(); }
+            return;
+          }
+          session.profile.passwordHash = null;
+          try { sessionStorage.removeItem("mult_surfer_pw_ok"); } catch (err) {}
+          saveActiveProfile(true);
+          renderMenuUI();
+          els.playerPassSetupModal.classList.remove("open");
+          playSFX("correct");
+          showToast("👩‍🏫 הסיסמה בוטלה באישור המורה! אפשר לשחק בחופשיות.", 3200, true);
+        });
+      }
+
+      if (els.playerPassLoginForm) {
+        els.playerPassLoginForm.addEventListener("submit", e => {
+          e.preventDefault();
+          const pending = session.pendingPassLogin;
+          if (!pending) return;
+          clearSlotErr(els.playerPassLoginError);
+          const entered = els.playerPassLoginInput ? els.playerPassLoginInput.value : "";
+          if (hashPlayerPassword(pending.key, entered) === pending.expectedHash) {
+            playSFX("correct");
+            els.playerPassLoginModal.classList.remove("open");
+            session.pendingPassLogin = null;
+            loginWithUsername(pending.displayName, false, { verified: true });
+          } else {
+            playSFX("wrong");
+            showSlotErr(els.playerPassLoginError, "סיסמה שגויה ❌ נסו שוב או בקשו מהמורה לבטל את הסיסמה.");
+            if (els.playerPassLoginInput) { els.playerPassLoginInput.value = ""; els.playerPassLoginInput.focus(); }
+          }
+        });
+      }
+
+      if (els.playerPassLoginCancelBtn) {
+        els.playerPassLoginCancelBtn.addEventListener("click", () => {
+          playSFX("click");
+          session.pendingPassLogin = null;
+          els.playerPassLoginModal.classList.remove("open");
+        });
+      }
+
+      if (els.loginForgotPassToggleBtn) {
+        els.loginForgotPassToggleBtn.addEventListener("click", () => {
+          playSFX("click");
+          els.loginTeacherResetBox.classList.toggle("hidden");
+          clearSlotErr(els.loginTeacherError);
+          if (!els.loginTeacherResetBox.classList.contains("hidden") && els.loginTeacherCodeInput) {
+            els.loginTeacherCodeInput.focus();
+          }
+        });
+      }
+
+      if (els.loginTeacherResetBtn) {
+        els.loginTeacherResetBtn.addEventListener("click", () => {
+          const pending = session.pendingPassLogin;
+          if (!pending) return;
+          clearSlotErr(els.loginTeacherError);
+          const code = els.loginTeacherCodeInput ? els.loginTeacherCodeInput.value : "";
+          if (!verifyAdminPass(code)) {
+            playSFX("wrong");
+            showSlotErr(els.loginTeacherError, "קוד מורה שגוי ❌ בקשו מהמורה בכיתה להזין את הקוד.");
+            if (els.loginTeacherCodeInput) { els.loginTeacherCodeInput.value = ""; els.loginTeacherCodeInput.focus(); }
+            return;
+          }
+          playSFX("correct");
+          els.playerPassLoginModal.classList.remove("open");
+          session.pendingPassLogin = null;
+          loginWithUsername(pending.displayName, false, { verified: true, clearPassword: true });
+        });
+      }
+
+      [
+        els.shopModal,
+        els.albumModal,
+        els.leaderboardModal,
+        els.adminPassModal,
+        els.adminPlayerModal,
+        els.playerPassSetupModal,
+        els.playerPassLoginModal
+      ].forEach(m => {
         if (m) m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        const modals = [
+          els.adminPlayerModal,
+          els.playerPassSetupModal,
+          els.playerPassLoginModal,
+          els.adminPassModal,
+          els.leaderboardModal,
+          els.shopModal,
+          els.albumModal
+        ];
+        for (const m of modals) {
+          if (m && m.classList.contains("open")) {
+            m.classList.remove("open");
+            e.preventDefault();
+            break;
+          }
+        }
       });
 
       // Custom in-app user-only reset confirmation (zero window.confirm)

@@ -140,6 +140,7 @@
       gamesPlayed: clampNum(p.gamesPlayed, 0, 100000),
       lastPlayedAt: clampNum(now, 0, now + 60000),
       analytics: cleanAnalytics,
+      passwordHash: typeof p.passwordHash === "string" && p.passwordHash.length > 0 ? p.passwordHash.slice(0, 64) : null,
       activeDeviceId: activeDev ? String(activeDev).slice(0, 80) : null,
       sessionHeartbeatAt: activeDev ? clampNum(heartbeatAt || now, 0, now + 60000) : 0
     };
@@ -155,6 +156,8 @@
     // Prefer the most recently played profile as base, while preserving maximum bests & unlocked items!
     const base = (c.lastPlayedAt || 0) >= (l.lastPlayedAt || 0) ? c : l;
     const other = base === c ? l : c;
+    // Cloud passwordHash is authoritative if cloud profile exists
+    base.passwordHash = c.passwordHash || null;
     base.bestGates = Math.max(base.bestGates, other.bestGates);
     base.bestStreak = Math.max(base.bestStreak, other.bestStreak);
     base.totalStars = Math.max(base.totalStars, other.totalStars);
@@ -222,11 +225,41 @@
     }
   }
 
+  // Peek cloud profile auth & active lock state WITHOUT mutating or claiming the lock!
+  async function peekPlayerAuth(userKey) {
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) return { fromCloud: false, exists: false, isLockedByOther: false, passwordHash: null, displayName: null };
+    const docId = toDocId(userKey);
+    if (!docId) return { fromCloud: false, exists: false, isLockedByOther: false, passwordHash: null, displayName: null };
+    try {
+      const snap = await withTimeout(fb.getDoc(fb.doc(fb.db, "players", docId)), 5000);
+      if (!snap.exists()) {
+        return { fromCloud: true, exists: false, isLockedByOther: false, passwordHash: null, displayName: null };
+      }
+      const d = snap.data();
+      const now = Date.now();
+      const holder = d.activeDeviceId;
+      const hb = Number(d.sessionHeartbeatAt) || 0;
+      const isLockedByOther = Boolean(holder && holder !== deviceId && (now - hb) <= LEASE_TTL_MS);
+      return {
+        fromCloud: true,
+        exists: true,
+        isLockedByOther,
+        passwordHash: typeof d.passwordHash === "string" && d.passwordHash ? d.passwordHash : null,
+        displayName: d.displayName || userKey
+      };
+    } catch (err) {
+      return { fromCloud: false, exists: false, isLockedByOther: false, passwordHash: null, displayName: null };
+    }
+  }
+
   // Atomic simultaneous-session lock acquisition + cloud profile load!
-  async function claimSessionAndLoad(userKey, displayName, localProf, defaultFactory, sanitizeFn) {
+  async function claimSessionAndLoad(userKey, displayName, localProf, defaultFactory, sanitizeFn, opts = {}) {
     await withTimeout(ready, 5000).catch(() => false);
     if (!online || !fb) {
-      return { ok: true, fromCloud: false, profile: localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName) };
+      const p = localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName);
+      if (opts && opts.clearPassword) p.passwordHash = null;
+      return { ok: true, fromCloud: false, profile: p };
     }
 
     const docId = toDocId(userKey);
@@ -258,6 +291,9 @@
           } else {
             merged = localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName);
           }
+          if (opts && opts.clearPassword) {
+            merged.passwordHash = null;
+          }
           merged.analytics.sessionsCount = (merged.analytics.sessionsCount || 0) + 1;
           merged.analytics.lastSeenAt = now;
           merged.lastPlayedAt = now;
@@ -288,7 +324,34 @@
         } catch (e2) {}
       }
       console.warn("CloudDB claim fallback to local:", err && err.message ? err.message : err);
-      return { ok: true, fromCloud: false, profile: localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName) };
+      const p = localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName);
+      if (opts && opts.clearPassword) p.passwordHash = null;
+      return { ok: true, fromCloud: false, profile: p };
+    }
+  }
+
+  // Teacher/Admin cloud password reset for any offline/inactive student profile
+  async function clearPlayerPasswordCloud(userKey) {
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) return false;
+    const docId = toDocId(userKey);
+    if (!docId) return false;
+    const ref = fb.doc(fb.db, "players", docId);
+    try {
+      await withTimeout(
+        fb.runTransaction(fb.db, async tx => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const d = snap.data();
+          const payload = buildFirestorePayload({ ...d, passwordHash: null }, d.activeDeviceId || null, d.sessionHeartbeatAt || 0);
+          tx.set(ref, payload);
+        }),
+        6000
+      );
+      return true;
+    } catch (err) {
+      console.warn("CloudDB clearPlayerPasswordCloud failed:", err && err.message ? err.message : err);
+      return false;
     }
   }
 
@@ -439,7 +502,9 @@
     LEASE_TTL_MS,
     isOnline: () => online,
     getInitError: () => initError,
+    peekPlayerAuth,
     claimSessionAndLoad,
+    clearPlayerPasswordCloud,
     saveProfile,
     startHeartbeat,
     stopHeartbeat,

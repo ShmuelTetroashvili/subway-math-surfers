@@ -20,7 +20,7 @@ rules_version = '2';
 //
 // Collection: players
 // Document ID: {userKey} — normalized lowercase trimmed username (1..64 chars)
-// Allowed Fields ONLY (18 fields):
+// Allowed Fields ONLY (19 fields):
 //   - displayName: string (required, 1..50 chars, non-blank after trim)
 //   - coins: number (required, 0..1,000,000)
 //   - totalStars: number (required, 0..1,000,000)
@@ -39,6 +39,7 @@ rules_version = '2';
 //   - analytics: map (required, max 20 keys; factStats <= 500 keys; recentRuns <= 25 items)
 //   - activeDeviceId: string (optional/nullable, max 80 chars) — active session lock holder
 //   - sessionHeartbeatAt: number (optional, epoch ms, 0..request.time + 5m) — lease heartbeat
+//   - passwordHash: string (optional/nullable, max 64 chars) — optional password hash
 // Access:
 //   - read: public (required for Global Leaderboard & Admin Dashboard; no PII)
 //   - create: valid normalized userKey + full schema validation
@@ -86,7 +87,7 @@ service cloud.firestore {
                'selectedAvatar', 'ownedAccessories', 'equippedAccessories',
                'unlockedStickers', 'preferredMode', 'preferredTopic',
                'soundEnabled', 'musicEnabled', 'gamesPlayed', 'lastPlayedAt',
-               'analytics', 'activeDeviceId', 'sessionHeartbeatAt'
+               'analytics', 'activeDeviceId', 'sessionHeartbeatAt', 'passwordHash'
              ]) &&
              data.keys().hasAll([
                'displayName', 'coins', 'totalStars', 'bestStreak', 'bestGates',
@@ -129,7 +130,10 @@ service cloud.firestore {
              (!('sessionHeartbeatAt' in data) ||
               (data.sessionHeartbeatAt is number &&
                data.sessionHeartbeatAt >= 0 &&
-               data.sessionHeartbeatAt <= nowMs + 300000));
+               data.sessionHeartbeatAt <= nowMs + 300000)) &&
+             (!('passwordHash' in data) ||
+              data.passwordHash == null ||
+              (data.passwordHash is string && data.passwordHash.size() <= 64));
     }
 
     // Server-side simultaneous-session lease enforcement (45s TTL)
