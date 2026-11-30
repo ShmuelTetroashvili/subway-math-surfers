@@ -743,6 +743,17 @@
     return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
   }
 
+  function matHero(color, roughness = 0.36, metalness = 0.06, extra = {}) {
+    return new THREE.MeshPhysicalMaterial({
+      color,
+      roughness,
+      metalness,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.38,
+      ...extra
+    });
+  }
+
   function makeLatheTorso(radiusScale = 1) {
     const pts = [
       new THREE.Vector2(0.01, 0.0),
@@ -825,42 +836,61 @@
     const scleraCol = cfg.sclera ?? "#FFFFFF";
     const irisCol = cfg.iris ?? "#1E293B";
     const lidCol = cfg.lid ?? "#F97316";
+    const browCol = cfg.brow ?? (rig.avatarId === "unicorn" ? "#9333EA" : lidCol);
     const r = cfg.r ?? 0.095;
 
     rig.eyelids = [];
-    [-sep, sep].forEach(ex => {
+    rig.pupils = [];
+    rig.eyebrows = [];
+    [-sep, sep].forEach((ex, idx) => {
       const eyeSocket = new THREE.Group();
       eyeSocket.position.set(ex, y, z);
 
       const sclera = new THREE.Mesh(
         new THREE.SphereGeometry(r, 18, 16),
-        matStd(scleraCol, 0.18, 0.02)
+        matStd(scleraCol, 0.16, 0.02)
       );
       sclera.scale.set(0.95, 1.08, 0.65);
       eyeSocket.add(sclera);
 
+      const pupilGroup = new THREE.Group();
+      pupilGroup.position.set(0, 0, r * 0.42);
       const pupil = new THREE.Mesh(
         new THREE.SphereGeometry(r * 0.62, 16, 14),
-        matStd(irisCol, 0.1, 0.1)
+        matStd(irisCol, 0.08, 0.12)
       );
-      pupil.position.set(0, 0, r * 0.42);
       pupil.scale.set(1, 1.08, 0.5);
-      eyeSocket.add(pupil);
+      pupilGroup.add(pupil);
 
       // Dual glossy catchlights for Pixar/Subway Surfers life!
       const shine1 = new THREE.Mesh(
         new THREE.SphereGeometry(r * 0.22, 10, 10),
         new THREE.MeshBasicMaterial({ color: "#FFFFFF" })
       );
-      shine1.position.set(-r * 0.22, r * 0.26, r * 0.68);
-      eyeSocket.add(shine1);
+      shine1.position.set(-r * 0.22, r * 0.26, r * 0.26);
+      pupilGroup.add(shine1);
 
       const shine2 = new THREE.Mesh(
         new THREE.SphereGeometry(r * 0.11, 8, 8),
         new THREE.MeshBasicMaterial({ color: "#FFFFFF" })
       );
-      shine2.position.set(r * 0.22, -r * 0.18, r * 0.68);
-      eyeSocket.add(shine2);
+      shine2.position.set(r * 0.22, -r * 0.18, r * 0.26);
+      pupilGroup.add(shine2);
+
+      eyeSocket.add(pupilGroup);
+      rig.pupils.push({ group: pupilGroup, baseX: 0, baseY: 0, maxOff: r * 0.24 });
+
+      // Expressive sculpted eyebrow above each eye
+      const brow = new THREE.Mesh(
+        new THREE.CapsuleGeometry(r * 0.18, r * 0.85, 6, 10),
+        matStd(browCol, 0.4, 0.05)
+      );
+      brow.rotation.z = Math.PI * 0.5 + (idx === 0 ? 0.12 : -0.12);
+      brow.position.set(0, r * 1.18, r * 0.36);
+      brow.userData.baseY = r * 1.18;
+      brow.userData.baseRz = brow.rotation.z;
+      eyeSocket.add(brow);
+      rig.eyebrows.push(brow);
 
       // Blinking eyelid cap
       const lid = new THREE.Mesh(
@@ -874,6 +904,27 @@
 
       headGroup.add(eyeSocket);
     });
+
+    if (!cfg.noCheeks) {
+      const cheekMat = new THREE.MeshBasicMaterial({ color: "#FDA4AF", transparent: true, opacity: 0.48 });
+      [-sep * 1.48, sep * 1.48].forEach(cx => {
+        const ch = new THREE.Mesh(new THREE.SphereGeometry(r * 0.68, 12, 10), cheekMat);
+        ch.scale.set(1.25, 0.72, 0.45);
+        ch.position.set(cx, y - r * 1.05, z - 0.01);
+        headGroup.add(ch);
+      });
+    }
+
+    if (!cfg.noSmile) {
+      const smileCol = cfg.smileCol || "#7C2D12";
+      const smile = new THREE.Mesh(
+        new THREE.TorusGeometry(r * 0.88, r * 0.16, 8, 16, Math.PI),
+        matStd(smileCol, 0.35, 0.05)
+      );
+      smile.rotation.z = Math.PI;
+      smile.position.set(0, y - r * 1.85, z + 0.06);
+      headGroup.add(smile);
+    }
   }
 
   function buildCharacter3D(avatarId = "fox", eq = {}) {
@@ -906,7 +957,14 @@
       cardHaloMat: null,
       activeCardId: null,
       eyelids: [],
+      pupils: [],
+      eyebrows: [],
+      ears: [],
+      extraAnim: {},
       blinkTimer: 2.5,
+      eyeLookTimer: 1.6,
+      eyeTargetX: 0,
+      eyeTargetY: 0,
       hasBoard: false
     };
 
@@ -945,7 +1003,7 @@
       rig.bodyPivot.add(legG);
     });
 
-    // --- 2. SCULPTED ORGANIC TORSO ---
+    // --- 2. SCULPTED ORGANIC TORSO (SATIN CLEARCOAT PBR) ---
     rig.torso.position.set(0, 0.50, 0);
     rig.bodyPivot.add(rig.torso);
 
@@ -953,7 +1011,7 @@
       // Sleek beveled sci-fi robot body
       const chest = new THREE.Mesh(
         new THREE.CylinderGeometry(0.40, 0.34, 0.84, 24),
-        matStd(pal.main, 0.26, 0.45)
+        matHero(pal.main, 0.22, 0.52)
       );
       chest.position.set(0, 0.44, 0);
       chest.scale.set(1.05, 1, 0.82);
@@ -967,16 +1025,17 @@
       screen.position.set(0, 0.48, 0.31);
       rig.torso.add(screen);
 
-      // Glowing emerald × emblem
+      // Glowing emerald × emblem (pulses during idle/actions!)
       const crossMat = matStd("#34D399", 0.2, 0.1, { emissive: "#34D399", emissiveIntensity: 0.85 });
       const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 0.03), crossMat);
       b1.position.set(0, 0.48, 0.355); b1.rotation.z = Math.PI * 0.25;
       const b2 = b1.clone(); b2.rotation.z = -Math.PI * 0.25;
       rig.torso.add(b1, b2);
+      rig.extraAnim.robotChestMat = crossMat;
     } else {
       const torsoMesh = new THREE.Mesh(
         makeLatheTorso(1.0),
-        matStd(pal.main, 0.46, 0.05)
+        matHero(pal.main, 0.38, 0.05)
       );
       torsoMesh.scale.set(1.02, 1.0, 0.88);
       torsoMesh.castShadow = true;
@@ -986,7 +1045,7 @@
       if (avatarId !== "cat" && avatarId !== "astronaut") {
         const belly = new THREE.Mesh(
           new THREE.SphereGeometry(0.32, 22, 18),
-          matStd(pal.belly, 0.52, 0.02)
+          matHero(pal.belly, 0.44, 0.02)
         );
         belly.position.set(0, 0.42, 0.19);
         belly.scale.set(0.88, 1.12, 0.72);
@@ -1004,6 +1063,14 @@
       scarf.position.set(0, 0.84, 0.02);
       scarf.castShadow = true;
       rig.torso.add(scarf);
+      const foxScarfTail = new THREE.Group();
+      foxScarfTail.position.set(-0.18, 0.82, -0.26);
+      const tailMeshS = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.30, 8, 12), matStd("#3B82F6", 0.42, 0.06));
+      tailMeshS.position.set(0, -0.14, -0.14);
+      tailMeshS.rotation.x = 0.92;
+      foxScarfTail.add(tailMeshS);
+      rig.torso.add(foxScarfTail);
+      rig.extraAnim.scarfTail = foxScarfTail;
     } else if (avatarId === "panda") {
       const band = new THREE.Mesh(
         new THREE.TorusGeometry(0.37, 0.11, 14, 28),
@@ -1012,6 +1079,18 @@
       band.rotation.x = Math.PI * 0.5;
       band.position.set(0, 0.74, 0);
       rig.torso.add(band);
+      // Cute green bamboo sprig tucked beside panda's belt!
+      const bamG = new THREE.Group();
+      bamG.position.set(-0.34, 0.48, 0.24);
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.42, 10), matStd("#16A34A", 0.38));
+      stalk.rotation.z = 0.26;
+      const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), matStd("#22C55E", 0.38));
+      leaf1.scale.set(1.6, 0.42, 0.5); leaf1.position.set(-0.10, 0.18, 0.03); leaf1.rotation.z = 0.55;
+      const leaf2 = leaf1.clone();
+      leaf2.position.set(0.04, 0.12, -0.02); leaf2.rotation.z = -0.45;
+      bamG.add(stalk, leaf1, leaf2);
+      rig.torso.add(bamG);
+      rig.extraAnim.bamboo = bamG;
     } else if (avatarId === "penguin") {
       const scarf = new THREE.Mesh(
         new THREE.TorusGeometry(0.33, 0.09, 14, 28),
@@ -1020,13 +1099,17 @@
       scarf.rotation.x = Math.PI * 0.5;
       scarf.position.set(0, 0.83, 0.02);
       rig.torso.add(scarf);
+      const scarfTailPivot = new THREE.Group();
+      scarfTailPivot.position.set(0.22, 0.76, 0.28);
       const scarfTail = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.075, 0.24, 8, 14),
+        new THREE.CapsuleGeometry(0.072, 0.24, 8, 14),
         matStd("#EF4444", 0.5, 0.03)
       );
-      scarfTail.position.set(0.22, 0.65, 0.30);
+      scarfTail.position.set(0, -0.12, 0.02);
       scarfTail.rotation.z = -0.18;
-      rig.torso.add(scarfTail);
+      scarfTailPivot.add(scarfTail);
+      rig.torso.add(scarfTailPivot);
+      rig.extraAnim.scarfTail = scarfTailPivot;
     } else if (avatarId === "cat") {
       const belt = new THREE.Mesh(
         new THREE.TorusGeometry(0.41, 0.065, 12, 28),
@@ -1054,6 +1137,27 @@
         sp.castShadow = true;
         rig.torso.add(sp);
       });
+      // Built-in sculpted emerald-violet dragon wings (shown unless custom back accessory is worn!)
+      if (!eq.back) {
+        [[-0.18, 1], [0.18, -1]].forEach(([wx, side]) => {
+          const wg = new THREE.Group();
+          wg.position.set(wx, 0.64, -0.32);
+          const armBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.42, 6, 10), matHero("#059669", 0.36));
+          armBar.rotation.z = side * 0.95;
+          armBar.position.set(-side * 0.22, 0.14, -0.04);
+          const mem = new THREE.Mesh(
+            new THREE.SphereGeometry(0.28, 14, 10),
+            matHero("#A855F7", 0.34, 0.08, { emissive: "#7C3AED", emissiveIntensity: 0.15 })
+          );
+          mem.scale.set(1.25, 0.68, 0.14);
+          mem.position.set(-side * 0.34, 0.02, -0.05);
+          mem.rotation.z = -side * 0.22;
+          wg.add(armBar, mem);
+          rig.torso.add(wg);
+          if (side === 1) rig.extraAnim.dragonWingL = wg;
+          else rig.extraAnim.dragonWingR = wg;
+        });
+      }
     } else if (avatarId === "astronaut") {
       // Chest control unit
       const panel = new THREE.Mesh(
@@ -1062,15 +1166,19 @@
       );
       panel.position.set(0, 0.52, 0.38);
       rig.torso.add(panel);
-      const bRed = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), matStd("#EF4444", 0.2, 0.1, { emissive: "#EF4444", emissiveIntensity: 0.4 }));
+      const redMat = matStd("#EF4444", 0.2, 0.1, { emissive: "#EF4444", emissiveIntensity: 0.5 });
+      const grnMat = matStd("#10B981", 0.2, 0.1, { emissive: "#10B981", emissiveIntensity: 0.5 });
+      const bRed = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), redMat);
       bRed.position.set(-0.09, 0.52, 0.44);
-      const bGrn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), matStd("#10B981", 0.2, 0.1, { emissive: "#10B981", emissiveIntensity: 0.4 }));
+      const bGrn = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), grnMat);
       bGrn.position.set(0.09, 0.52, 0.44);
       rig.torso.add(bRed, bGrn);
-      // Detailed Oxygen Life-Support Backpack
+      rig.extraAnim.astroRedMat = redMat;
+      rig.extraAnim.astroGrnMat = grnMat;
+      // Detailed Oxygen Life-Support Backpack + Mini Cyan Thrusters
       const pack = new THREE.Mesh(
         new THREE.BoxGeometry(0.52, 0.58, 0.26),
-        matStd("#E2E8F0", 0.35, 0.2)
+        matHero("#E2E8F0", 0.30, 0.24)
       );
       pack.position.set(0, 0.54, -0.42);
       pack.castShadow = true;
@@ -1078,6 +1186,14 @@
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.06), matStd("#38BDF8", 0.2, 0.2, { emissive: "#38BDF8", emissiveIntensity: 0.65 }));
       bar.position.set(0, 0.72, -0.55);
       rig.torso.add(bar);
+      rig.extraAnim.thrusters = [];
+      [-0.14, 0.14].forEach(tx => {
+        const thr = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.20, 10), new THREE.MeshBasicMaterial({ color: "#38BDF8" }));
+        thr.rotation.x = Math.PI;
+        thr.position.set(tx, 0.16, -0.42);
+        rig.torso.add(thr);
+        rig.extraAnim.thrusters.push(thr);
+      });
     }
 
     // --- 3. SCULPTED ARMS / FLIPPERS ---
@@ -1087,17 +1203,26 @@
       if (avatarId === "owl" || avatarId === "penguin") {
         const wing = new THREE.Mesh(
           new THREE.CapsuleGeometry(0.105, 0.30, 10, 16),
-          matStd(armCol, 0.46, 0.04)
+          matHero(armCol, 0.38, 0.04)
         );
         wing.position.set(0, -0.18, 0);
         wing.scale.set(0.65, 1.05, 1.15);
         wing.rotation.z = side * 0.22;
         wing.castShadow = true;
         armG.add(wing);
+        if (avatarId === "owl") {
+          const tip = new THREE.Mesh(
+            new THREE.ConeGeometry(0.09, 0.22, 10),
+            matHero("#EDE9FE", 0.42, 0.04)
+          );
+          tip.rotation.z = Math.PI + side * 0.22;
+          tip.position.set(-side * 0.06, -0.42, 0);
+          armG.add(tip);
+        }
       } else {
         const limb = new THREE.Mesh(
           new THREE.CapsuleGeometry(0.095, 0.28, 10, 16),
-          matStd(armCol, 0.45, 0.05)
+          matHero(armCol, 0.38, 0.05)
         );
         limb.position.set(0, -0.18, 0);
         limb.rotation.z = side * 0.16;
@@ -1161,7 +1286,7 @@
     if (avatarId === "robot") {
       const headMesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.88, 0.72, 0.72),
-        matStd("#93C5FD", 0.25, 0.45)
+        matHero("#93C5FD", 0.22, 0.5)
       );
       headMesh.castShadow = true;
       rig.head.add(headMesh);
@@ -1173,14 +1298,17 @@
       visor.position.set(0, 0.02, 0.35);
       rig.head.add(visor);
 
+      rig.extraAnim.robotLedMats = [];
       [-0.18, 0.18].forEach(ex => {
+        const ledMat = matStd("#38BDF8", 0.1, 0.1, { emissive: "#38BDF8", emissiveIntensity: 1.1 });
         const led = new THREE.Mesh(
           new THREE.SphereGeometry(0.085, 16, 14),
-          matStd("#38BDF8", 0.1, 0.1, { emissive: "#38BDF8", emissiveIntensity: 1.1 })
+          ledMat
         );
         led.position.set(ex, 0.06, 0.39);
         led.scale.set(1, 1, 0.45);
         rig.head.add(led);
+        rig.extraAnim.robotLedMats.push(ledMat);
       });
 
       const smile = new THREE.Mesh(
@@ -1191,11 +1319,17 @@
       smile.position.set(0, -0.08, 0.395);
       rig.head.add(smile);
 
+      const antPivot = new THREE.Group();
+      antPivot.position.set(0, 0.36, 0);
       const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.28, 12), matStd("#1E3A8A", 0.3, 0.6));
-      ant.position.set(0, 0.49, 0);
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), matStd("#FACC15", 0.2, 0.4, { emissive: "#F59E0B", emissiveIntensity: 0.5 }));
-      orb.position.set(0, 0.65, 0);
-      rig.head.add(ant, orb);
+      ant.position.set(0, 0.14, 0);
+      const orbMat = matStd("#FACC15", 0.2, 0.4, { emissive: "#F59E0B", emissiveIntensity: 0.6 });
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), orbMat);
+      orb.position.set(0, 0.30, 0);
+      antPivot.add(ant, orb);
+      rig.head.add(antPivot);
+      rig.extraAnim.antennaPivot = antPivot;
+      rig.extraAnim.antennaOrbMat = orbMat;
     } else if (avatarId === "astronaut") {
       // Glossy rounded space helmet + reflective golden physical visor!
       const helm = new THREE.Mesh(
@@ -1218,17 +1352,17 @@
       collarRing.position.set(0, -0.44, 0);
       rig.head.add(collarRing);
     } else {
-      // Sculpted organic rounded character head
+      // Sculpted organic rounded character head (satin clearcoat)
       const headMesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.50, 28, 24),
-        matStd(avatarId === "lion" ? "#FCD34D" : pal.main, 0.44, 0.04)
+        matHero(avatarId === "lion" ? "#FCD34D" : pal.main, 0.36, 0.04)
       );
       headMesh.scale.set(1.04, 0.96, 0.98);
       headMesh.castShadow = true;
       rig.head.add(headMesh);
 
       if (avatarId === "fox") {
-        // Cream sculpted cheeks + muzzle + black nose + tall sculpted ears
+        // Cream sculpted cheeks + muzzle + black nose + tall articulated ears
         const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), matStd("#FFF7ED", 0.5));
         muzzle.position.set(0, -0.11, 0.36); muzzle.scale.set(1.15, 0.78, 0.95);
         rig.head.add(muzzle);
@@ -1236,53 +1370,74 @@
         nose.position.set(0, -0.05, 0.59); nose.scale.set(1.15, 0.85, 0.9);
         rig.head.add(nose);
         [-0.31, 0.31].forEach((ex, i) => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 16), matStd("#F97316", 0.45));
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.44, 16), matHero("#F97316", 0.38));
           ear.position.set(ex, 0.48, 0.02); ear.rotation.z = i === 0 ? 0.26 : -0.26;
+          ear.userData.baseRz = ear.rotation.z;
           ear.castShadow = true;
           const inner = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.28, 12), matStd("#FFF7ED", 0.55));
           inner.position.set(0, -0.02, 0.07);
           ear.add(inner);
           rig.head.add(ear);
+          rig.ears.push(ear);
         });
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, lid: "#F97316" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, lid: "#F97316", smileCol: "#7C2D12" });
       } else if (avatarId === "unicorn") {
         const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), matStd("#FCE7F3", 0.46));
         muzzle.position.set(0, -0.12, 0.37); muzzle.scale.set(1.1, 0.78, 0.95);
         rig.head.add(muzzle);
-        // Sculpted golden spiral horn
-        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.54, 18), matStd("#FACC15", 0.2, 0.72, { emissive: "#B45309", emissiveIntensity: 0.2 }));
+        // Sculpted golden spiral horn + orbiting magic sparkles!
+        const hornMat = matStd("#FACC15", 0.18, 0.72, { emissive: "#F59E0B", emissiveIntensity: 0.32 });
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.54, 18), hornMat);
         horn.position.set(0, 0.56, 0.22); horn.rotation.x = 0.28;
         horn.castShadow = true;
         rig.head.add(horn);
+        rig.extraAnim.hornMat = hornMat;
+        const magicRing = new THREE.Group();
+        magicRing.position.set(0, 0.62, 0.24);
+        for (let ms = 0; ms < 3; ms++) {
+          const ma = (ms / 3) * Math.PI * 2;
+          const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), new THREE.MeshBasicMaterial({ color: ms === 0 ? "#FDE047" : (ms === 1 ? "#F472B6" : "#38BDF8") }));
+          sp.position.set(Math.cos(ma) * 0.22, (ms - 1) * 0.07, Math.sin(ma) * 0.22);
+          magicRing.add(sp);
+        }
+        rig.head.add(magicRing);
+        rig.extraAnim.hornMagic = magicRing;
         // Flowing pastel mane crest
         [
           { y: 0.42, z: -0.22, r: 0.18, col: "#C084FC" },
           { y: 0.22, z: -0.44, r: 0.17, col: "#38BDF8" },
           { y: 0.0, z: -0.48, r: 0.15, col: "#F472B6" }
         ].forEach(m => {
-          const tuff = new THREE.Mesh(new THREE.SphereGeometry(m.r, 16, 14), matStd(m.col, 0.42));
+          const tuff = new THREE.Mesh(new THREE.SphereGeometry(m.r, 16, 14), matHero(m.col, 0.38));
           tuff.position.set(0, m.y, m.z);
           rig.head.add(tuff);
         });
         [-0.28, 0.28].forEach((ex, i) => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 14), matStd("#FFFFFF", 0.42));
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 14), matHero("#FFFFFF", 0.36));
           ear.position.set(ex, 0.44, -0.02); ear.rotation.z = i === 0 ? 0.3 : -0.3;
+          ear.userData.baseRz = ear.rotation.z;
           rig.head.add(ear);
+          rig.ears.push(ear);
         });
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, iris: "#6D28D9", lid: "#FFFFFF" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, iris: "#6D28D9", lid: "#FFFFFF", smileCol: "#BE185D" });
       } else if (avatarId === "lion") {
-        // Lush 12-lobe 3D sculpted lion mane!
+        // Lush 12-lobe 3D sculpted lion mane group (pulses proudly!)
+        const maneGroup = new THREE.Group();
         for (let m = 0; m < 12; m++) {
           const a = (m / 12) * Math.PI * 2;
-          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), matStd("#B45309", 0.58));
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 14), matHero("#B45309", 0.52));
           puff.position.set(Math.cos(a) * 0.44, Math.sin(a) * 0.42, -0.06);
           puff.castShadow = true;
-          rig.head.add(puff);
+          maneGroup.add(puff);
         }
+        rig.head.add(maneGroup);
+        rig.extraAnim.maneGroup = maneGroup;
         [-0.36, 0.36].forEach(ex => {
-          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), matStd("#D97706", 0.5));
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), matHero("#D97706", 0.45));
           ear.position.set(ex, 0.38, 0.05);
+          ear.userData.baseRz = 0;
           rig.head.add(ear);
+          rig.ears.push(ear);
         });
         const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), matStd("#FEF3C7", 0.48));
         muzzle.position.set(0, -0.10, 0.40); muzzle.scale.set(1.12, 0.78, 0.85);
@@ -1290,12 +1445,14 @@
         const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), matStd("#78350F", 0.25));
         nose.position.set(0, -0.04, 0.57); nose.scale.set(1.2, 0.85, 0.8);
         rig.head.add(nose);
-        addExpressiveEyes(rig.head, rig, { y: 0.08, z: 0.44, lid: "#FCD34D" });
+        addExpressiveEyes(rig.head, rig, { y: 0.08, z: 0.44, lid: "#FCD34D", smileCol: "#78350F" });
       } else if (avatarId === "panda") {
         [-0.38, 0.38].forEach(ex => {
-          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 14), matStd("#1F2937", 0.55));
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 14), matHero("#1F2937", 0.48));
           ear.position.set(ex, 0.41, 0);
+          ear.userData.baseRz = 0;
           rig.head.add(ear);
+          rig.ears.push(ear);
         });
         [-0.18, 0.18].forEach((ex, i) => {
           const patch = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 14), matStd("#1F2937", 0.5));
@@ -1307,31 +1464,41 @@
         const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), matStd("#1F2937", 0.25));
         nose.position.set(0, -0.09, 0.49); nose.scale.set(1.2, 0.82, 0.8);
         rig.head.add(nose);
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.46, r: 0.072, lid: "#1F2937" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.46, r: 0.072, lid: "#1F2937", brow: "#374151", smileCol: "#1F2937" });
       } else if (avatarId === "dragon") {
-        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), matStd("#34D399", 0.42));
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), matHero("#34D399", 0.38));
         snout.position.set(0, -0.10, 0.38); snout.scale.set(1.18, 0.78, 1.08);
         rig.head.add(snout);
+        rig.extraAnim.embers = [];
         [-0.10, 0.10].forEach(nx => {
           const nos = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), matStd("#065F46", 0.4));
           nos.position.set(nx, -0.03, 0.64);
           rig.head.add(nos);
+          const ember = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), new THREE.MeshBasicMaterial({ color: "#FB923C" }));
+          ember.position.set(nx * 1.1, -0.04, 0.72);
+          ember.visible = false;
+          rig.head.add(ember);
+          rig.extraAnim.embers.push(ember);
         });
         // Sculpted curved violet horns!
         [-0.25, 0.25].forEach((hx, i) => {
-          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 14), matStd("#A855F7", 0.28, 0.25));
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 14), matHero("#A855F7", 0.26, 0.25));
           horn.position.set(hx, 0.48, -0.08);
           horn.rotation.z = i === 0 ? 0.34 : -0.34;
           horn.rotation.x = -0.22;
+          horn.userData.baseRz = horn.rotation.z;
           horn.castShadow = true;
           rig.head.add(horn);
+          rig.ears.push(horn);
         });
-        addExpressiveEyes(rig.head, rig, { y: 0.09, z: 0.44, sclera: "#FEF08A", iris: "#064E3B", lid: "#10B981" });
+        addExpressiveEyes(rig.head, rig, { y: 0.09, z: 0.44, sclera: "#FEF08A", iris: "#064E3B", lid: "#10B981", brow: "#065F46", smileCol: "#064E3B" });
       } else if (avatarId === "owl") {
         [-0.33, 0.33].forEach((ex, i) => {
-          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 14), matStd("#5B21B6", 0.48));
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 14), matHero("#5B21B6", 0.42));
           tuft.position.set(ex, 0.44, 0.02); tuft.rotation.z = i === 0 ? 0.35 : -0.35;
+          tuft.userData.baseRz = tuft.rotation.z;
           rig.head.add(tuft);
+          rig.ears.push(tuft);
         });
         [-0.19, 0.19].forEach(ex => {
           const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 10, 22), matStd("#EDE9FE", 0.45));
@@ -1342,7 +1509,7 @@
         beak.rotation.x = Math.PI * 0.56;
         beak.position.set(0, -0.08, 0.55);
         rig.head.add(beak);
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, r: 0.115, iris: "#1E1B4B", lid: "#7C3AED" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.44, r: 0.115, iris: "#1E1B4B", lid: "#7C3AED", noSmile: true });
       } else if (avatarId === "penguin") {
         const mask = new THREE.Mesh(new THREE.SphereGeometry(0.41, 22, 18), matStd("#FFFFFF", 0.45));
         mask.position.set(0, -0.04, 0.22); mask.scale.set(0.95, 0.92, 0.78);
@@ -1351,29 +1518,35 @@
         beak.rotation.x = Math.PI * 0.52;
         beak.position.set(0, -0.07, 0.58);
         rig.head.add(beak);
-        addExpressiveEyes(rig.head, rig, { y: 0.07, z: 0.47, r: 0.082, lid: "#FFFFFF" });
+        addExpressiveEyes(rig.head, rig, { y: 0.07, z: 0.47, r: 0.082, lid: "#FFFFFF", brow: "#1E3A8A", noSmile: true });
       } else if (avatarId === "cat") {
         [-0.31, 0.31].forEach((ex, i) => {
-          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 14), matStd("#312E81", 0.42));
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.38, 14), matHero("#312E81", 0.38));
           ear.position.set(ex, 0.46, 0); ear.rotation.z = i === 0 ? 0.24 : -0.24;
+          ear.userData.baseRz = ear.rotation.z;
           rig.head.add(ear);
+          rig.ears.push(ear);
         });
-        // Ninja red headband + back ribbon tails
+        // Ninja red headband + animated streaming back ribbon tails!
         const band = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.075, 12, 32), matStd("#EF4444", 0.42));
         band.rotation.x = Math.PI * 0.5; band.position.set(0, 0.21, 0);
         rig.head.add(band);
+        const ribbonGroup = new THREE.Group();
+        ribbonGroup.position.set(0, 0.18, -0.49);
         [-0.08, 0.08].forEach((rx, i) => {
-          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.38, 0.03), matStd("#EF4444", 0.45));
-          rib.position.set(rx, 0.06, -0.54); rib.rotation.x = 0.42; rib.rotation.z = i === 0 ? 0.22 : -0.22;
-          rig.head.add(rib);
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.42, 0.03), matStd("#EF4444", 0.45));
+          rib.position.set(rx, -0.14, -0.08); rib.rotation.x = 0.48; rib.rotation.z = i === 0 ? 0.22 : -0.22;
+          ribbonGroup.add(rib);
         });
+        rig.head.add(ribbonGroup);
+        rig.extraAnim.ribbons = ribbonGroup;
         const faceMask = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.26, 0.16), matStd("#FDE68A", 0.48));
         faceMask.position.set(0, 0.04, 0.41);
         rig.head.add(faceMask);
         const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matStd("#EC4899", 0.3));
         nose.position.set(0, -0.06, 0.50);
         rig.head.add(nose);
-        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.47, r: 0.082, lid: "#FDE68A" });
+        addExpressiveEyes(rig.head, rig, { y: 0.06, z: 0.47, r: 0.082, lid: "#FDE68A", brow: "#312E81", noCheeks: true, smileCol: "#BE185D" });
       }
     }
 
@@ -1766,16 +1939,25 @@
     const fallTimer = opts.fallTimer || 0;
     const cardTimer = opts.cardCelebrateTimer || 0;
     const cardElapsed = opts.cardCelebrateElapsed || 0;
+    const cheerTimer = opts.cheerTimer || 0;
 
     // Reset dynamic offsets cleanly each frame before applying active animation state
     rig.bodyPivot.position.set(0, baseLift, 0);
     rig.bodyPivot.rotation.set(0, 0, 0);
     rig.torso.rotation.set(0, 0, 0);
+    rig.torso.scale.set(1, 1, 1);
     rig.head.rotation.set(0, 0, 0);
+    rig.head.scale.set(1, 1, 1);
     rig.leftArm.rotation.set(0, 0, 0);
     rig.rightArm.rotation.set(0, 0, 0);
     rig.leftLeg.rotation.set(0, 0, 0);
     rig.rightLeg.rotation.set(0, 0, 0);
+
+    // Subtle organic breathing squash-and-stretch on every character!
+    if (fallTimer <= 0 && bonkTimer <= 0) {
+      const br = Math.sin(t * (running ? 2.0 : 2.6));
+      rig.torso.scale.set(1 + br * 0.032, 1 - br * 0.022, 1 + br * 0.032);
+    }
 
     // Keep legacy per-rig card & zap hidden unless triggered
     if (rig.cardRevealGroup) rig.cardRevealGroup.visible = false;
@@ -1956,57 +2138,172 @@
           rig.head.rotation.z = Math.sin(t * 0.7) * 0.08;
         }
 
-        rig.bodyPivot.position.y = baseLift + bob;
+        rig.bodyPivot.position.y = baseLift + bob + (cheerTimer > 0 ? Math.sin((cheerTimer / 0.55) * Math.PI) * 0.42 : 0);
         rig.torso.rotation.x = leanX;
         rig.leftLeg.rotation.x = stride;
         rig.rightLeg.rotation.x = -stride;
-        rig.leftArm.rotation.x = -armSwing;
-        rig.rightArm.rotation.x = armSwing;
+        if (cheerTimer > 0) {
+          const ch = Math.sin((cheerTimer / 0.55) * Math.PI);
+          rig.rightArm.rotation.z = 2.15 * ch + armSwing * (1 - ch);
+          rig.leftArm.rotation.z = -1.65 * ch;
+          rig.rightArm.rotation.x = -0.35 * ch;
+          rig.head.rotation.x = -0.18 * ch;
+        } else {
+          rig.leftArm.rotation.x = -armSwing;
+          rig.rightArm.rotation.x = armSwing;
+        }
         if (id !== "robot" && id !== "owl") {
           rig.head.rotation.y = Math.sin(t * 0.5) * 0.07;
         }
       } else {
-        // Lively character-specific 360° Studio showcase idle animations!
+        // Lively character-specific 360° Studio showcase idle + periodic personality tricks (~4.6s cycle)!
+        const trickP = t % 4.6;
+        const inTrick = trickP > 2.8 && trickP < 4.35;
+        const trU = inTrick ? Math.sin(((trickP - 2.8) / 1.55) * Math.PI) : 0;
+
         rig.bodyPivot.position.y = baseLift + Math.sin(t * 2.5) * 0.045;
         rig.torso.rotation.x = Math.sin(t * 1.4) * 0.03;
-        rig.leftArm.rotation.x = Math.sin(t * 2.1) * 0.10;
-        rig.rightArm.rotation.x = -Math.sin(t * 2.1) * 0.10;
-        rig.head.rotation.y = Math.sin(t * 1.1) * 0.10;
+        rig.leftArm.rotation.x = Math.sin(t * 2.1) * 0.12;
+        rig.rightArm.rotation.x = -Math.sin(t * 2.1) * 0.12;
+        rig.head.rotation.y = Math.sin(t * 1.1) * 0.12;
 
         if (id === "fox") {
-          rig.head.rotation.z = Math.sin(t * 1.8) * 0.10;
+          // Cheeky agile bounce + friendly paw wave & head tilt!
+          rig.head.rotation.z = Math.sin(t * 1.8) * 0.10 + trU * 0.22;
+          if (inTrick) {
+            rig.bodyPivot.position.y += Math.abs(Math.sin(t * 8.5)) * 0.14 * trU;
+            rig.rightArm.rotation.z = 2.05 * trU + Math.sin(t * 11) * 0.25 * trU;
+          }
         } else if (id === "unicorn") {
-          rig.bodyPivot.position.y = baseLift + Math.abs(Math.sin(t * 2.4)) * 0.09;
-          rig.head.rotation.x = -0.05 + Math.sin(t * 2.4) * 0.07;
+          // Proud prance hop + magical head toss!
+          rig.bodyPivot.position.y = baseLift + Math.abs(Math.sin(t * 2.4)) * 0.09 + trU * 0.22;
+          rig.head.rotation.x = -0.05 + Math.sin(t * 2.4) * 0.07 - trU * 0.24;
+          rig.leftLeg.rotation.x = Math.sin(t * 2.4) * 0.14 * (0.4 + trU);
+          rig.rightLeg.rotation.x = -Math.sin(t * 2.4) * 0.14 * (0.4 + trU);
         } else if (id === "lion") {
-          rig.torso.rotation.x = -0.05 + Math.sin(t * 1.6) * 0.04;
-          rig.leftArm.rotation.z = -0.18;
-          rig.rightArm.rotation.z = 0.18;
+          // Heroic chest-puff + confident double-arm champion flex!
+          rig.torso.rotation.x = -0.05 + Math.sin(t * 1.6) * 0.04 - trU * 0.12;
+          rig.leftArm.rotation.z = -0.22 - trU * 1.15;
+          rig.rightArm.rotation.z = 0.22 + trU * 1.15;
+          rig.head.rotation.x = -0.08 * trU;
         } else if (id === "robot") {
+          // Crisp quantized servo head-scan + happy piston wave!
           rig.head.rotation.y = Math.round(Math.sin(t * 1.3) * 2) * 0.18;
-          rig.rightArm.rotation.x = -0.35 + Math.sin(t * 3.5) * 0.22;
+          rig.rightArm.rotation.x = -0.35 + Math.sin(t * 3.5) * 0.22 - trU * 1.4;
+          rig.rightArm.rotation.z = trU * (0.65 + Math.sin(t * 14) * 0.25);
+          rig.torso.rotation.y = Math.round(Math.sin(t * 0.9)) * 0.12 * trU;
         } else if (id === "panda") {
+          // Joyful roly-poly hop + cheerful double-paw bounce!
           rig.bodyPivot.rotation.z = Math.sin(t * 2.4) * 0.09;
+          if (inTrick) {
+            rig.bodyPivot.position.y += trU * 0.18;
+            rig.leftArm.rotation.z = -0.35 - trU * 1.45;
+            rig.rightArm.rotation.z = 0.35 + trU * 1.45;
+            rig.head.rotation.z = Math.sin(t * 8) * 0.16 * trU;
+          }
         } else if (id === "dragon") {
-          rig.bodyPivot.position.y = baseLift + 0.08 + Math.sin(t * 2.8) * 0.08;
-          rig.leftArm.rotation.z = -0.25 + Math.sin(t * 2.8) * 0.14;
-          rig.rightArm.rotation.z = 0.25 - Math.sin(t * 2.8) * 0.14;
+          // Hover lift-off + energetic wing-flaps + fiery breath prep!
+          rig.bodyPivot.position.y = baseLift + 0.08 + Math.sin(t * 2.8) * 0.08 + trU * 0.28;
+          rig.leftArm.rotation.z = -0.25 + Math.sin(t * 2.8) * 0.14 - trU * 0.45;
+          rig.rightArm.rotation.z = 0.25 - Math.sin(t * 2.8) * 0.14 + trU * 0.45;
+          rig.head.rotation.x = trU * 0.14;
         } else if (id === "astronaut") {
-          rig.bodyPivot.position.y = baseLift + 0.14 + Math.sin(t * 1.7) * 0.11;
+          // Zero-gravity moon float + thruster burst & space salute!
+          rig.bodyPivot.position.y = baseLift + 0.14 + Math.sin(t * 1.7) * 0.11 + trU * 0.22;
+          rig.bodyPivot.rotation.z = Math.sin(t * 1.2) * 0.05;
           rig.leftArm.rotation.z = -0.38 - Math.sin(t * 1.7) * 0.14;
-          rig.rightArm.rotation.z = 0.38 + Math.sin(t * 1.7) * 0.14;
+          rig.rightArm.rotation.z = 0.38 + Math.sin(t * 1.7) * 0.14 + trU * 1.55;
+          rig.rightArm.rotation.x = -trU * 0.4;
         } else if (id === "owl") {
-          rig.leftArm.rotation.z = -0.45 + Math.sin(t * 3.2) * 0.26;
-          rig.rightArm.rotation.z = 0.45 - Math.sin(t * 3.2) * 0.26;
+          // Signature curious 360° owl head swivel & proud wing spread!
+          rig.leftArm.rotation.z = -0.45 + Math.sin(t * 3.2) * 0.26 - trU * 0.55;
+          rig.rightArm.rotation.z = 0.45 - Math.sin(t * 3.2) * 0.26 + trU * 0.55;
           rig.head.rotation.y = Math.sin(t * 1.6) * 0.34;
+          rig.head.rotation.z = Math.cos(t * 2.1) * 0.12 + trU * 0.18;
         } else if (id === "penguin") {
-          rig.bodyPivot.rotation.z = Math.sin(t * 2.4) * 0.04;
-          rig.leftArm.rotation.z = -0.36 + Math.sin(t * 3.6) * 0.16;
-          rig.rightArm.rotation.z = 0.36 - Math.sin(t * 3.6) * 0.16;
+          // Adorable quick double-hop + cheerful flipper claps (subtle body roll!)
+          rig.bodyPivot.rotation.z = Math.sin(t * 2.2) * 0.04;
+          rig.bodyPivot.position.y += inTrick ? Math.abs(Math.sin(t * 9)) * 0.16 * trU : 0;
+          rig.leftArm.rotation.z = -0.36 + Math.sin(t * 3.6) * 0.16 - trU * 0.35;
+          rig.rightArm.rotation.z = 0.36 - Math.sin(t * 3.6) * 0.16 + trU * 0.35;
+          rig.head.rotation.y = Math.sin(t * 2.5) * 0.16;
         } else if (id === "cat") {
+          // Agile ninja-cat martial stance + playful paw jabs!
           rig.head.rotation.z = Math.sin(t * 2.0) * 0.09;
-          rig.rightArm.rotation.x = -0.28 + Math.sin(t * 3.0) * 0.16;
+          rig.rightArm.rotation.x = -0.28 + Math.sin(t * 3.0) * 0.16 - (inTrick ? Math.abs(Math.sin(t * 12)) * 0.95 * trU : 0);
+          rig.leftArm.rotation.x = inTrick ? -0.4 - Math.abs(Math.cos(t * 12)) * 0.75 * trU : 0.1;
+          rig.torso.rotation.y = inTrick ? Math.sin(t * 6) * 0.26 * trU : 0;
         }
+      }
+    }
+
+    // Secondary Living Animation Layer (ears, scarf tails, magic horn, bamboo, dragon wings, thruster LEDs)
+    if (rig.ears && rig.ears.length) {
+      rig.ears.forEach((ear, idx) => {
+        const baseRz = ear.userData.baseRz || 0;
+        const perk = Math.sin(t * (running ? 4.2 : 3.2) + idx * 1.4) * (id === "fox" || id === "cat" ? 0.10 : 0.055);
+        ear.rotation.z = baseRz + perk;
+      });
+    }
+    if (rig.extraAnim) {
+      const ex = rig.extraAnim;
+      if (ex.scarfTail) {
+        ex.scarfTail.rotation.x = running ? 0.35 + Math.sin(t * 3.2) * 0.22 : Math.sin(t * 2.5) * 0.12;
+        ex.scarfTail.rotation.z = Math.cos(t * 2.6) * 0.14;
+      }
+      if (ex.ribbons) {
+        ex.ribbons.rotation.x = running ? 0.45 + Math.sin(t * 4.5) * 0.24 : Math.sin(t * 2.4) * 0.14;
+        ex.ribbons.rotation.z = Math.sin(t * 3.1) * 0.14;
+      }
+      if (ex.hornMagic) {
+        ex.hornMagic.rotation.y += dt * (running ? 3.5 : 2.2);
+        const sc = 0.88 + Math.sin(t * 3.8) * 0.16;
+        ex.hornMagic.scale.setScalar(sc);
+      }
+      if (ex.hornMat) {
+        ex.hornMat.emissiveIntensity = 0.26 + Math.abs(Math.sin(t * 2.5)) * 0.34;
+      }
+      if (ex.maneGroup) {
+        const ms = 1 + Math.sin(t * 2.4) * 0.035;
+        ex.maneGroup.scale.set(ms, ms, 1);
+      }
+      if (ex.antennaPivot) {
+        ex.antennaPivot.rotation.z = Math.sin(t * (running ? 5.0 : 3.2)) * 0.20;
+        ex.antennaPivot.rotation.x = Math.cos(t * 2.8) * 0.14;
+      }
+      if (ex.antennaOrbMat) {
+        ex.antennaOrbMat.emissiveIntensity = 0.35 + (Math.sin(t * 5.2) * 0.5 + 0.5) * 0.75;
+      }
+      if (ex.robotLedMats && ex.robotLedMats.length) {
+        const pulse = 0.75 + Math.sin(t * 4.0) * 0.35;
+        ex.robotLedMats.forEach(m => { m.emissiveIntensity = pulse; });
+      }
+      if (ex.robotChestMat) {
+        ex.robotChestMat.emissiveIntensity = 0.55 + Math.sin(t * 3.2) * 0.35;
+      }
+      if (ex.bamboo) {
+        ex.bamboo.rotation.z = Math.sin(t * 3.0) * 0.12;
+      }
+      if (ex.dragonWingL && ex.dragonWingR) {
+        const dw = Math.sin(t * (running ? 3.2 : 4.2)) * (cardTimer > 0 || cheerTimer > 0 ? 0.58 : 0.36);
+        ex.dragonWingL.rotation.y = dw;
+        ex.dragonWingR.rotation.y = -dw;
+      }
+      if (ex.embers && ex.embers.length) {
+        const showEmbers = (running && Math.sin(t * 1.4) > 0.35) || (!running && (t % 4.6) > 3.1 && (t % 4.6) < 4.1) || cheerTimer > 0;
+        ex.embers.forEach((eb, i) => {
+          eb.visible = showEmbers && Math.floor(t * 14 + i) % 2 === 0;
+          const es = 0.75 + Math.abs(Math.sin(t * 16 + i)) * 0.65;
+          eb.scale.setScalar(es);
+        });
+      }
+      if (ex.astroRedMat && ex.astroGrnMat) {
+        ex.astroRedMat.emissiveIntensity = Math.sin(t * 3.6) > 0 ? 0.85 : 0.18;
+        ex.astroGrnMat.emissiveIntensity = Math.sin(t * 3.6) <= 0 ? 0.85 : 0.18;
+      }
+      if (ex.thrusters && ex.thrusters.length) {
+        const ts = running ? (0.95 + Math.sin(t * 14) * 0.35) : (0.65 + Math.sin(t * 7) * 0.22);
+        ex.thrusters.forEach(th => th.scale.set(1, ts, 1));
       }
     }
 
@@ -2042,12 +2339,42 @@
       if (rig.magnetRing.visible) rig.magnetRing.rotation.z += dt * 2.4;
     }
 
-    // Natural eye blinking (eyes squeeze shut on zap shock / fall!)
+    // Natural eye blinking, living eye saccades & expressive eyebrows!
     rig.blinkTimer -= dt;
     if (rig.blinkTimer <= 0) rig.blinkTimer = 2.8 + Math.random() * 2.2;
     const isBlink = rig.blinkTimer < 0.13 || (bonkTimer > 0 && (bonkDuration - bonkTimer) < 0.65);
     const lidRot = isBlink ? 0.08 : -Math.PI * 0.48;
     for (const lid of rig.eyelids) lid.rotation.x = lidRot;
+
+    if (rig.pupils && rig.pupils.length) {
+      rig.eyeLookTimer -= dt;
+      if (rig.eyeLookTimer <= 0) {
+        rig.eyeLookTimer = running ? 1.5 + Math.random() * 1.8 : 1.2 + Math.random() * 1.6;
+        const r = Math.random();
+        if (running || r < 0.35) {
+          rig.eyeTargetX = 0;
+          rig.eyeTargetY = cheerTimer > 0 || cardTimer > 0 ? 0.65 : 0;
+        } else {
+          rig.eyeTargetX = (Math.random() - 0.5) * 1.5;
+          rig.eyeTargetY = (Math.random() - 0.35) * 0.9;
+        }
+      }
+      const lerpK = Math.min(1, dt * 8);
+      for (const p of rig.pupils) {
+        const tx = p.baseX + rig.eyeTargetX * p.maxOff;
+        const ty = p.baseY + rig.eyeTargetY * p.maxOff;
+        p.group.position.x += (tx - p.group.position.x) * lerpK;
+        p.group.position.y += (ty - p.group.position.y) * lerpK;
+      }
+    }
+
+    if (rig.eyebrows && rig.eyebrows.length) {
+      const browLift = (cardTimer > 0 || cheerTimer > 0) ? 0.032 : (bonkTimer > 0 ? -0.022 : Math.sin(t * 2.2) * 0.008);
+      rig.eyebrows.forEach((b, idx) => {
+        b.position.y = (b.userData.baseY || 0.11) + browLift;
+        b.rotation.z = (b.userData.baseRz || 0) + (bonkTimer > 0 ? (idx === 0 ? -0.25 : 0.25) : 0);
+      });
+    }
   }
 
   /* ==========================================================================
@@ -2087,17 +2414,21 @@
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight("#38BDF8", 1.1);
+    const rimLight = new THREE.DirectionalLight("#38BDF8", 1.15);
     rimLight.position.set(-4, 3.5, -4);
     scene.add(rimLight);
 
-    // Sculpted Glowing 3D Studio Podium
+    const bounceLight = new THREE.DirectionalLight("#C084FC", 0.58);
+    bounceLight.position.set(2.5, 1.0, -4.5);
+    scene.add(bounceLight);
+
+    // Sculpted Glowing 3D Studio Podium + Floating Sparkle Motes
     const turntableGroup = new THREE.Group();
     scene.add(turntableGroup);
 
     const podTop = new THREE.Mesh(
       new THREE.CylinderGeometry(1.22, 1.32, 0.22, 40),
-      matStd("#1E3A8A", 0.25, 0.55)
+      matHero("#1E3A8A", 0.22, 0.58)
     );
     podTop.position.set(0, -0.11, 0);
     podTop.receiveShadow = true;
@@ -2105,11 +2436,32 @@
 
     const podRing = new THREE.Mesh(
       new THREE.TorusGeometry(1.24, 0.045, 14, 48),
-      matStd("#FACC15", 0.2, 0.7, { emissive: "#F59E0B", emissiveIntensity: 0.45 })
+      matStd("#FACC15", 0.2, 0.7, { emissive: "#F59E0B", emissiveIntensity: 0.52 })
     );
     podRing.rotation.x = Math.PI * 0.5;
     podRing.position.set(0, 0.01, 0);
     turntableGroup.add(podRing);
+
+    const innerGlowRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.86, 0.022, 10, 40),
+      new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.55 })
+    );
+    innerGlowRing.rotation.x = Math.PI * 0.5;
+    innerGlowRing.position.set(0, 0.015, 0);
+    turntableGroup.add(innerGlowRing);
+
+    const studioMotes = [];
+    const moteGeo = new THREE.OctahedronGeometry(0.036, 0);
+    const moteColors = ["#FDE047", "#38BDF8", "#F472B6", "#34D399"];
+    for (let m = 0; m < 14; m++) {
+      const a = (m / 14) * Math.PI * 2;
+      const r = 1.05 + (m % 3) * 0.26;
+      const mote = new THREE.Mesh(moteGeo, new THREE.MeshBasicMaterial({ color: moteColors[m % moteColors.length], transparent: true, opacity: 0.75 }));
+      mote.position.set(Math.cos(a) * r, 0.35 + (m % 5) * 0.38, Math.sin(a) * r);
+      mote.userData = { a, r, baseY: mote.position.y, spd: 0.5 + (m % 4) * 0.22, phase: m * 0.9 };
+      scene.add(mote);
+      studioMotes.push(mote);
+    }
 
     // Compass tick markers around the 3D podium
     for (let i = 0; i < 12; i++) {
@@ -2147,6 +2499,15 @@
 
       syncCharacter(avatarId, eq);
       turntableGroup.rotation.y = yaw;
+      if (studioMotes && studioMotes.length) {
+        for (const mt of studioMotes) {
+          mt.userData.a += dt * mt.userData.spd;
+          mt.position.x = Math.cos(mt.userData.a) * mt.userData.r;
+          mt.position.z = Math.sin(mt.userData.a) * mt.userData.r;
+          mt.position.y = mt.userData.baseY + Math.sin(animTime * 2.1 + mt.userData.phase) * 0.14;
+          mt.rotation.y += dt * 2.5;
+        }
+      }
       if (charRig) {
         animateCharacter3D(charRig, dt, { time: animTime, running: false });
       }
@@ -2173,7 +2534,7 @@
     }
     renderer.setPixelRatio(Math.max(1.5, Math.min(global.devicePixelRatio || 1, 2.5)));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -2787,6 +3148,24 @@
       partPool.push({ m, active: false, vx: 0, vy: 0, vz: 0, life: 0 });
     }
 
+    // Fast/Turbo 3D Speed Streaks along track edges
+    const speedLinesGroup = new THREE.Group();
+    const speedStreakMat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.48, fog: false });
+    const speedStreakGeo = new THREE.BoxGeometry(0.055, 0.055, 3.8);
+    const speedStreaks = [];
+    for (let s = 0; s < 12; s++) {
+      const st = new THREE.Mesh(speedStreakGeo, speedStreakMat);
+      st.position.set(
+        (s % 2 === 0 ? -1 : 1) * (4.15 + (s % 3) * 0.45),
+        1.15 + (s % 4) * 0.72,
+        -6 - s * 9.5
+      );
+      speedLinesGroup.add(st);
+      speedStreaks.push(st);
+    }
+    speedLinesGroup.visible = false;
+    scene.add(speedLinesGroup);
+
     function spawnBurst3D(x, y, z, count = 26) {
       let spawned = 0;
       for (const p of partPool) {
@@ -3058,7 +3437,7 @@
     }
 
     function renderFrame(state) {
-      const { dt, speed, theme, runner, avatarId, eq } = state;
+      const { dt, speed, theme, runner, avatarId, eq, fastMode } = state;
 
       syncTheme(theme, runner.turboTimer > 0);
       syncRunnerModel(avatarId, eq, runner.turboTimer > 0);
@@ -3146,9 +3525,22 @@
           bonkTimer: runner.bonkTimer || 0,
           bonkDuration: 1.25,
           fallTimer: runner.fallTimer || 0,
+          cheerTimer: runner.cheerTimer || 0,
           cardCelebrateTimer: celTimer,
           cardCelebrateElapsed: celElapsed
         });
+      }
+
+      if (speedLinesGroup) {
+        const showStreaks = (Boolean(fastMode) || runner.turboTimer > 0) && speed > 4 && !runner.ending;
+        speedLinesGroup.visible = showStreaks;
+        if (showStreaks) {
+          speedStreakMat.color.set(runner.turboTimer > 0 ? "#F472B6" : "#FEF08A");
+          for (const st of speedStreaks) {
+            st.position.z += dzWorld * 1.65;
+            if (st.position.z > 9) st.position.z -= 114;
+          }
+        }
       }
 
       // Update Camera-Facing Multi-Card 3D Reveal Stage above character's head!

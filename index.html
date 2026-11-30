@@ -302,8 +302,10 @@
       position: absolute;
       top: calc(100% + 8px);
       left: 0;
-      min-width: 232px;
+      min-width: 238px;
       max-width: calc(100vw - 20px);
+      max-height: calc(100dvh - 64px);
+      overflow-y: auto;
       background: #FFFDF7;
       border: 2.5px solid #D8CCA8;
       border-radius: 18px;
@@ -334,6 +336,85 @@
       height: 1px;
       background: #E5DCC5;
       margin: 2px 4px;
+    }
+
+    .hdr-speed-section {
+      background: #F6F0DF;
+      border: 1.5px solid #E3D8BA;
+      border-radius: 14px;
+      padding: 8px 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hdr-speed-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .hdr-speed-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .hdr-speed-btn {
+      appearance: none;
+      border: 1.5px solid #D7CCB0;
+      background: #FFFDF7;
+      color: #334155;
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .hdr-speed-btn:hover {
+      transform: translateY(-1px);
+      background: #FFF9E8;
+    }
+
+    .hdr-speed-btn.active[data-speed-level="slow"] {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.22);
+    }
+
+    .hdr-speed-btn.active[data-speed-level="normal"] {
+      background: #DBEAFE;
+      border-color: #2563EB;
+      color: #1E3A8A;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+    }
+
+    .hdr-speed-btn.active[data-speed-level="fast"] {
+      background: #FEF3C7;
+      border-color: #D97706;
+      color: #78350F;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.26);
+    }
+
+    .hdr-speed-desc {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      text-align: center;
+      line-height: 1.25;
     }
 
     .btn-green { background: linear-gradient(180deg, #34D399 0%, #10B981 100%); color: #FFF; box-shadow: 0 4px 0 var(--green-dark); }
@@ -2861,6 +2942,15 @@
           <button id="musicToggleBtn" class="btn hdr-drawer-item btn-audio active-music" type="button" role="menuitem">🎵 מוזיקת רקע: פעיל</button>
           <button id="soundToggleBtn" class="btn hdr-drawer-item btn-audio" type="button" role="menuitem">🔊 אפקטי קול: פעיל</button>
           <button id="fullscreenToggleBtn" class="btn hdr-drawer-item btn-fullscreen" type="button" role="menuitem">⛶ מסך מלא</button>
+          <div class="hdr-speed-section" role="group" aria-label="מהירות מסלול וקושי">
+            <div class="hdr-speed-title"><span>⚡ מהירות מסלול</span></div>
+            <div class="hdr-speed-pills">
+              <button class="hdr-speed-btn" type="button" data-speed-level="slow">🐢 איטי</button>
+              <button class="hdr-speed-btn active" type="button" data-speed-level="normal">🏃 רגיל</button>
+              <button class="hdr-speed-btn" type="button" data-speed-level="fast">⚡ מהיר</button>
+            </div>
+            <div id="headerSpeedDesc" class="hdr-speed-desc">רגיל — קצב קלאסי מאוזן</div>
+          </div>
           <button id="helpHowToBtn" class="btn hdr-drawer-item btn-blue" type="button" role="menuitem">❓ איך משחקים (עזרה)</button>
           <button id="openPlayerPassBtn" class="btn hdr-drawer-item btn-purple hidden" type="button" role="menuitem">🔓 הגדר סיסמת פרופיל</button>
           <div id="headerLogoutDivider" class="hdr-drawer-divider hidden"></div>
@@ -3813,6 +3903,12 @@
         };
       }
 
+      const SPEED_LEVELS = {
+        slow: { key: "slow", label: "איטי", mult: 0.72, desc: "איטי — קצב רגוע וקל יותר (0.72x)" },
+        normal: { key: "normal", label: "רגיל", mult: 1.0, desc: "רגיל — קצב קלאסי מאוזן (1.0x)" },
+        fast: { key: "fast", label: "מהיר", mult: 1.38, desc: "מהיר — אתגר גבוה למאסטרים (1.38x)" }
+      };
+
       function createDefaultProfile(displayName) {
         const now = Date.now();
         return {
@@ -3826,6 +3922,7 @@
           equippedAccessories: { eyes: null, head: null, back: null, board: null, aura: null },
           unlockedStickers: [],
           preferredMode: "action",
+          preferredSpeed: "normal",
           preferredTopic: "mult",
           passwordHash: null,
           soundEnabled: true,
@@ -4030,6 +4127,7 @@
         base.unlockedStickers = Array.isArray(raw.unlockedStickers) ? [...new Set(raw.unlockedStickers)] : [];
         const modeVal = raw.preferredMode ?? raw.gameMode;
         base.preferredMode = modeVal === "relaxed" ? "relaxed" : "action";
+        base.preferredSpeed = ["slow", "normal", "fast"].includes(raw.preferredSpeed) ? raw.preferredSpeed : "normal";
         const validTopics = ["mult", "div", "addsub", "mix"];
         base.preferredTopic = validTopics.includes(raw.preferredTopic) ? raw.preferredTopic : "mult";
         base.passwordHash = typeof raw.passwordHash === "string" && raw.passwordHash.length > 0 ? raw.passwordHash.slice(0, 64) : null;
@@ -5878,6 +5976,7 @@
         headerStatsPill: document.getElementById("headerStatsPill"),
         hamburgerMenuBtn: document.getElementById("hamburgerMenuBtn"),
         headerMenuDrawer: document.getElementById("headerMenuDrawer"),
+        headerSpeedDesc: document.getElementById("headerSpeedDesc"),
         helpHowToBtn: document.getElementById("helpHowToBtn"),
         fullscreenToggleBtn: document.getElementById("fullscreenToggleBtn"),
         musicToggleBtn: document.getElementById("musicToggleBtn"),
@@ -6182,6 +6281,14 @@
         els.musicToggleBtn.textContent = p.musicEnabled ? "🎵 מוזיקת רקע: פעיל" : "🎵 מוזיקת רקע: כבוי";
         els.soundToggleBtn.textContent = p.soundEnabled ? "🔊 אפקטי קול: פעיל" : "🔇 אפקטי קול: כבוי";
         els.soundToggleBtn.classList.toggle("muted", !p.soundEnabled);
+
+        const speedLvl = SPEED_LEVELS[p.preferredSpeed] ? p.preferredSpeed : "normal";
+        document.querySelectorAll("[data-speed-level]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.speedLevel === speedLvl);
+        });
+        if (els.headerSpeedDesc) {
+          els.headerSpeedDesc.textContent = SPEED_LEVELS[speedLvl].desc;
+        }
       }
 
       function showScreen(name) {
@@ -7549,6 +7656,7 @@
         fresh.soundEnabled = p.soundEnabled;
         fresh.musicEnabled = p.musicEnabled;
         fresh.preferredMode = p.preferredMode;
+        fresh.preferredSpeed = SPEED_LEVELS[p.preferredSpeed] ? p.preferredSpeed : "normal";
         fresh.passwordHash = p.passwordHash || null;
         fresh.hasSeenHowTo = Boolean(p.hasSeenHowTo);
         session.profile = fresh;
@@ -7742,6 +7850,7 @@
         hopTimer: 0,
         stumbleTimer: 0,
         bonkTimer: 0,
+        cheerTimer: 0,
         fallTimer: 0,
         cardCelebrateTimer: 0,
         cardCelebrateElapsed: 0,
@@ -7866,6 +7975,7 @@
           this.hopTimer = 0;
           this.stumbleTimer = 0;
           this.bonkTimer = 0;
+          this.cheerTimer = 0;
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
           this.cardCelebrateElapsed = 0;
@@ -8003,6 +8113,7 @@
           this.paused = false;
           this.ending = false;
           this.bonkTimer = 0;
+          this.cheerTimer = 0;
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
           this.cardCelebrateElapsed = 0;
@@ -8354,9 +8465,10 @@
 
         update(dt) {
           const isCalm = session.profile.preferredMode === "relaxed";
+          const speedCfg = SPEED_LEVELS[session.profile.preferredSpeed] || SPEED_LEVELS.normal;
           // Comfortable kid-friendly speed curve + gentle boost on every 20-gate world shift!
           const worldBoost = Math.min(6, this.worldStage * this.worldSpeedBonus);
-          const scaledBase = Math.min(this.maxSpeed + worldBoost, this.baseSpeed + worldBoost + this.gatesPassed * this.speedStep);
+          const scaledBase = Math.min(this.maxSpeed + worldBoost, this.baseSpeed + worldBoost + this.gatesPassed * this.speedStep) * speedCfg.mult;
           const turboMult = this.turboTimer > 0 ? 1.20 : 1;
           let speed = this.ending ? 0 : (this.waitingAtGate ? 0 : scaledBase * turboMult);
 
@@ -8392,6 +8504,7 @@
           if (this.hopTimer > 0) this.hopTimer = Math.max(0, this.hopTimer - dt);
           if (this.stumbleTimer > 0) this.stumbleTimer = Math.max(0, this.stumbleTimer - dt);
           if (this.bonkTimer > 0) this.bonkTimer = Math.max(0, this.bonkTimer - dt);
+          if (this.cheerTimer > 0) this.cheerTimer = Math.max(0, this.cheerTimer - dt);
           if (this.ending && this.fallTimer > 0) this.fallTimer += dt;
           if (this.cardCelebrateTimer > 0) {
             this.cardCelebrateElapsed += dt;
@@ -8585,6 +8698,7 @@
             a.totalCoinsEarned = (a.totalCoinsEarned || 0) + bonusCoins;
 
             playSFX("correct");
+            this.cheerTimer = 0.58;
             this.shakeTime = 0.2;
             this.shakeAmp = 5;
             this.spawnBurst(p.x, p.y - 54, 38);
@@ -8769,7 +8883,8 @@
               theme: this.currentTheme(),
               runner: this,
               avatarId: session.profile.selectedAvatar,
-              eq: session.profile.equippedAccessories
+              eq: session.profile.equippedAccessories,
+              fastMode: (session.profile.preferredSpeed || "normal") === "fast"
             });
             return;
           }
@@ -10176,6 +10291,17 @@
       if (els.helpHowToBtn) {
         els.helpHowToBtn.addEventListener("click", () => openHowToModal(null));
       }
+      document.querySelectorAll("[data-speed-level]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lvl = btn.dataset.speedLevel;
+          if (!SPEED_LEVELS[lvl]) return;
+          playSFX("click");
+          session.profile.preferredSpeed = lvl;
+          saveActiveProfile();
+          updateHeaderUI(false);
+          showToast(`מהירות מסלול: ${SPEED_LEVELS[lvl].label}`);
+        });
+      });
       if (els.howToConfirmBtn) {
         els.howToConfirmBtn.addEventListener("click", () => {
           playSFX("click");
