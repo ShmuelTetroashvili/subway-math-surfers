@@ -898,6 +898,8 @@
       shieldMesh: null,
       magnetRing: null,
       dizzyGroup: null,
+      zapGroup: null,
+      zapAura: null,
       cardRevealGroup: null,
       cardFaceMat: null,
       cardEdgeMat: null,
@@ -1682,6 +1684,44 @@
     rig.head.add(dizzyGroup);
     rig.dizzyGroup = dizzyGroup;
 
+    // Cartoon 3D Electric Zap Bolts & Static Aura (shown on wrong gate!)
+    const zapGroup = new THREE.Group();
+    zapGroup.position.set(0, 1.05, 0);
+    const zapAura = new THREE.Mesh(
+      new THREE.SphereGeometry(1.02, 18, 14),
+      new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.24, fog: false })
+    );
+    zapGroup.add(zapAura);
+    const boltMatYellow = new THREE.MeshBasicMaterial({ color: "#FDE047", fog: false });
+    const boltMatCyan = new THREE.MeshBasicMaterial({ color: "#38BDF8", fog: false });
+    const boltSegGeo = new THREE.BoxGeometry(0.065, 0.42, 0.065);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const boltHolder = new THREE.Group();
+      boltHolder.position.set(Math.cos(a) * 0.78, (i % 2 === 0 ? 0.14 : -0.10), Math.sin(a) * 0.78);
+      boltHolder.rotation.y = -a;
+      const bMat = i % 2 === 0 ? boltMatYellow : boltMatCyan;
+      const s1 = new THREE.Mesh(boltSegGeo, bMat);
+      s1.position.set(0, 0.30, 0); s1.rotation.z = 0.45;
+      const s2 = new THREE.Mesh(boltSegGeo, bMat);
+      s2.position.set(0.05, 0.02, 0); s2.rotation.z = -0.58;
+      const s3 = new THREE.Mesh(boltSegGeo, bMat);
+      s3.position.set(0.02, -0.26, 0); s3.rotation.z = 0.48;
+      boltHolder.add(s1, s2, s3);
+      zapGroup.add(boltHolder);
+
+      const sp = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.09, 0),
+        i % 2 === 0 ? boltMatCyan : boltMatYellow
+      );
+      sp.position.set(Math.cos(a + 0.4) * 0.92, ((i % 3) - 1) * 0.36, Math.sin(a + 0.4) * 0.92);
+      zapGroup.add(sp);
+    }
+    zapGroup.visible = false;
+    rig.bodyPivot.add(zapGroup);
+    rig.zapGroup = zapGroup;
+    rig.zapAura = zapAura;
+
     // 3D Floating Newly-Revealed Collectible Card above character's head!
     const cardRevealGroup = new THREE.Group();
     cardRevealGroup.position.set(0, 3.22, 0);
@@ -1737,8 +1777,9 @@
     rig.leftLeg.rotation.set(0, 0, 0);
     rig.rightLeg.rotation.set(0, 0, 0);
 
-    // Keep legacy per-rig card hidden (multi-card stage in SubwayWorld3D renders all cards smoothly!)
+    // Keep legacy per-rig card & zap hidden unless triggered
     if (rig.cardRevealGroup) rig.cardRevealGroup.visible = false;
+    if (rig.zapGroup) rig.zapGroup.visible = false;
 
     // --- PRIORITY 1: 3RD-STRIKE BUTT FALL (SIT-DOWN ON TRACK!) ---
     if (fallTimer > 0) {
@@ -1801,35 +1842,45 @@
       rig.head.rotation.y = sway * 0.14;
       if (rig.dizzyGroup) rig.dizzyGroup.visible = false;
     }
-    // --- PRIORITY 3: WRONG GATE HEAD BONK & HEAD-RUB ANIMATION ---
+    // --- PRIORITY 3: WRONG GATE CARTOON ELECTRIC ZAP & STATIC SHAKE-OFF ---
     else if (bonkTimer > 0) {
       const elapsed = Math.max(0, bonkDuration - bonkTimer);
       const stride = hasBoard ? 0.08 : Math.sin(t) * 0.45;
       rig.leftLeg.rotation.x = stride;
       rig.rightLeg.rotation.x = -stride;
-      if (elapsed < 0.24) {
-        // Initial comical BONK recoil!
-        const bp = elapsed / 0.24;
-        rig.bodyPivot.position.z = Math.sin(bp * Math.PI) * 0.45;
-        rig.bodyPivot.position.y = baseLift + Math.sin(bp * Math.PI) * 0.22;
-        rig.torso.rotation.x = -0.28 * Math.sin(bp * Math.PI);
-        rig.head.rotation.x = -0.42 * Math.sin(bp * Math.PI);
-        rig.leftArm.rotation.z = -1.25 * Math.sin(bp * Math.PI);
-        rig.rightArm.rotation.z = 1.25 * Math.sin(bp * Math.PI);
+      if (elapsed < 0.68) {
+        // Phase 1: BZZZT! High-frequency cartoon electric shock starfish pose + lightning bolts!
+        rig.bodyPivot.position.x = Math.sin(elapsed * 78) * 0.13;
+        rig.bodyPivot.position.y = baseLift + 0.18 + Math.abs(Math.sin(elapsed * 46)) * 0.14;
+        rig.torso.rotation.x = -0.10;
+        rig.leftArm.rotation.z = -1.72 + Math.sin(elapsed * 65) * 0.22;
+        rig.rightArm.rotation.z = 1.72 - Math.sin(elapsed * 65) * 0.22;
+        rig.leftLeg.rotation.z = -0.22 + Math.sin(elapsed * 60) * 0.08;
+        rig.rightLeg.rotation.z = 0.22 - Math.sin(elapsed * 60) * 0.08;
+        rig.head.rotation.z = Math.sin(elapsed * 72) * 0.22;
+        rig.head.rotation.y = Math.cos(elapsed * 58) * 0.16;
+        if (rig.zapGroup) {
+          rig.zapGroup.visible = true;
+          rig.zapGroup.rotation.y += dt * 16;
+          rig.zapGroup.rotation.z = Math.sin(elapsed * 48) * 0.25;
+          const pulse = 0.88 + Math.abs(Math.sin(elapsed * 55)) * 0.28;
+          rig.zapGroup.scale.setScalar(pulse);
+          if (rig.zapAura) rig.zapAura.visible = Math.floor(elapsed * 24) % 2 === 0;
+        }
+        if (rig.dizzyGroup) rig.dizzyGroup.visible = false;
       } else {
-        // Right hand reaches up to forehead/top of head and rubs it in circles!
-        rig.bodyPivot.position.y = baseLift + Math.abs(Math.sin(t)) * 0.08;
-        rig.torso.rotation.x = 0.14;
-        rig.head.rotation.x = 0.22;
-        rig.head.rotation.z = -0.18 + Math.sin(elapsed * 10) * 0.08;
-        rig.rightArm.rotation.x = -2.42 + Math.cos(elapsed * 18) * 0.16;
-        rig.rightArm.rotation.z = 0.58 + Math.sin(elapsed * 18) * 0.22;
-        rig.leftArm.rotation.x = -stride * 0.7;
-        rig.leftArm.rotation.z = -0.28;
-      }
-      if (rig.dizzyGroup) {
-        rig.dizzyGroup.visible = true;
-        rig.dizzyGroup.rotation.y += dt * 6.2;
+        // Phase 2: Comedic puppy static shake-off!
+        rig.bodyPivot.position.x = 0;
+        rig.bodyPivot.position.y = baseLift + Math.abs(Math.sin(t)) * 0.10;
+        rig.bodyPivot.rotation.z = Math.sin(elapsed * 24) * 0.10;
+        rig.head.rotation.y = Math.sin(elapsed * 30) * 0.42;
+        rig.leftArm.rotation.z = -0.45;
+        rig.rightArm.rotation.z = 0.45;
+        if (rig.zapGroup) rig.zapGroup.visible = false;
+        if (rig.dizzyGroup) {
+          rig.dizzyGroup.visible = true;
+          rig.dizzyGroup.rotation.y += dt * 6.5;
+        }
       }
     }
     // --- PRIORITY 4: UNIQUE CHARACTER-SPECIFIC RUN & 360° STUDIO IDLE ANIMATIONS (ALL 10!) ---
@@ -1891,11 +1942,11 @@
           rig.head.rotation.y = Math.sin(t * 0.45) * 0.28;
           armSwing = 0.12;
         } else if (id === "penguin") {
-          // Adorable fast flipper-flapping waddle!
-          rig.bodyPivot.rotation.z = Math.sin(t * 1.4) * 0.18;
-          rig.leftArm.rotation.z = -0.58 + Math.sin(t * 2.2) * 0.32;
-          rig.rightArm.rotation.z = 0.58 - Math.sin(t * 2.2) * 0.32;
-          stride = hasBoard ? 0.08 : Math.sin(t * 1.4) * 0.55;
+          // Gentle cheerful flipper-flapping waddle without excessive side-to-side sway!
+          rig.bodyPivot.rotation.z = Math.sin(t * 1.1) * 0.055;
+          rig.leftArm.rotation.z = -0.46 + Math.sin(t * 1.8) * 0.22;
+          rig.rightArm.rotation.z = 0.46 - Math.sin(t * 1.8) * 0.22;
+          stride = hasBoard ? 0.08 : Math.sin(t * 1.3) * 0.55;
           armSwing = 0.14;
         } else if (id === "cat") {
           // Sleek agile ninja-cat sprint with quick ear-perking sway
@@ -1949,9 +2000,9 @@
           rig.rightArm.rotation.z = 0.45 - Math.sin(t * 3.2) * 0.26;
           rig.head.rotation.y = Math.sin(t * 1.6) * 0.34;
         } else if (id === "penguin") {
-          rig.bodyPivot.rotation.z = Math.sin(t * 3.4) * 0.11;
-          rig.leftArm.rotation.z = -0.42 + Math.sin(t * 4.8) * 0.24;
-          rig.rightArm.rotation.z = 0.42 - Math.sin(t * 4.8) * 0.24;
+          rig.bodyPivot.rotation.z = Math.sin(t * 2.4) * 0.04;
+          rig.leftArm.rotation.z = -0.36 + Math.sin(t * 3.6) * 0.16;
+          rig.rightArm.rotation.z = 0.36 - Math.sin(t * 3.6) * 0.16;
         } else if (id === "cat") {
           rig.head.rotation.z = Math.sin(t * 2.0) * 0.09;
           rig.rightArm.rotation.x = -0.28 + Math.sin(t * 3.0) * 0.16;
@@ -1991,10 +2042,10 @@
       if (rig.magnetRing.visible) rig.magnetRing.rotation.z += dt * 2.4;
     }
 
-    // Natural eye blinking (eyes squeeze shut on bonk recoil / fall!)
+    // Natural eye blinking (eyes squeeze shut on zap shock / fall!)
     rig.blinkTimer -= dt;
     if (rig.blinkTimer <= 0) rig.blinkTimer = 2.8 + Math.random() * 2.2;
-    const isBlink = rig.blinkTimer < 0.13 || (bonkTimer > 0 && (bonkDuration - bonkTimer) < 0.32);
+    const isBlink = rig.blinkTimer < 0.13 || (bonkTimer > 0 && (bonkDuration - bonkTimer) < 0.65);
     const lidRot = isBlink ? 0.08 : -Math.PI * 0.48;
     for (const lid of rig.eyelids) lid.rotation.x = lidRot;
   }
@@ -2651,41 +2702,42 @@
       sg.position.x = LANE_X[i];
 
       const pylonMat = matStd("#2563EB", 0.28, 0.55);
-      const pylonL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.65, 0.55), pylonMat);
-      pylonL.position.set(-1.08, 1.82, 0); pylonL.castShadow = true;
-      const pylonR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.65, 0.55), pylonMat);
-      pylonR.position.set(1.08, 1.82, 0); pylonR.castShadow = true;
-      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.32, 0.58), pylonMat);
-      topBeam.position.set(0, 3.62, 0); topBeam.castShadow = true;
+      const pylonL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.75, 0.52), pylonMat);
+      pylonL.position.set(-1.14, 2.375, 0); pylonL.castShadow = true;
+      const pylonR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 4.75, 0.52), pylonMat);
+      pylonR.position.set(1.14, 2.375, 0); pylonR.castShadow = true;
+      const topBeam = new THREE.Mesh(new THREE.BoxGeometry(2.56, 0.28, 0.54), pylonMat);
+      topBeam.position.set(0, 4.72, 0); topBeam.castShadow = true;
       sg.add(pylonL, pylonR, topBeam);
 
-      const curtainMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.22, side: THREE.DoubleSide });
-      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 3.35), curtainMat);
-      curtain.position.set(0, 1.70, 0);
+      const curtainMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.20, side: THREE.DoubleSide });
+      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(2.02, 3.25), curtainMat);
+      curtain.position.set(0, 1.65, 0);
       sg.add(curtain);
 
-      // High-DPI 3D Rounded Answer Plaque (large, emissive, fog-free so ALWAYS razor-sharp from frame 1!)
-      const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(2.30, 1.34, 0.24), matStd("#1E293B", 0.3, 0.6));
-      plaqueFrame.position.set(0, 2.78, 0.16);
+      // High-DPI 3D Rounded Answer Plaque raised overhead so EVERY character passes cleanly underneath!
+      const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.24, 0.24), matStd("#1E293B", 0.3, 0.6));
+      plaqueFrame.position.set(0, 3.92, 0.16);
       plaqueFrame.castShadow = true;
       sg.add(plaqueFrame);
 
       const signMat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false });
-      const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.22, 1.24), signMat);
-      signFace.position.set(0, 2.78, 0.29);
+      const signFace = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 1.14), signMat);
+      signFace.position.set(0, 3.92, 0.29);
       sg.add(signFace);
 
       // Selected lane glowing floor ring
+      const selRingMat = new THREE.MeshBasicMaterial({ color: "#FDE047", side: THREE.DoubleSide, transparent: true, opacity: 0.65 });
       const selRing = new THREE.Mesh(
         new THREE.RingGeometry(0.75, 1.05, 24),
-        new THREE.MeshBasicMaterial({ color: "#FDE047", side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+        selRingMat
       );
       selRing.rotation.x = -Math.PI * 0.5;
       selRing.position.set(0, 0.04, 0.4);
       sg.add(selRing);
 
       gateGroup.add(sg);
-      gateSlots.push({ sg, pylonMat, curtainMat, signMat, selRing, lastSelected: null });
+      gateSlots.push({ sg, pylonMat, curtainMat, signMat, selRing, selRingMat, lastSelected: null, lastOutcome: null });
     }
 
     // --- 3D SPINNING GOLD COIN POOL ---
@@ -2938,14 +2990,53 @@
         const slot = gateSlots[i];
         const isSel = i === selectedLane;
         const col = gate.colors[i];
-        if (isNewGate || slot.lastSelected !== isSel) {
+        const outcome = (gate.resolved && gate.passedLane === i) ? (gate.outcome || null) : null;
+        if (isNewGate || slot.lastSelected !== isSel || slot.lastOutcome !== outcome) {
           slot.lastSelected = isSel;
-          slot.pylonMat.color.set(isSel ? "#FACC15" : col);
-          slot.curtainMat.color.set(isSel ? "#FEF08A" : col);
-          slot.curtainMat.opacity = isSel ? 0.30 : 0.16;
-          slot.selRing.visible = isSel;
+          slot.lastOutcome = outcome;
+          let signBg = col;
+          let signHighlight = isSel;
+          if (outcome === "correct") {
+            slot.pylonMat.color.set("#10B981");
+            slot.pylonMat.emissive.set("#10B981");
+            slot.pylonMat.emissiveIntensity = 0.9;
+            slot.curtainMat.color.set("#34D399");
+            slot.curtainMat.opacity = 0.55;
+            slot.selRingMat.color.set("#34D399");
+            slot.selRing.visible = true;
+            signBg = "#059669";
+            signHighlight = true;
+          } else if (outcome === "wrong") {
+            slot.pylonMat.color.set("#EF4444");
+            slot.pylonMat.emissive.set("#F59E0B");
+            slot.pylonMat.emissiveIntensity = 0.95;
+            slot.curtainMat.color.set("#FACC15");
+            slot.curtainMat.opacity = 0.52;
+            slot.selRingMat.color.set("#EF4444");
+            slot.selRing.visible = true;
+            signBg = "#DC2626";
+            signHighlight = true;
+          } else if (outcome === "shield") {
+            slot.pylonMat.color.set("#06B6D4");
+            slot.pylonMat.emissive.set("#22D3EE");
+            slot.pylonMat.emissiveIntensity = 0.85;
+            slot.curtainMat.color.set("#67E8F9");
+            slot.curtainMat.opacity = 0.48;
+            slot.selRingMat.color.set("#22D3EE");
+            slot.selRing.visible = true;
+            signBg = "#0891B2";
+            signHighlight = true;
+          } else {
+            slot.pylonMat.emissive.set("#000000");
+            slot.pylonMat.emissiveIntensity = 0;
+            slot.pylonMat.color.set(isSel ? "#FACC15" : col);
+            slot.curtainMat.color.set(isSel ? "#FEF08A" : col);
+            slot.curtainMat.opacity = isSel ? 0.30 : 0.16;
+            slot.selRingMat.color.set("#FDE047");
+            slot.selRing.visible = isSel;
+          }
           if (slot.signMat.map) slot.signMat.map.dispose();
-          slot.signMat.map = TexForge.makeGateSignTexture(gate.choices[i], col, isSel);
+          slot.signMat.map = TexForge.makeGateSignTexture(gate.choices[i], signBg, signHighlight);
           slot.signMat.needsUpdate = true;
         }
       }
@@ -3041,7 +3132,7 @@
         } else if (runner.fallTimer > 0) {
           targetYaw = Math.PI * 0.22; // Slight 3/4 angle so the funny butt-sit fall & legs out are super clear!
         } else if (runner.bonkTimer > 0) {
-          targetYaw = Math.PI * 0.72; // Slight turn so you clearly see the hand rubbing the forehead!
+          targetYaw = Math.PI * 0.78; // 3/4 angle showing full starfish electric zap + crackling bolts!
         }
         runnerRig.root.rotation.y += (targetYaw - runnerRig.root.rotation.y) * Math.min(1, dt * 10);
         runnerRig.root.rotation.z = celTimer > 0 || runner.fallTimer > 0 ? 0 : -lean * 0.35;
