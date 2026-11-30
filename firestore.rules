@@ -1,0 +1,221 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Subway Math Surfers 3D
+// ===============================================================
+//
+// Architecture Note:
+//   This is a frictionless public classroom kids' web math game hosted on
+//   GitHub Pages. Kids log in with a display name only (no email/password or
+//   Firebase Auth accounts). No PII (email, phone, address, real full identity)
+//   is stored in Firestore. Because clients are unauthenticated by explicit
+//   product design, these rules harden every write with strict field allowlists
+//   (hasOnly), required-field checks, CEL type/enum/range validation, string/
+//   list/map DoS size bounds, server-time simultaneous-session lease locking,
+//   monotonic aggregate telemetry counters, no-delete protection, and default
+//   deny on all other paths.
+//
+//   Validation is streamlined (minimal nested function calls) to stay well
+//   under Firestore's 1,000-expression-evaluation cap per request.
+//
+// Collection: players
+// Document ID: {userKey} — normalized lowercase trimmed username (1..64 chars)
+// Allowed Fields ONLY (18 fields):
+//   - displayName: string (required, 1..50 chars, non-blank after trim)
+//   - coins: number (required, 0..1,000,000)
+//   - totalStars: number (required, 0..1,000,000)
+//   - bestStreak: number (required, 0..100,000)
+//   - bestGates: number (required, 0..100,000)
+//   - selectedAvatar: string (required, enum of 10 avatar IDs)
+//   - ownedAccessories: list (required, max 40 items)
+//   - equippedAccessories: map (required, keys subset of eyes/head/back/board/aura)
+//   - unlockedStickers: list (required, max 70 items)
+//   - preferredMode: string (required, enum: 'action' | 'relaxed')
+//   - preferredTopic: string (required, enum: 'mult' | 'div' | 'addsub' | 'mix')
+//   - soundEnabled: bool (required)
+//   - musicEnabled: bool (required)
+//   - gamesPlayed: number (required, 0..100,000)
+//   - lastPlayedAt: number (required, epoch ms, 0..request.time + 24h)
+//   - analytics: map (required, max 20 keys; factStats <= 500 keys; recentRuns <= 25 items)
+//   - activeDeviceId: string (optional/nullable, max 80 chars) — active session lock holder
+//   - sessionHeartbeatAt: number (optional, epoch ms, 0..request.time + 5m) — lease heartbeat
+// Access:
+//   - read: public (required for Global Leaderboard & Admin Dashboard; no PII)
+//   - create: valid normalized userKey + full schema validation
+//   - update: valid normalized userKey + full schema validation + simultaneous-session lock check
+//   - delete: denied (prevents data wiping)
+//
+// Document: meta/guestTelemetry
+// Allowed Fields ONLY (6 fields; partial merge-increment supported):
+//   - sessions: number (optional, 0..100,000,000, monotonic on update)
+//   - runs: number (optional, 0..100,000,000, monotonic on update)
+//   - playSeconds: number (optional, 0..10,000,000,000, monotonic on update)
+//   - appSeconds: number (optional, 0..10,000,000,000, monotonic on update)
+//   - gatesPassed: number (optional, 0..1,000,000,000, monotonic on update)
+//   - lastAt: number (optional, epoch ms, 0..request.time + 24h)
+// Access:
+//   - read: public (Admin Dashboard anonymous aggregate stats)
+//   - create: valid schema with at least 1 allowed field
+//   - update: valid schema + non-decreasing aggregate counters
+//   - delete: denied
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update)
+    // ===============================================================
+
+    // Validate normalized player document ID: lowercase, trimmed, 1..64 chars
+    function isValidPlayerKey(userKey) {
+      return userKey is string &&
+             userKey.size() >= 1 &&
+             userKey.size() <= 64 &&
+             userKey == userKey.trim() &&
+             userKey == userKey.lower();
+    }
+
+    // Validate full player document schema, types, enums, ranges, and size limits
+    // Inlined checks avoid nested helper call overhead against Firestore's 1,000-expression cap.
+    function isValidPlayerDoc(data) {
+      let nowMs = request.time.toMillis();
+      return data.keys().hasOnly([
+               'displayName', 'coins', 'totalStars', 'bestStreak', 'bestGates',
+               'selectedAvatar', 'ownedAccessories', 'equippedAccessories',
+               'unlockedStickers', 'preferredMode', 'preferredTopic',
+               'soundEnabled', 'musicEnabled', 'gamesPlayed', 'lastPlayedAt',
+               'analytics', 'activeDeviceId', 'sessionHeartbeatAt'
+             ]) &&
+             data.keys().hasAll([
+               'displayName', 'coins', 'totalStars', 'bestStreak', 'bestGates',
+               'selectedAvatar', 'ownedAccessories', 'equippedAccessories',
+               'unlockedStickers', 'preferredMode', 'preferredTopic',
+               'soundEnabled', 'musicEnabled', 'gamesPlayed', 'lastPlayedAt',
+               'analytics'
+             ]) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 50 &&
+             data.displayName.trim().size() >= 1 &&
+             data.coins is number && data.coins >= 0 && data.coins <= 1000000 &&
+             data.totalStars is number && data.totalStars >= 0 && data.totalStars <= 1000000 &&
+             data.bestStreak is number && data.bestStreak >= 0 && data.bestStreak <= 100000 &&
+             data.bestGates is number && data.bestGates >= 0 && data.bestGates <= 100000 &&
+             data.selectedAvatar in [
+               'fox', 'unicorn', 'lion', 'robot', 'panda',
+               'dragon', 'astronaut', 'owl', 'penguin', 'cat'
+             ] &&
+             data.ownedAccessories is list && data.ownedAccessories.size() <= 40 &&
+             data.equippedAccessories is map &&
+             data.equippedAccessories.keys().hasOnly(['eyes', 'head', 'back', 'board', 'aura']) &&
+             data.unlockedStickers is list && data.unlockedStickers.size() <= 70 &&
+             data.preferredMode in ['action', 'relaxed'] &&
+             data.preferredTopic in ['mult', 'div', 'addsub', 'mix'] &&
+             data.soundEnabled is bool &&
+             data.musicEnabled is bool &&
+             data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000 &&
+             data.lastPlayedAt is number && data.lastPlayedAt >= 0 && data.lastPlayedAt <= nowMs + 86400000 &&
+             data.analytics is map &&
+             data.analytics.keys().size() <= 20 &&
+             (!('factStats' in data.analytics) ||
+              (data.analytics.factStats is map && data.analytics.factStats.keys().size() <= 500)) &&
+             (!('recentRuns' in data.analytics) ||
+              (data.analytics.recentRuns is list && data.analytics.recentRuns.size() <= 25)) &&
+             (!('activeDeviceId' in data) ||
+              data.activeDeviceId == null ||
+              (data.activeDeviceId is string && data.activeDeviceId.size() <= 80)) &&
+             (!('sessionHeartbeatAt' in data) ||
+              (data.sessionHeartbeatAt is number &&
+               data.sessionHeartbeatAt >= 0 &&
+               data.sessionHeartbeatAt <= nowMs + 300000));
+    }
+
+    // Server-side simultaneous-session lease enforcement (45s TTL)
+    // Concise inline checks keep expression count low and avoid int/float CEL mismatches.
+    function canAcquireOrHoldSession() {
+      let existing = resource.data;
+      let incoming = request.resource.data;
+      return !('activeDeviceId' in existing) ||
+             existing.activeDeviceId == null ||
+             (existing.activeDeviceId is string && existing.activeDeviceId == '') ||
+             (('activeDeviceId' in existing) &&
+              existing.activeDeviceId is string &&
+              existing.activeDeviceId.size() > 0 &&
+              ('activeDeviceId' in incoming) &&
+              incoming.activeDeviceId is string &&
+              incoming.activeDeviceId == existing.activeDeviceId) ||
+             !('sessionHeartbeatAt' in existing) ||
+             !(existing.sessionHeartbeatAt is number) ||
+             (existing.sessionHeartbeatAt is int &&
+              (request.time.toMillis() - existing.sessionHeartbeatAt) > 45000) ||
+             (existing.sessionHeartbeatAt is float &&
+              (float(request.time.toMillis()) - existing.sessionHeartbeatAt) > 45000.0) ||
+             (('activeDeviceId' in incoming) &&
+              incoming.activeDeviceId == null &&
+              ('sessionHeartbeatAt' in incoming) &&
+              incoming.sessionHeartbeatAt is number &&
+              incoming.sessionHeartbeatAt == 0);
+    }
+
+    // Validate anonymous aggregate guest telemetry document
+    function isValidGuestTelemetry(data) {
+      return data.keys().hasOnly(['sessions', 'runs', 'playSeconds', 'appSeconds', 'gatesPassed', 'lastAt']) &&
+             data.keys().size() >= 1 &&
+             (!('sessions' in data) || (data.sessions is number && data.sessions >= 0 && data.sessions <= 100000000)) &&
+             (!('runs' in data) || (data.runs is number && data.runs >= 0 && data.runs <= 100000000)) &&
+             (!('playSeconds' in data) || (data.playSeconds is number && data.playSeconds >= 0 && data.playSeconds <= 10000000000)) &&
+             (!('appSeconds' in data) || (data.appSeconds is number && data.appSeconds >= 0 && data.appSeconds <= 10000000000)) &&
+             (!('gatesPassed' in data) || (data.gatesPassed is number && data.gatesPassed >= 0 && data.gatesPassed <= 1000000000)) &&
+             (!('lastAt' in data) || (data.lastAt is number && data.lastAt >= 0 && data.lastAt <= request.time.toMillis() + 86400000));
+    }
+
+    // Prevent a single aggregate counter from being rolled back or dropped on update
+    function isMonotonicCounterField(existing, incoming, field) {
+      return (!(field in existing) && !(field in incoming)) ||
+             (!(field in existing) && (field in incoming) && incoming[field] >= 0) ||
+             ((field in existing) && (field in incoming) && incoming[field] >= existing[field]);
+    }
+
+    // Prevent guest telemetry counters from being rolled back or reset on update
+    function isMonotonicGuestTelemetryUpdate() {
+      return isMonotonicCounterField(resource.data, request.resource.data, 'sessions') &&
+             isMonotonicCounterField(resource.data, request.resource.data, 'runs') &&
+             isMonotonicCounterField(resource.data, request.resource.data, 'playSeconds') &&
+             isMonotonicCounterField(resource.data, request.resource.data, 'appSeconds') &&
+             isMonotonicCounterField(resource.data, request.resource.data, 'gatesPassed');
+    }
+
+    // ===============================================================
+    // Default Deny Rule
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Player profiles (no PII; public read for leaderboard & admin dashboard)
+    match /players/{userKey} {
+      allow read: if true;
+      allow create: if isValidPlayerKey(userKey) &&
+                       isValidPlayerDoc(request.resource.data);
+      allow update: if isValidPlayerKey(userKey) &&
+                       isValidPlayerDoc(request.resource.data) &&
+                       canAcquireOrHoldSession();
+      allow delete: if false;
+    }
+
+    // Aggregate anonymous guest telemetry (single explicit document)
+    match /meta/guestTelemetry {
+      allow read: if true;
+      allow create: if isValidGuestTelemetry(request.resource.data);
+      allow update: if isValidGuestTelemetry(request.resource.data) &&
+                       isMonotonicGuestTelemetryUpdate();
+      allow delete: if false;
+    }
+  }
+}

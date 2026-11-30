@@ -1721,6 +1721,147 @@
       transition: width 0.3s ease;
     }
 
+    /* Global Public Leaderboard Modal */
+    .lb-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #EFF6FF;
+      border: 1.5px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #1E3A8A;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 38px 46px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 2px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .lb-row.top-1 { background: linear-gradient(90deg, #FEF3C7 0%, #FFFBEB 100%); border-color: #F59E0B; }
+    .lb-row.top-2 { background: linear-gradient(90deg, #F1F5F9 0%, #FFFFFF 100%); border-color: #94A3B8; }
+    .lb-row.top-3 { background: linear-gradient(90deg, #FFEDD5 0%, #FFF7ED 100%); border-color: #EA580C; }
+    .lb-row.is-me { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.32); border-color: #2563EB; }
+
+    .lb-rank {
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-align: center;
+      color: #334155;
+    }
+
+    .lb-avatar {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .lb-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lb-name-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .lb-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #4B5563;
+    }
+
+    .lb-live-badge {
+      font-size: 0.66rem;
+      font-weight: 900;
+      background: #DCFCE7;
+      color: #15803D;
+      border: 1px solid #86EFAC;
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .lb-me-badge {
+      font-size: 0.66rem;
+      font-weight: 900;
+      background: #DBEAFE;
+      color: #1D4ED8;
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .lb-score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 11px;
+      padding: 4px 10px;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .lb-score-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #1E3A8A;
+      line-height: 1.15;
+    }
+
+    .lb-score-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    .btn-lb-login {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .lb-row {
+        grid-template-columns: 30px 38px minmax(0, 1fr) auto;
+        gap: 6px;
+        padding: 7px 8px;
+      }
+      .lb-avatar { width: 38px; height: 38px; }
+      .lb-score-box { min-width: 58px; padding: 3px 7px; }
+    }
+
     .menu-buddy-preview {
       cursor: pointer;
       user-select: none;
@@ -2216,6 +2357,9 @@
           <button id="guestLoginBtn" class="btn btn-3d btn-amber btn-guest" type="button">
             שחק כאורח 👤
           </button>
+          <button id="loginLeaderboardBtn" class="btn btn-3d btn-blue btn-lb-login" type="button">
+            🏆 טבלת אלופים (לוח ניקוד עולמי)
+          </button>
         </div>
       </div>
     </section>
@@ -2235,8 +2379,9 @@
             </div>
           </div>
           <div class="menu-user-actions">
+            <button id="openLeaderboardBtn" class="btn btn-3d btn-blue btn-menu-mini" type="button">🏆 טבלת אלופים</button>
             <button id="openShopBtn" class="btn btn-3d btn-pink btn-menu-mini" type="button">🛍️ חנות</button>
-            <button id="openAlbumBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">🏆 מדבקות</button>
+            <button id="openAlbumBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">🃏 קלפים</button>
             <button id="menuLogoutBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚪 יציאה</button>
           </div>
         </div>
@@ -2416,8 +2561,9 @@
 
         <div class="summary-actions">
           <button id="summaryRunAgainBtn" class="btn btn-3d btn-green btn-summary" type="button">רוץ שוב! 🛹</button>
+          <button id="summaryLeaderboardBtn" class="btn btn-3d btn-purple btn-summary" type="button">🏆 טבלת אלופים</button>
           <button id="summaryShopBtn" class="btn btn-3d btn-pink btn-summary" type="button">🛍️ חנות</button>
-          <button id="summaryAlbumBtn" class="btn btn-3d btn-amber btn-summary" type="button">🏆 מדבקות</button>
+          <button id="summaryAlbumBtn" class="btn btn-3d btn-amber btn-summary" type="button">🃏 קלפים</button>
           <button id="summaryHomeBtn" class="btn btn-3d btn-blue btn-summary" type="button">🏠 חזרה לבית</button>
         </div>
       </div>
@@ -2551,6 +2697,29 @@
   </div>
 
   <!-- =========================================================================
+       MODAL 2B: GLOBAL PUBLIC LEADERBOARD (CROSS-DEVICE CLOUD RANKINGS)
+  ========================================================================= -->
+  <div id="leaderboardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="leaderboardTitle" class="modal-title">🏆 טבלת אלופים עולמית</h3>
+        <button class="btn btn-close" data-close-modal="leaderboardModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div class="lb-status-bar">
+        <span id="lbStatusText">☁️ טוען נתונים מכל המכשירים...</span>
+        <button id="lbRefreshBtn" class="btn btn-blue btn-tool" type="button">🔄 רענן</button>
+      </div>
+      <div id="lbSortTabs" class="filter-tabs">
+        <button class="filter-tab active" data-lb-sort="bestGates" type="button">🚪 שיא שערים</button>
+        <button class="filter-tab" data-lb-sort="totalStars" type="button">⭐ כוכבים</button>
+        <button class="filter-tab" data-lb-sort="bestStreak" type="button">🔥 שיא רצף</button>
+        <button class="filter-tab" data-lb-sort="cards" type="button">🃏 קלפים</button>
+      </div>
+      <div id="lbList" class="lb-list"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL 3: VISUAL CPA HINT MODAL
   ========================================================================= -->
   <div id="hintModal" class="modal-backdrop">
@@ -2590,6 +2759,7 @@
 
   <script src="libs/three.min.js"></script>
   <script src="libs/engine3d.js"></script>
+  <script src="libs/cloud.js"></script>
   <script>
     (() => {
       "use strict";
@@ -2909,6 +3079,9 @@
         shopFilter: "all",
         albumFilter: "all",
         albumRarityFilter: "all",
+        leaderboardSort: "bestGates",
+        cloudAdminData: null,
+        loginBusy: false,
         studyTimerId: null,
         toastTimerId: null,
         toastQueue: [],
@@ -2940,6 +3113,9 @@
         try {
           localStorage.setItem(GUEST_TELEMETRY_KEY, JSON.stringify(cur));
         } catch (err) {}
+        if (window.CloudDB) {
+          window.CloudDB.bumpGuestTelemetry(patch);
+        }
       }
 
       /* =======================================================================
@@ -3068,7 +3244,7 @@
         return base;
       }
 
-      function saveActiveProfile() {
+      function saveActiveProfile(immediate = false, localOnly = false) {
         // Strictly NEVER persist anything when playing as Guest or viewing Admin!
         if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
         syncStickers(false);
@@ -3081,6 +3257,9 @@
         try {
           localStorage.setItem(ACTIVE_USER_KEY, session.userKey);
         } catch (err) {}
+        if (!localOnly && window.CloudDB) {
+          window.CloudDB.saveProfile(session.userKey, session.profile, immediate);
+        }
       }
 
       function trackFeature(key, delta = 1) {
@@ -3144,11 +3323,12 @@
         session.isAdmin = true;
         session.userKey = null;
         showScreen("admin");
-        renderAdminDashboard();
+        renderAdminDashboard(true);
         MusicEngine.stop();
       }
 
-      function loginWithUsername(rawName, isAutoRestore = false) {
+      async function loginWithUsername(rawName, isAutoRestore = false) {
+        if (session.loginBusy) return false;
         const cleanedRaw = cleanDisplayName(rawName);
         const keyRaw = normalizeUsername(cleanedRaw);
         if (!keyRaw) {
@@ -3168,36 +3348,87 @@
         }
         hideLoginError();
 
-        const all = readAllProfiles();
-        const existed = Boolean(all[key]);
+        session.loginBusy = true;
+        const prevBtnText = els.loginSubmitBtn ? els.loginSubmitBtn.textContent : "";
+        if (els.loginSubmitBtn && !isAutoRestore) {
+          els.loginSubmitBtn.disabled = true;
+          els.loginSubmitBtn.textContent = "בודק חיבור בענן... ☁️";
+        }
 
-        if (existed) {
-          session.profile = sanitizeProfile(all[key], cleaned);
-        } else {
-          session.profile = createDefaultProfile(cleaned);
+        try {
+          const all = readAllProfiles();
+          const localRaw = all[key] || null;
+          let existed = Boolean(localRaw);
+          let loadedProfile = null;
+          let fromCloud = false;
+
+          if (window.CloudDB) {
+            const res = await window.CloudDB.claimSessionAndLoad(
+              key,
+              cleaned,
+              localRaw,
+              createDefaultProfile,
+              sanitizeProfile
+            );
+            if (!res.ok && res.reason === "SESSION_LOCKED") {
+              if (isAutoRestore) {
+                try { localStorage.removeItem(ACTIVE_USER_KEY); } catch (e) {}
+                showScreen("login");
+                renderLoginScreen();
+              }
+              showLoginError(`⚠️ שם המשתמש "${res.displayName || cleaned}" מחובר כרגע במכשיר אחר! בחרו שם אחר או המתינו שיתנתק.`);
+              return false;
+            }
+            if (res.ok && res.profile) {
+              loadedProfile = res.profile;
+              fromCloud = Boolean(res.fromCloud);
+              if (res.fromCloud) existed = !res.isNew || existed;
+            }
+          }
+
+          if (!loadedProfile) {
+            if (localRaw) {
+              loadedProfile = sanitizeProfile(localRaw, cleaned);
+            } else {
+              loadedProfile = createDefaultProfile(cleaned);
+            }
+            loadedProfile.analytics.sessionsCount = (loadedProfile.analytics.sessionsCount || 0) + 1;
+            loadedProfile.analytics.lastSeenAt = Date.now();
+          }
+
+          session.profile = loadedProfile;
           all[key] = session.profile;
           writeAllProfiles(all);
-        }
 
-        session.isLoggedIn = true;
-        session.isGuest = false;
-        session.isAdmin = false;
-        session.userKey = key;
-        session.profile.analytics.sessionsCount = (session.profile.analytics.sessionsCount || 0) + 1;
-        session.profile.analytics.lastSeenAt = Date.now();
-        syncStickers(false);
-        saveActiveProfile();
+          session.isLoggedIn = true;
+          session.isGuest = false;
+          session.isAdmin = false;
+          session.userKey = key;
+          syncStickers(false);
+          saveActiveProfile(false, true);
 
-        enterMainMenu();
+          if (window.CloudDB) {
+            window.CloudDB.startHeartbeat(key, () => (session.isLoggedIn && !session.isGuest && !session.isAdmin ? session.profile : null));
+          }
 
-        if (!isAutoRestore) {
-          if (existed) {
-            showToast(`ברוך שובך, ${session.profile.displayName}! כל הנתונים והאביזרים שלך שוחזרו 🎉`);
-          } else {
-            showToast(`איזה כיף להכיר, ${session.profile.displayName}! ההתקדמות שלך תישמר אוטומטית 🌟`);
+          enterMainMenu();
+
+          if (!isAutoRestore) {
+            const cloudTag = fromCloud ? " (מסונכרן לענן ☁️)" : "";
+            if (existed) {
+              showToast(`ברוך שובך, ${session.profile.displayName}! כל הנתונים והאביזרים שלך שוחזרו${cloudTag} 🎉`);
+            } else {
+              showToast(`איזה כיף להכיר, ${session.profile.displayName}! ההתקדמות שלך תישמר אוטומטית${cloudTag} 🌟`);
+            }
+          }
+          return true;
+        } finally {
+          session.loginBusy = false;
+          if (els.loginSubmitBtn) {
+            els.loginSubmitBtn.disabled = false;
+            els.loginSubmitBtn.textContent = prevBtnText || "כניסה והתחלת משחק ▶";
           }
         }
-        return true;
       }
 
       function loginAsGuest() {
@@ -3215,7 +3446,7 @@
         showToast("נכנסת כאורח 👤 — שים לב שההתקדמות אינה נשמרת.");
       }
 
-      function logoutCurrentUser() {
+      async function logoutCurrentUser() {
         playSFX("click");
         stopStudyTimer();
         if (Runner.running) Runner.recordRunIfActive("logout");
@@ -3223,8 +3454,12 @@
         closeAllModals();
         clearToasts();
 
-        if (session.isLoggedIn && !session.isGuest && !session.isAdmin) {
-          saveActiveProfile();
+        const wasPlayer = session.isLoggedIn && !session.isGuest && !session.isAdmin && session.userKey;
+        const prevKey = session.userKey;
+        const prevProf = session.profile;
+
+        if (wasPlayer) {
+          saveActiveProfile(false, true);
         }
         try {
           localStorage.removeItem(ACTIVE_USER_KEY);
@@ -3235,6 +3470,12 @@
         session.isAdmin = false;
         session.userKey = null;
         session.profile = createDefaultProfile("אורח");
+
+        if (wasPlayer && window.CloudDB) {
+          await window.CloudDB.releaseSession(prevKey, prevProf, false);
+        } else if (window.CloudDB) {
+          window.CloudDB.stopHeartbeat();
+        }
 
         showScreen("login");
         renderLoginScreen();
@@ -4727,12 +4968,14 @@
         savedPlayersBox: document.getElementById("savedPlayersBox"),
         savedPlayersChips: document.getElementById("savedPlayersChips"),
         guestLoginBtn: document.getElementById("guestLoginBtn"),
+        loginLeaderboardBtn: document.getElementById("loginLeaderboardBtn"),
 
         menuScreen: document.getElementById("menuScreen"),
         menuBuddyPreview: document.getElementById("menuBuddyPreview"),
         menuWelcomeName: document.getElementById("menuWelcomeName"),
         menuUserStats: document.getElementById("menuUserStats"),
         menuGuestNote: document.getElementById("menuGuestNote"),
+        openLeaderboardBtn: document.getElementById("openLeaderboardBtn"),
         openShopBtn: document.getElementById("openShopBtn"),
         openAlbumBtn: document.getElementById("openAlbumBtn"),
         menuLogoutBtn: document.getElementById("menuLogoutBtn"),
@@ -4787,6 +5030,7 @@
         sumStreakVal: document.getElementById("sumStreakVal"),
         summaryMsg: document.getElementById("summaryMsg"),
         summaryRunAgainBtn: document.getElementById("summaryRunAgainBtn"),
+        summaryLeaderboardBtn: document.getElementById("summaryLeaderboardBtn"),
         summaryShopBtn: document.getElementById("summaryShopBtn"),
         summaryAlbumBtn: document.getElementById("summaryAlbumBtn"),
         summaryHomeBtn: document.getElementById("summaryHomeBtn"),
@@ -4806,6 +5050,11 @@
         albumFilterTabs: document.getElementById("albumFilterTabs"),
         albumRarityTabs: document.getElementById("albumRarityTabs"),
         stickersGrid: document.getElementById("stickersGrid"),
+        leaderboardModal: document.getElementById("leaderboardModal"),
+        lbStatusText: document.getElementById("lbStatusText"),
+        lbRefreshBtn: document.getElementById("lbRefreshBtn"),
+        lbSortTabs: document.getElementById("lbSortTabs"),
+        lbList: document.getElementById("lbList"),
         inlineResetBox: document.getElementById("inlineResetBox"),
         inlineResetText: document.getElementById("inlineResetText"),
         askResetBtn: document.getElementById("askResetBtn"),
@@ -4901,7 +5150,7 @@
       }
 
       function closeAllModals() {
-        [els.shopModal, els.albumModal, els.hintModal, els.tableModal].forEach(m => m.classList.remove("open"));
+        [els.shopModal, els.albumModal, els.leaderboardModal, els.hintModal, els.tableModal].forEach(m => { if (m) m.classList.remove("open"); });
         els.inlineResetBox.classList.add("hidden");
       }
 
@@ -5358,6 +5607,117 @@
       }
 
       /* =======================================================================
+         8A2. GLOBAL PUBLIC LEADERBOARD (CROSS-DEVICE CLOUD RANKINGS)
+      ======================================================================= */
+      async function fetchMergedPlayersData() {
+        const localAll = readAllProfiles();
+        const localGuest = readGuestTelemetry();
+        let cloudRes = { fromCloud: false, players: {}, guestTelemetry: null, onlineCount: 0 };
+        if (window.CloudDB) {
+          cloudRes = await window.CloudDB.fetchAllPlayers();
+        }
+        const merged = {};
+        for (const [k, v] of Object.entries(localAll)) {
+          if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
+          merged[k] = { ...sanitizeProfile(v, k), _isOnlineNow: session.userKey === k && session.isLoggedIn && !session.isGuest };
+        }
+        if (cloudRes.fromCloud && cloudRes.players) {
+          for (const [k, v] of Object.entries(cloudRes.players)) {
+            if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
+            merged[k] = { ...sanitizeProfile(v, v.displayName || k), _isOnlineNow: Boolean(v._isOnlineNow) };
+          }
+        }
+        const guestTel = cloudRes.fromCloud && cloudRes.guestTelemetry
+          ? {
+              sessions: Math.max(Number(cloudRes.guestTelemetry.sessions) || 0, Number(localGuest.sessions) || 0),
+              runs: Math.max(Number(cloudRes.guestTelemetry.runs) || 0, Number(localGuest.runs) || 0),
+              playSeconds: Math.max(Number(cloudRes.guestTelemetry.playSeconds) || 0, Number(localGuest.playSeconds) || 0),
+              appSeconds: Math.max(Number(cloudRes.guestTelemetry.appSeconds) || 0, Number(localGuest.appSeconds) || 0),
+              gatesPassed: Math.max(Number(cloudRes.guestTelemetry.gatesPassed) || 0, Number(localGuest.gatesPassed) || 0),
+              lastAt: Math.max(Number(cloudRes.guestTelemetry.lastAt) || 0, Number(localGuest.lastAt) || 0)
+            }
+          : localGuest;
+        return { fromCloud: cloudRes.fromCloud, playersMap: merged, guestTel, onlineCount: cloudRes.onlineCount || 0 };
+      }
+
+      async function openLeaderboardModal() {
+        playSFX("click");
+        if (session.isLoggedIn && !session.isGuest && !session.isAdmin) {
+          saveActiveProfile(true);
+        }
+        els.leaderboardModal.classList.add("open");
+        await renderLeaderboardUI();
+      }
+
+      async function renderLeaderboardUI() {
+        if (!els.lbList) return;
+        els.lbStatusText.textContent = "☁️ טוען נתונים מכל המכשירים...";
+        els.lbList.innerHTML = `<div class="admin-empty">טוען את טבלת האלופים... ⏳</div>`;
+
+        document.querySelectorAll("[data-lb-sort]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.lbSort === session.leaderboardSort);
+        });
+
+        const data = await fetchMergedPlayersData();
+        const sortBy = session.leaderboardSort || "bestGates";
+        const rows = Object.entries(data.playersMap).map(([key, prof]) => ({
+          key,
+          prof,
+          cards: (prof.unlockedStickers || []).length
+        }));
+
+        rows.sort((a, b) => {
+          if (sortBy === "totalStars") return (b.prof.totalStars - a.prof.totalStars) || (b.prof.bestGates - a.prof.bestGates);
+          if (sortBy === "bestStreak") return (b.prof.bestStreak - a.prof.bestStreak) || (b.prof.bestGates - a.prof.bestGates);
+          if (sortBy === "cards") return (b.cards - a.cards) || (b.prof.bestGates - a.prof.bestGates);
+          return (b.prof.bestGates - a.prof.bestGates) || (b.prof.totalStars - a.prof.totalStars);
+        });
+
+        els.lbStatusText.textContent = data.fromCloud
+          ? `☁️ לוח ניקוד עולמי חי • ${rows.length} שחקנים • 🟢 ${data.onlineCount} מחוברים עכשיו`
+          : `📱 תצוגה מקומית (ללא חיבור ענן) • ${rows.length} שחקנים`;
+
+        els.lbList.innerHTML = "";
+        if (rows.length === 0) {
+          els.lbList.innerHTML = `<div class="admin-empty">עדיין אין שחקנים בטבלה — שחקו ריצה ראשונה והיו במקום ה-1! 🏆</div>`;
+          return;
+        }
+
+        const medals = ["🥇", "🥈", "🥉"];
+        rows.slice(0, 50).forEach(({ key, prof, cards }, idx) => {
+          const isMe = session.isLoggedIn && !session.isGuest && session.userKey === key;
+          const row = document.createElement("div");
+          row.className = "lb-row"
+            + (idx === 0 ? " top-1" : (idx === 1 ? " top-2" : (idx === 2 ? " top-3" : "")))
+            + (isMe ? " is-me" : "");
+
+          let mainVal = prof.bestGates, mainLbl = "שערים";
+          if (sortBy === "totalStars") { mainVal = prof.totalStars; mainLbl = "כוכבים"; }
+          else if (sortBy === "bestStreak") { mainVal = prof.bestStreak; mainLbl = "רצף"; }
+          else if (sortBy === "cards") { mainVal = `${cards}/${STICKER_BADGES.length}`; mainLbl = "קלפים"; }
+
+          row.innerHTML = `
+            <div class="lb-rank">${idx < 3 ? medals[idx] : `#${idx + 1}`}</div>
+            <div class="lb-avatar">${buildCharacterSVG(prof.selectedAvatar, prof.equippedAccessories)}</div>
+            <div class="lb-info">
+              <div class="lb-name-line">
+                <span class="lb-name-txt"></span>
+                ${isMe ? '<span class="lb-me-badge">את/ה</span>' : ""}
+                ${prof._isOnlineNow ? '<span class="lb-live-badge">🟢 מחובר</span>' : ""}
+              </div>
+              <div class="lb-sub">🚪 שיא: ${prof.bestGates} | ⭐ ${prof.totalStars} | 🔥 רצף: ${prof.bestStreak} | 🃏 ${cards}/${STICKER_BADGES.length}</div>
+            </div>
+            <div class="lb-score-box">
+              <span class="lb-score-val">${mainVal}</span>
+              <span class="lb-score-lbl">${mainLbl}</span>
+            </div>
+          `;
+          row.querySelector(".lb-name-txt").textContent = prof.displayName;
+          els.lbList.appendChild(row);
+        });
+      }
+
+      /* =======================================================================
          8B. ADMIN ANALYTICS DASHBOARD RENDERER (shmuel098765@gmail.com)
       ======================================================================= */
       function formatDurationHe(totalSec) {
@@ -5407,12 +5767,21 @@
         });
       }
 
-      function renderAdminDashboard() {
-        const all = readAllProfiles();
+      async function renderAdminDashboard(forceRefresh = false) {
+        if (forceRefresh || !session.cloudAdminData) {
+          els.adminSubtitle.textContent = "☁️ טוען נתוני שחקנים מכל המכשירים בענן...";
+          session.cloudAdminData = await fetchMergedPlayersData();
+        }
+        const mergedData = session.cloudAdminData;
+        const all = mergedData.playersMap;
         const players = Object.keys(all)
           .filter(k => !RESERVED_GUEST_NAMES.has(k) && k !== ADMIN_EMAIL)
-          .map(k => ({ key: k, prof: sanitizeProfile(all[k], k) }));
-        const guestTel = readGuestTelemetry();
+          .map(k => ({ key: k, prof: all[k] }));
+        const guestTel = mergedData.guestTel;
+
+        els.adminSubtitle.textContent = mergedData.fromCloud
+          ? `☁️ מסונכרן לענן (Firebase) • ${players.length} שחקנים מכל המכשירים • 🟢 ${mergedData.onlineCount} מחוברים עכשיו`
+          : `📱 תצוגה מקומית (אופליין) • ${players.length} שחקנים`;
 
         // Aggregate global metrics
         let totalPlaySec = 0, totalAppSec = 0, totalRuns = 0, totalGates = 0;
@@ -5620,6 +5989,7 @@
                 </div>
               </div>
               <div class="admin-pills-wrap">
+                ${prof._isOnlineNow ? '<span class="admin-pill good">🟢 מחובר עכשיו</span>' : ""}
                 <span class="admin-pill good">⏱️ ריצה: ${formatDurationHe(a.totalPlaySeconds)}</span>
                 <span class="admin-pill">🕒 אפליקציה: ${formatDurationHe(a.totalAppSeconds)}</span>
                 <span class="admin-pill warn">🪙 ${prof.coins} | ⭐ ${prof.totalStars}</span>
@@ -5641,10 +6011,12 @@
       }
 
       function exportAdminAnalyticsJSON() {
+        const data = session.cloudAdminData;
         const payload = {
           exportedAt: new Date().toISOString(),
-          guestTelemetry: readGuestTelemetry(),
-          players: readAllProfiles()
+          source: data && data.fromCloud ? "firebase_cloud_merged" : "local_only",
+          guestTelemetry: data ? data.guestTel : readGuestTelemetry(),
+          players: data ? data.playersMap : readAllProfiles()
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -8266,6 +8638,22 @@
       els.summaryShopBtn.addEventListener("click", openShopModal);
       els.openAlbumBtn.addEventListener("click", openAlbumModal);
       els.summaryAlbumBtn.addEventListener("click", openAlbumModal);
+      if (els.loginLeaderboardBtn) els.loginLeaderboardBtn.addEventListener("click", openLeaderboardModal);
+      if (els.openLeaderboardBtn) els.openLeaderboardBtn.addEventListener("click", openLeaderboardModal);
+      if (els.summaryLeaderboardBtn) els.summaryLeaderboardBtn.addEventListener("click", openLeaderboardModal);
+      if (els.lbRefreshBtn) {
+        els.lbRefreshBtn.addEventListener("click", () => {
+          playSFX("click");
+          renderLeaderboardUI();
+        });
+      }
+      document.querySelectorAll("[data-lb-sort]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playSFX("click");
+          session.leaderboardSort = btn.dataset.lbSort;
+          renderLeaderboardUI();
+        });
+      });
 
       document.querySelectorAll(".topic-chip[data-topic]").forEach(chip => {
         chip.addEventListener("click", () => {
@@ -8347,10 +8735,10 @@
       });
 
       // Admin Dashboard Controls
-      els.adminRefreshBtn.addEventListener("click", () => {
+      els.adminRefreshBtn.addEventListener("click", async () => {
         playSFX("click");
-        renderAdminDashboard();
-        showToast("הנתונים רועננו 🔄", 1800);
+        await renderAdminDashboard(true);
+        showToast("נתוני הענן רועננו 🔄", 1800);
       });
       els.adminExportBtn.addEventListener("click", () => {
         playSFX("click");
@@ -8387,8 +8775,8 @@
         });
       });
 
-      [els.shopModal, els.albumModal].forEach(m => {
-        m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+      [els.shopModal, els.albumModal, els.leaderboardModal].forEach(m => {
+        if (m) m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
       });
 
       // Custom in-app user-only reset confirmation (zero window.confirm)
@@ -8476,8 +8864,8 @@
         }
       });
 
-      window.addEventListener("beforeunload", () => saveActiveProfile());
-      window.addEventListener("pagehide", () => saveActiveProfile());
+      window.addEventListener("beforeunload", () => saveActiveProfile(false, true));
+      window.addEventListener("pagehide", () => saveActiveProfile(false, true));
 
       /* =======================================================================
          14. BOOTSTRAP ON WINDOW LOAD

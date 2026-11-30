@@ -1,0 +1,450 @@
+/* ============================================================================
+   SUBWAY MATH SURFERS 3D — FIREBASE CLOUD FIRESTORE SYNC ENGINE
+   - Cross-device player profiles & Admin Analytics aggregation
+   - Global Public Leaderboard across all devices
+   - Atomic Simultaneous-Session Lock (runTransaction + 15s heartbeat + instant release)
+   - Graceful offline / localStorage fallback with zero blocking errors
+============================================================================ */
+(function (global) {
+  "use strict";
+
+  const FIREBASE_CONFIG = {
+    projectId: "subway-math-surfers-st-f7caf",
+    appId: "1:839553975569:web:7343e8e99d05561a98f8b0",
+    storageBucket: "subway-math-surfers-st-f7caf.firebasestorage.app",
+    apiKey: "AIzaSyDzT87Rt81Gb3_rTEsgQL7N4ZxtDLhbgLM",
+    authDomain: "subway-math-surfers-st-f7caf.firebaseapp.com",
+    messagingSenderId: "839553975569",
+    measurementId: "G-H1B5060XNY"
+  };
+
+  const LEASE_TTL_MS = 45000;
+  const HEARTBEAT_INTERVAL_MS = 15000;
+  const VALID_AVATARS = new Set([
+    "fox", "unicorn", "lion", "robot", "panda",
+    "dragon", "astronaut", "owl", "penguin", "cat"
+  ]);
+  const VALID_MODES = new Set(["action", "relaxed"]);
+  const VALID_TOPICS = new Set(["mult", "div", "addsub", "mix"]);
+
+  // Per-tab device/session ID stored in sessionStorage:
+  // - Reloading the SAME tab keeps the same ID (never locks yourself out on F5!)
+  // - Opening a SECOND tab or ANOTHER device gets a different ID (enforces exclusive active session!)
+  function getOrCreateDeviceId() {
+    const key = "mult_surfer_session_device_id_v1";
+    try {
+      let id = sessionStorage.getItem(key);
+      if (id && id.length >= 8 && id.length <= 72) return id;
+      id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem(key, id);
+      return id;
+    } catch (err) {
+      return `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+  }
+
+  const deviceId = getOrCreateDeviceId();
+
+  let fb = null; // { db, doc, collection, getDoc, getDocs, setDoc, runTransaction, increment }
+  let online = false;
+  let initError = null;
+  let saveDebounceId = null;
+  let pendingSave = null;
+  let heartbeatTimerId = null;
+  let activeSessionKey = null;
+  let activeProfileGetter = null;
+
+  function toDocId(userKey) {
+    return String(userKey || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\//g, "_")
+      .slice(0, 64);
+  }
+
+  function clampNum(v, minV, maxV) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return minV;
+    return Math.min(maxV, Math.max(minV, Math.round(n)));
+  }
+
+  function buildFirestorePayload(profile, activeDev, heartbeatAt) {
+    const now = Date.now();
+    const p = profile || {};
+    const eq = p.equippedAccessories || {};
+    const cleanEq = {
+      eyes: typeof eq.eyes === "string" && eq.eyes ? eq.eyes.slice(0, 40) : null,
+      head: typeof eq.head === "string" && eq.head ? eq.head.slice(0, 40) : null,
+      back: typeof eq.back === "string" && eq.back ? eq.back.slice(0, 40) : null,
+      board: typeof eq.board === "string" && eq.board ? eq.board.slice(0, 40) : null,
+      aura: typeof eq.aura === "string" && eq.aura ? eq.aura.slice(0, 40) : null
+    };
+
+    const a = p.analytics || {};
+    // Cap factStats to 450 entries (rule max = 500) & recentRuns to 20 (rule max = 25)
+    const rawFacts = a.factStats && typeof a.factStats === "object" ? a.factStats : {};
+    const cleanFacts = {};
+    let factCount = 0;
+    for (const [k, v] of Object.entries(rawFacts)) {
+      if (factCount >= 450) break;
+      if (v && typeof v === "object") {
+        cleanFacts[String(k).slice(0, 24)] = {
+          ok: clampNum(v.ok, 0, 1000000),
+          fail: clampNum(v.fail, 0, 1000000)
+        };
+        factCount++;
+      }
+    }
+
+    const cleanAnalytics = {
+      createdAt: clampNum(a.createdAt || now, 0, now + 60000),
+      lastSeenAt: clampNum(now, 0, now + 60000),
+      sessionsCount: clampNum(a.sessionsCount, 0, 1000000),
+      totalAppSeconds: clampNum(a.totalAppSeconds, 0, 100000000),
+      totalPlaySeconds: clampNum(a.totalPlaySeconds, 0, 100000000),
+      totalGatesPassed: clampNum(a.totalGatesPassed, 0, 10000000),
+      totalCorrect: clampNum(a.totalCorrect, 0, 10000000),
+      totalWrong: clampNum(a.totalWrong, 0, 10000000),
+      totalCoinsEarned: clampNum(a.totalCoinsEarned, 0, 100000000),
+      byDifficulty: a.byDifficulty && typeof a.byDifficulty === "object" ? a.byDifficulty : {},
+      byMode: a.byMode && typeof a.byMode === "object" ? a.byMode : {},
+      avatarUsage: a.avatarUsage && typeof a.avatarUsage === "object" ? a.avatarUsage : {},
+      featureCounts: a.featureCounts && typeof a.featureCounts === "object" ? a.featureCounts : {},
+      factStats: cleanFacts,
+      recentRuns: Array.isArray(a.recentRuns) ? a.recentRuns.slice(0, 20) : []
+    };
+
+    const owned = Array.isArray(p.ownedAccessories)
+      ? [...new Set(p.ownedAccessories.filter(x => typeof x === "string" && x.length >= 1).map(x => x.slice(0, 40)))].slice(0, 40)
+      : [];
+    const stickers = Array.isArray(p.unlockedStickers)
+      ? [...new Set(p.unlockedStickers.filter(x => typeof x === "string" && x.length >= 1).map(x => x.slice(0, 40)))].slice(0, 70)
+      : [];
+
+    const displayName = String(p.displayName || "שחקן").trim().slice(0, 50) || "שחקן";
+
+    return {
+      displayName,
+      coins: clampNum(p.coins, 0, 1000000),
+      totalStars: clampNum(p.totalStars, 0, 1000000),
+      bestStreak: clampNum(p.bestStreak, 0, 100000),
+      bestGates: clampNum(p.bestGates, 0, 100000),
+      selectedAvatar: VALID_AVATARS.has(p.selectedAvatar) ? p.selectedAvatar : "fox",
+      ownedAccessories: owned,
+      equippedAccessories: cleanEq,
+      unlockedStickers: stickers,
+      preferredMode: VALID_MODES.has(p.preferredMode) ? p.preferredMode : "action",
+      preferredTopic: VALID_TOPICS.has(p.preferredTopic) ? p.preferredTopic : "mult",
+      soundEnabled: Boolean(p.soundEnabled !== undefined ? p.soundEnabled : true),
+      musicEnabled: Boolean(p.musicEnabled !== undefined ? p.musicEnabled : true),
+      gamesPlayed: clampNum(p.gamesPlayed, 0, 100000),
+      lastPlayedAt: clampNum(now, 0, now + 60000),
+      analytics: cleanAnalytics,
+      activeDeviceId: activeDev ? String(activeDev).slice(0, 80) : null,
+      sessionHeartbeatAt: activeDev ? clampNum(heartbeatAt || now, 0, now + 60000) : 0
+    };
+  }
+
+  function mergeHigherProgress(cloudProf, localProf, sanitizeFn, displayName) {
+    if (!cloudProf && !localProf) return null;
+    if (!cloudProf) return sanitizeFn(localProf, displayName);
+    if (!localProf) return sanitizeFn(cloudProf, displayName);
+
+    const c = sanitizeFn(cloudProf, displayName);
+    const l = sanitizeFn(localProf, displayName);
+    // Prefer the most recently played profile as base, while preserving maximum bests & unlocked items!
+    const base = (c.lastPlayedAt || 0) >= (l.lastPlayedAt || 0) ? c : l;
+    const other = base === c ? l : c;
+    base.bestGates = Math.max(base.bestGates, other.bestGates);
+    base.bestStreak = Math.max(base.bestStreak, other.bestStreak);
+    base.totalStars = Math.max(base.totalStars, other.totalStars);
+    base.coins = Math.max(base.coins, other.coins);
+    base.gamesPlayed = Math.max(base.gamesPlayed, other.gamesPlayed);
+    base.ownedAccessories = [...new Set([...base.ownedAccessories, ...other.ownedAccessories])];
+    base.unlockedStickers = [...new Set([...base.unlockedStickers, ...other.unlockedStickers])];
+    base.analytics.totalGatesPassed = Math.max(base.analytics.totalGatesPassed, other.analytics.totalGatesPassed);
+    base.analytics.totalCoinsEarned = Math.max(base.analytics.totalCoinsEarned, other.analytics.totalCoinsEarned);
+    return base;
+  }
+
+  // Initialize Firebase Modular Web SDK v11 asynchronously (non-blocking)
+  const ready = (async () => {
+    try {
+      const [appMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+      ]);
+      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      const db = fsMod.getFirestore(app);
+      fb = {
+        db,
+        doc: fsMod.doc,
+        collection: fsMod.collection,
+        getDoc: fsMod.getDoc,
+        getDocs: fsMod.getDocs,
+        setDoc: fsMod.setDoc,
+        runTransaction: fsMod.runTransaction,
+        increment: fsMod.increment
+      };
+      online = true;
+      return true;
+    } catch (err) {
+      initError = err;
+      online = false;
+      console.warn("CloudDB offline fallback active:", err && err.message ? err.message : err);
+      return false;
+    }
+  })();
+
+  function withTimeout(promise, ms = 6000) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("CLOUD_TIMEOUT")), ms))
+    ]);
+  }
+
+  function startHeartbeat(userKey, profileGetter) {
+    stopHeartbeat();
+    activeSessionKey = toDocId(userKey);
+    activeProfileGetter = profileGetter;
+    heartbeatTimerId = setInterval(() => {
+      if (!activeSessionKey || !activeProfileGetter || !online || !fb) return;
+      const prof = activeProfileGetter();
+      if (!prof) return;
+      saveProfile(activeSessionKey, prof, true);
+    }, HEARTBEAT_INTERVAL_MS);
+  }
+
+  function stopHeartbeat() {
+    if (heartbeatTimerId) {
+      clearInterval(heartbeatTimerId);
+      heartbeatTimerId = null;
+    }
+  }
+
+  // Atomic simultaneous-session lock acquisition + cloud profile load!
+  async function claimSessionAndLoad(userKey, displayName, localProf, defaultFactory, sanitizeFn) {
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, fromCloud: false, profile: localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName) };
+    }
+
+    const docId = toDocId(userKey);
+    if (!docId) return { ok: false, reason: "INVALID_KEY" };
+    const ref = fb.doc(fb.db, "players", docId);
+
+    try {
+      const result = await withTimeout(
+        fb.runTransaction(fb.db, async tx => {
+          const snap = await tx.get(ref);
+          const now = Date.now();
+          let existing = snap.exists() ? snap.data() : null;
+
+          if (existing) {
+            const holder = existing.activeDeviceId;
+            const hb = Number(existing.sessionHeartbeatAt) || 0;
+            const leaseActive = Boolean(holder && holder !== deviceId && (now - hb) <= LEASE_TTL_MS);
+            if (leaseActive) {
+              const err = new Error("SESSION_LOCKED");
+              err.code = "SESSION_LOCKED";
+              err.displayName = existing.displayName || displayName;
+              throw err;
+            }
+          }
+
+          let merged;
+          if (existing) {
+            merged = mergeHigherProgress(existing, localProf, sanitizeFn, existing.displayName || displayName);
+          } else {
+            merged = localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName);
+          }
+          merged.analytics.sessionsCount = (merged.analytics.sessionsCount || 0) + 1;
+          merged.analytics.lastSeenAt = now;
+          merged.lastPlayedAt = now;
+
+          const payload = buildFirestorePayload(merged, deviceId, now);
+          tx.set(ref, payload);
+          return { profile: sanitizeFn(payload, payload.displayName), isNew: !existing };
+        }),
+        8000
+      );
+
+      activeSessionKey = docId;
+      return { ok: true, fromCloud: true, profile: result.profile, isNew: result.isNew };
+    } catch (err) {
+      if (err && (err.code === "SESSION_LOCKED" || err.message === "SESSION_LOCKED" || err.code === "permission-denied")) {
+        // Double check if permission-denied was caused by server-side simultaneous session lock!
+        if (err.code === "SESSION_LOCKED" || err.message === "SESSION_LOCKED") {
+          return { ok: false, reason: "SESSION_LOCKED", displayName: err.displayName || displayName };
+        }
+        try {
+          const snap = await fb.getDoc(ref);
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.activeDeviceId && d.activeDeviceId !== deviceId && (Date.now() - (Number(d.sessionHeartbeatAt) || 0)) <= LEASE_TTL_MS) {
+              return { ok: false, reason: "SESSION_LOCKED", displayName: d.displayName || displayName };
+            }
+          }
+        } catch (e2) {}
+      }
+      console.warn("CloudDB claim fallback to local:", err && err.message ? err.message : err);
+      return { ok: true, fromCloud: false, profile: localProf ? sanitizeFn(localProf, displayName) : defaultFactory(displayName) };
+    }
+  }
+
+  async function flushSave(userKey, profile) {
+    if (!online || !fb || !userKey || !profile) return false;
+    const docId = toDocId(userKey);
+    if (!docId) return false;
+    try {
+      const ref = fb.doc(fb.db, "players", docId);
+      const payload = buildFirestorePayload(profile, deviceId, Date.now());
+      await fb.setDoc(ref, payload);
+      return true;
+    } catch (err) {
+      console.warn("CloudDB save failed:", err && err.message ? err.message : err);
+      return false;
+    }
+  }
+
+  function saveProfile(userKey, profile, immediate = false) {
+    if (!userKey || !profile) return;
+    pendingSave = { userKey, profile };
+    if (immediate) {
+      if (saveDebounceId) { clearTimeout(saveDebounceId); saveDebounceId = null; }
+      const item = pendingSave;
+      pendingSave = null;
+      return flushSave(item.userKey, item.profile);
+    }
+    if (saveDebounceId) return;
+    saveDebounceId = setTimeout(() => {
+      saveDebounceId = null;
+      if (!pendingSave) return;
+      const item = pendingSave;
+      pendingSave = null;
+      flushSave(item.userKey, item.profile);
+    }, 1200);
+  }
+
+  function releaseViaKeepalive(docId) {
+    if (!docId || !FIREBASE_CONFIG.projectId || !FIREBASE_CONFIG.apiKey) return;
+    const url =
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_CONFIG.projectId)}` +
+      `/databases/(default)/documents/players/${encodeURIComponent(docId)}` +
+      `?updateMask.fieldPaths=activeDeviceId&updateMask.fieldPaths=sessionHeartbeatAt&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
+    const body = JSON.stringify({
+      fields: {
+        activeDeviceId: { nullValue: null },
+        sessionHeartbeatAt: { integerValue: "0" }
+      }
+    });
+    try {
+      fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true
+      }).catch(() => {});
+    } catch (err) {}
+  }
+
+  async function releaseSession(userKey, profile, useKeepalive = false) {
+    stopHeartbeat();
+    if (saveDebounceId) { clearTimeout(saveDebounceId); saveDebounceId = null; }
+    pendingSave = null;
+    const docId = toDocId(userKey || activeSessionKey);
+    activeSessionKey = null;
+    activeProfileGetter = null;
+    if (!docId) return;
+
+    if (useKeepalive) {
+      releaseViaKeepalive(docId);
+      return;
+    }
+    if (!online || !fb) return;
+    try {
+      const ref = fb.doc(fb.db, "players", docId);
+      if (profile) {
+        const payload = buildFirestorePayload(profile, null, 0);
+        await withTimeout(fb.setDoc(ref, payload), 4000);
+      } else {
+        releaseViaKeepalive(docId);
+      }
+    } catch (err) {
+      releaseViaKeepalive(docId);
+    }
+  }
+
+  async function bumpGuestTelemetry(patch) {
+    await ready.catch(() => false);
+    if (!online || !fb || !patch) return;
+    try {
+      const ref = fb.doc(fb.db, "meta", "guestTelemetry");
+      const update = { lastAt: Date.now() };
+      for (const k of ["sessions", "runs", "playSeconds", "appSeconds", "gatesPassed"]) {
+        const v = Math.max(0, Math.round(Number(patch[k]) || 0));
+        if (v > 0) update[k] = fb.increment(v);
+      }
+      await fb.setDoc(ref, update, { merge: true });
+    } catch (err) {
+      // Non-critical
+    }
+  }
+
+  async function fetchAllPlayers() {
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { fromCloud: false, players: {}, guestTelemetry: null, onlineCount: 0 };
+    }
+    try {
+      const [playersSnap, guestSnap] = await withTimeout(
+        Promise.all([
+          fb.getDocs(fb.collection(fb.db, "players")),
+          fb.getDoc(fb.doc(fb.db, "meta", "guestTelemetry"))
+        ]),
+        8000
+      );
+      const players = {};
+      const now = Date.now();
+      let onlineCount = 0;
+      playersSnap.forEach(d => {
+        const data = d.data();
+        const isLive = Boolean(data.activeDeviceId && (now - (Number(data.sessionHeartbeatAt) || 0)) <= LEASE_TTL_MS);
+        if (isLive) onlineCount++;
+        players[d.id] = { ...data, _isOnlineNow: isLive };
+      });
+      const guestTelemetry = guestSnap.exists() ? guestSnap.data() : null;
+      return { fromCloud: true, players, guestTelemetry, onlineCount };
+    } catch (err) {
+      console.warn("CloudDB fetchAllPlayers failed:", err && err.message ? err.message : err);
+      return { fromCloud: false, players: {}, guestTelemetry: null, onlineCount: 0 };
+    }
+  }
+
+  // Immediately release active username lock when player closes or navigates away from tab
+  global.addEventListener("pagehide", () => {
+    if (activeSessionKey) {
+      releaseSession(activeSessionKey, null, true);
+    }
+  });
+  global.addEventListener("beforeunload", () => {
+    if (activeSessionKey) {
+      releaseSession(activeSessionKey, null, true);
+    }
+  });
+
+  global.CloudDB = {
+    ready,
+    deviceId,
+    LEASE_TTL_MS,
+    isOnline: () => online,
+    getInitError: () => initError,
+    claimSessionAndLoad,
+    saveProfile,
+    startHeartbeat,
+    stopHeartbeat,
+    releaseSession,
+    bumpGuestTelemetry,
+    fetchAllPlayers
+  };
+})(window);
