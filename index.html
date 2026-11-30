@@ -273,6 +273,69 @@
       box-shadow: 0 3px 0 #CBD5E1;
     }
 
+    .header-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-hamburger {
+      min-width: 40px;
+      min-height: 36px;
+      padding: 5px 11px;
+      font-size: 1.15rem;
+      line-height: 1;
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border: 2px solid #D6C79C;
+      box-shadow: 0 3px 0 #D6C79C;
+    }
+
+    .btn-hamburger.open {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      box-shadow: 0 3px 0 #D97706;
+    }
+
+    .header-menu-drawer {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 232px;
+      max-width: calc(100vw - 20px);
+      background: #FFFDF7;
+      border: 2.5px solid #D8CCA8;
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10050;
+    }
+
+    .header-menu-drawer.open {
+      display: flex;
+      animation: crPaneIn 0.16s ease-out;
+    }
+
+    .hdr-drawer-item {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      justify-content: flex-start;
+      font-size: 0.86rem;
+      text-align: right;
+    }
+
+    .hdr-drawer-divider {
+      height: 1px;
+      background: #E5DCC5;
+      margin: 2px 4px;
+    }
+
     .btn-green { background: linear-gradient(180deg, #34D399 0%, #10B981 100%); color: #FFF; box-shadow: 0 4px 0 var(--green-dark); }
     .btn-blue { background: linear-gradient(180deg, #60A5FA 0%, #3B82F6 100%); color: #FFF; box-shadow: 0 4px 0 var(--blue-dark); }
     .btn-purple { background: linear-gradient(180deg, #A78BFA 0%, #8B5CF6 100%); color: #FFF; box-shadow: 0 4px 0 var(--purple-dark); }
@@ -821,6 +884,62 @@
       .cr-nav-badge { font-size: 0.56rem; padding: 1px 4px; left: 2px; }
     }
 
+    .home-greeting-bar {
+      background: var(--card-bg);
+      border: 2px solid #E5D4A1;
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .home-stats-card {
+      background: rgba(255, 253, 247, 0.82);
+      border: 1.5px solid #E5DCC5;
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .home-stats-card-title {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .howto-modal-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .howto-modal-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFBEB;
+      border: 2px solid #FDE68A;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1E3A8A;
+      line-height: 1.35;
+    }
+
+    .howto-modal-icon {
+      font-size: 1.55rem;
+      flex-shrink: 0;
+    }
+
     .menu-user-left {
       display: flex;
       align-items: center;
@@ -830,8 +949,8 @@
     }
 
     .menu-buddy-preview {
-      width: 66px;
-      height: 78px;
+      width: 56px;
+      height: 66px;
       flex-shrink: 0;
     }
 
@@ -2724,7 +2843,7 @@
   <!-- Non-blocking Single Toast Banner (Welcome, Milestones, Unlocked Stickers) -->
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Persistent Top Header Bar (Always visible, Dedicated Fullscreen Button included) -->
+  <!-- Persistent Top Header Bar (Ultra-clean: Identity + Stats Pill + Single ☰ Drawer) -->
   <header class="header-bar">
     <div class="header-group">
       <div id="headerPlayerPill" class="player-pill hidden">
@@ -2732,14 +2851,22 @@
         <span id="headerPlayerName" class="player-pill-name"></span>
       </div>
       <button id="headerHomeBtn" class="btn btn-hdr btn-home hidden" type="button">🏠 בית</button>
-      <button id="headerLogoutBtn" class="btn btn-hdr btn-logout hidden" type="button">🚪 יציאה</button>
     </div>
 
     <div class="header-group">
       <div id="headerStatsPill" class="stats-pill hidden">🪙 0 &nbsp;|&nbsp; ⭐ 0</div>
-      <button id="fullscreenToggleBtn" class="btn btn-hdr btn-fullscreen" type="button" aria-label="מסך מלא">⛶ מסך מלא</button>
-      <button id="musicToggleBtn" class="btn btn-icon-only btn-audio active-music" type="button" aria-label="מוזיקת רקע" title="מוזיקת רקע">🎵</button>
-      <button id="soundToggleBtn" class="btn btn-icon-only btn-audio" type="button" aria-label="אפקטי קול" title="אפקטי קול">🔊</button>
+      <div class="header-menu-wrap">
+        <button id="hamburgerMenuBtn" class="btn btn-hamburger" type="button" aria-label="תפריט אפשרויות" aria-expanded="false" aria-controls="headerMenuDrawer">☰</button>
+        <div id="headerMenuDrawer" class="header-menu-drawer" role="menu">
+          <button id="musicToggleBtn" class="btn hdr-drawer-item btn-audio active-music" type="button" role="menuitem">🎵 מוזיקת רקע: פעיל</button>
+          <button id="soundToggleBtn" class="btn hdr-drawer-item btn-audio" type="button" role="menuitem">🔊 אפקטי קול: פעיל</button>
+          <button id="fullscreenToggleBtn" class="btn hdr-drawer-item btn-fullscreen" type="button" role="menuitem">⛶ מסך מלא</button>
+          <button id="helpHowToBtn" class="btn hdr-drawer-item btn-blue" type="button" role="menuitem">❓ איך משחקים (עזרה)</button>
+          <button id="openPlayerPassBtn" class="btn hdr-drawer-item btn-purple hidden" type="button" role="menuitem">🔓 הגדר סיסמת פרופיל</button>
+          <div id="headerLogoutDivider" class="hdr-drawer-divider hidden"></div>
+          <button id="headerLogoutBtn" class="btn hdr-drawer-item btn-logout hidden" type="button" role="menuitem">🚪 יציאה / החלפת משתמש</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -2801,31 +2928,17 @@
     <section id="menuScreen" class="screen">
       <div id="crTabViewport" class="cr-tab-viewport">
 
-        <!-- CENTER TAB: MAIN HOME SCREEN (SCORE, STATS & PLAY SETUP) -->
+        <!-- CENTER TAB: MAIN HOME SCREEN (GREETING -> PRIMARY PLAY -> QUIET STATS BELOW) -->
         <div id="tabHome" class="cr-tab-pane active" data-tab-pane="home">
-          <div class="menu-user-card">
-            <div class="menu-user-top-row">
-              <div class="menu-user-left">
-                <div id="menuBuddyPreview" class="menu-buddy-preview" title="לחצו על הדמות!"></div>
-                <div class="menu-user-meta">
-                  <div id="menuWelcomeName" class="menu-welcome-name">שלום!</div>
-                  <div id="menuUserStats" class="menu-user-stats-line">🏆 שיא שערים: 0 | 🔥 שיא רצף: 0</div>
-                  <div id="homeCurrentHeroLine" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.8rem;font-weight:800;color:#4338CA;"></div>
-                  <div id="menuGuestNote" class="menu-guest-note hidden">⚠️ מצב אורח — ההתקדמות אינה נשמרת</div>
-                </div>
-              </div>
-              <div class="menu-user-actions">
-                <button id="openPlayerPassBtn" class="btn btn-3d btn-purple btn-menu-mini" type="button">🔓 סיסמה</button>
-                <button id="menuLogoutBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚪 יציאה</button>
+          <div class="home-greeting-bar">
+            <div class="menu-user-left">
+              <div id="menuBuddyPreview" class="menu-buddy-preview" title="לחצו על הדמות!"></div>
+              <div class="menu-user-meta">
+                <div id="menuWelcomeName" class="menu-welcome-name">שלום!</div>
+                <div id="homeCurrentHeroLine" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.8rem;font-weight:800;color:#4338CA;"></div>
+                <div id="menuGuestNote" class="menu-guest-note hidden">⚠️ מצב אורח — ההתקדמות אינה נשמרת</div>
               </div>
             </div>
-            <div id="homeStatsGrid" class="home-stats-grid"></div>
-          </div>
-
-          <div class="howto-strip" aria-label="איך משחקים">
-            <div class="howto-step"><span class="howto-icon">1️⃣</span><span>קוראים את התרגיל מעל השערים</span></div>
-            <div class="howto-step"><span class="howto-icon">2️⃣</span><span>זזים לנתיב התשובה הנכונה ◀ ▶</span></div>
-            <div class="howto-step"><span class="howto-icon">3️⃣</span><span>אוספים מטבעות, קלפים ועולמות!</span></div>
           </div>
 
           <div class="panel-card">
@@ -2861,6 +2974,11 @@
                 <span class="level-meta-badge">🌋 עמק הדרקונים • עולמות אפיים 🎵</span>
               </button>
             </div>
+          </div>
+
+          <div id="homeStatsCard" class="home-stats-card">
+            <h3 class="home-stats-card-title">📊 השיאים והנתונים שלי</h3>
+            <div id="homeStatsGrid" class="home-stats-grid"></div>
           </div>
         </div>
 
@@ -3339,6 +3457,35 @@
   </div>
 
   <!-- =========================================================================
+       MODAL 2G: HOW TO PLAY (FIRST-TIME INTRO + "?" HELP INSIDE MENU)
+  ========================================================================= -->
+  <div id="howToModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howToModalTitle">
+    <div class="modal-card" style="max-width: 470px;">
+      <div class="modal-header">
+        <h3 id="howToModalTitle" class="modal-title">❓ איך משחקים בגולשי החשבון 3D?</h3>
+        <button class="btn btn-close" id="howToCloseX" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div class="howto-modal-steps">
+        <div class="howto-modal-step">
+          <span class="howto-modal-icon">1️⃣</span>
+          <span>קוראים את התרגיל המתמטי שמופיע ממש מעל השערים</span>
+        </div>
+        <div class="howto-modal-step">
+          <span class="howto-modal-icon">2️⃣</span>
+          <span>זזים לנתיב של התשובה הנכונה בעזרת החצים ◀ ▶, מקשי המקלדת או החלקה על המסך</span>
+        </div>
+        <div class="howto-modal-step">
+          <span class="howto-modal-icon">3️⃣</span>
+          <span>עוברים בשער הנכון ואוספים מטבעות, קלפים נדירים, אביזרים ועולמות חדשים!</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="howToConfirmBtn" class="btn btn-3d btn-green btn-menu-mini" type="button">הבנתי! מתחילים לשחק ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL 3: VISUAL CPA HINT MODAL
   ========================================================================= -->
   <div id="hintModal" class="modal-backdrop">
@@ -3683,6 +3830,7 @@
           passwordHash: null,
           soundEnabled: true,
           musicEnabled: true,
+          hasSeenHowTo: false,
           gamesPlayed: 0,
           lastPlayedAt: now,
           analytics: createDefaultAnalytics(now)
@@ -3729,6 +3877,8 @@
         menuTab: "home",
         socialSearch: "",
         expandedFriendKey: null,
+        pendingFirstRunMaxNum: null,
+        howToPausedRunner: false,
         pendingPassLogin: null,
         loginBusy: false,
         studyTimerId: null,
@@ -3888,6 +4038,9 @@
         base.gamesPlayed = Math.max(0, Number(raw.gamesPlayed) || 0);
         base.lastPlayedAt = Number(raw.lastPlayedAt) || Date.now();
         base.analytics = sanitizeAnalytics(raw.analytics, base.lastPlayedAt);
+        base.hasSeenHowTo = raw.hasSeenHowTo !== undefined
+          ? Boolean(raw.hasSeenHowTo)
+          : (base.gamesPlayed > 0 || base.bestGates > 0 || base.analytics.totalGatesPassed > 0);
         // Backfill cumulative coins/gates if migrating an older profile
         if (base.analytics.totalCoinsEarned < base.coins) base.analytics.totalCoinsEarned = base.coins;
         if (base.analytics.totalGatesPassed < base.bestGates) base.analytics.totalGatesPassed = base.bestGates;
@@ -5720,8 +5873,12 @@
         headerPlayerIcon: document.getElementById("headerPlayerIcon"),
         headerPlayerName: document.getElementById("headerPlayerName"),
         headerLogoutBtn: document.getElementById("headerLogoutBtn"),
+        headerLogoutDivider: document.getElementById("headerLogoutDivider"),
         headerHomeBtn: document.getElementById("headerHomeBtn"),
         headerStatsPill: document.getElementById("headerStatsPill"),
+        hamburgerMenuBtn: document.getElementById("hamburgerMenuBtn"),
+        headerMenuDrawer: document.getElementById("headerMenuDrawer"),
+        helpHowToBtn: document.getElementById("helpHowToBtn"),
         fullscreenToggleBtn: document.getElementById("fullscreenToggleBtn"),
         musicToggleBtn: document.getElementById("musicToggleBtn"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
@@ -5744,12 +5901,10 @@
         navCardsBadge: document.getElementById("navCardsBadge"),
         menuBuddyPreview: document.getElementById("menuBuddyPreview"),
         menuWelcomeName: document.getElementById("menuWelcomeName"),
-        menuUserStats: document.getElementById("menuUserStats"),
         homeCurrentHeroLine: document.getElementById("homeCurrentHeroLine"),
         homeStatsGrid: document.getElementById("homeStatsGrid"),
         menuGuestNote: document.getElementById("menuGuestNote"),
         openPlayerPassBtn: document.getElementById("openPlayerPassBtn"),
-        menuLogoutBtn: document.getElementById("menuLogoutBtn"),
         char360Canvas: document.getElementById("char360Canvas"),
         char360Name: document.getElementById("char360Name"),
         char360Angle: document.getElementById("char360Angle"),
@@ -5870,6 +6025,10 @@
         confirmResetBtn: document.getElementById("confirmResetBtn"),
         cancelResetBtn: document.getElementById("cancelResetBtn"),
 
+        howToModal: document.getElementById("howToModal"),
+        howToModalTitle: document.getElementById("howToModalTitle"),
+        howToCloseX: document.getElementById("howToCloseX"),
+        howToConfirmBtn: document.getElementById("howToConfirmBtn"),
         hintModal: document.getElementById("hintModal"),
         hintModalTitle: document.getElementById("hintModalTitle"),
         cpaFormula: document.getElementById("cpaFormula"),
@@ -5963,8 +6122,20 @@
         }
       }
 
+      function toggleHeaderMenu(forceOpen = null) {
+        if (!els.headerMenuDrawer || !els.hamburgerMenuBtn) return;
+        const next = forceOpen === null
+          ? !els.headerMenuDrawer.classList.contains("open")
+          : Boolean(forceOpen);
+        els.headerMenuDrawer.classList.toggle("open", next);
+        els.hamburgerMenuBtn.classList.toggle("open", next);
+        els.hamburgerMenuBtn.setAttribute("aria-expanded", next ? "true" : "false");
+      }
+
       function closeAllModals() {
+        toggleHeaderMenu(false);
         [
+          els.howToModal,
           els.leaderboardModal,
           els.adminPassModal,
           els.adminPlayerModal,
@@ -5973,6 +6144,8 @@
           els.hintModal,
           els.tableModal
         ].forEach(m => { if (m) m.classList.remove("open"); });
+        session.pendingFirstRunMaxNum = null;
+        session.howToPausedRunner = false;
         if (els.inlineResetBox) els.inlineResetBox.classList.add("hidden");
       }
 
@@ -5982,7 +6155,13 @@
 
         els.headerPlayerPill.classList.toggle("hidden", !logged);
         els.headerLogoutBtn.classList.toggle("hidden", !logged);
+        if (els.headerLogoutDivider) els.headerLogoutDivider.classList.toggle("hidden", !logged);
         els.headerStatsPill.classList.toggle("hidden", !logged);
+
+        if (els.openPlayerPassBtn) {
+          els.openPlayerPassBtn.classList.toggle("hidden", !logged || session.isGuest || session.isAdmin);
+          els.openPlayerPassBtn.textContent = p.passwordHash ? "🔒 סיסמת פרופיל: פעילה" : "🔓 הגדר סיסמת פרופיל";
+        }
 
         const showHome = logged && session.activeScreen !== "menu" && session.activeScreen !== "login";
         els.headerHomeBtn.classList.toggle("hidden", !showHome);
@@ -6000,7 +6179,8 @@
 
         els.musicToggleBtn.classList.toggle("muted", !p.musicEnabled);
         els.musicToggleBtn.classList.toggle("active-music", p.musicEnabled);
-        els.soundToggleBtn.textContent = p.soundEnabled ? "🔊" : "🔇";
+        els.musicToggleBtn.textContent = p.musicEnabled ? "🎵 מוזיקת רקע: פעיל" : "🎵 מוזיקת רקע: כבוי";
+        els.soundToggleBtn.textContent = p.soundEnabled ? "🔊 אפקטי קול: פעיל" : "🔇 אפקטי קול: כבוי";
         els.soundToggleBtn.classList.toggle("muted", !p.soundEnabled);
       }
 
@@ -6119,7 +6299,6 @@
         els.menuWelcomeName.textContent = session.isGuest
           ? "שלום, אורח! 👋"
           : `שלום, ${p.displayName}! 👋`;
-        els.menuUserStats.textContent = `🏆 שיא שערים: ${p.bestGates} | 🔥 שיא רצף: ${p.bestStreak}`;
 
         if (els.homeCurrentHeroLine) {
           els.homeCurrentHeroLine.innerHTML = "";
@@ -6172,10 +6351,7 @@
         }
 
         els.menuGuestNote.classList.toggle("hidden", !session.isGuest);
-        if (els.openPlayerPassBtn) {
-          els.openPlayerPassBtn.classList.toggle("hidden", session.isGuest);
-          els.openPlayerPassBtn.textContent = p.passwordHash ? "🔒 מוגן בסיסמה" : "🔓 הגדר סיסמה";
-        }
+        updateHeaderUI();
 
         els.modeActionBtn.classList.toggle("active", p.preferredMode === "action");
         els.modeRelaxedBtn.classList.toggle("active", p.preferredMode === "relaxed");
@@ -6292,8 +6468,54 @@
         containerEl.onmouseleave = reset;
       }
 
+      function openHowToModal(pendingMaxNum = null) {
+        if (!els.howToModal) return;
+        playSFX("click");
+        toggleHeaderMenu(false);
+        session.pendingFirstRunMaxNum = pendingMaxNum;
+        if (pendingMaxNum === null && Runner.running && !Runner.paused && !Runner.ending) {
+          Runner.setPaused(true);
+          session.howToPausedRunner = true;
+        } else {
+          session.howToPausedRunner = false;
+        }
+        if (els.howToModalTitle) {
+          els.howToModalTitle.textContent = pendingMaxNum !== null
+            ? "🎮 ברוכים הבאים! איך משחקים?"
+            : "❓ איך משחקים בגולשי החשבון 3D?";
+        }
+        if (els.howToConfirmBtn) {
+          els.howToConfirmBtn.textContent = pendingMaxNum !== null
+            ? "הבנתי! מתחילים לשחק ▶"
+            : "הבנתי, סגור ✔";
+        }
+        els.howToModal.classList.add("open");
+      }
+
+      function closeHowToModal(proceedIfPending = true) {
+        if (els.howToModal) els.howToModal.classList.remove("open");
+        if (session.pendingFirstRunMaxNum !== null) {
+          const lvl = session.pendingFirstRunMaxNum;
+          session.pendingFirstRunMaxNum = null;
+          if (proceedIfPending) {
+            session.profile.hasSeenHowTo = true;
+            saveActiveProfile(false, true);
+            openStudyWarmup(lvl);
+          }
+          return;
+        }
+        if (session.howToPausedRunner) {
+          session.howToPausedRunner = false;
+          if (Runner.running) Runner.setPaused(false);
+        }
+      }
+
       function openStudyWarmup(maxNum) {
         if (!session.isLoggedIn) return;
+        if (!session.profile.hasSeenHowTo) {
+          openHowToModal(maxNum);
+          return;
+        }
         playSFX("click");
         session.selectedMaxNum = maxNum;
         const topic = session.profile.preferredTopic || "mult";
@@ -7328,6 +7550,7 @@
         fresh.musicEnabled = p.musicEnabled;
         fresh.preferredMode = p.preferredMode;
         fresh.passwordHash = p.passwordHash || null;
+        fresh.hasSeenHowTo = Boolean(p.hasSeenHowTo);
         session.profile = fresh;
         saveActiveProfile();
         updateHeaderUI(true);
@@ -9909,7 +10132,26 @@
       /* =======================================================================
          13. EVENT LISTENERS WIRING
       ======================================================================= */
-      els.fullscreenToggleBtn.addEventListener("click", toggleFullscreen);
+      if (els.hamburgerMenuBtn) {
+        els.hamburgerMenuBtn.addEventListener("click", e => {
+          e.stopPropagation();
+          playSFX("click");
+          toggleHeaderMenu();
+        });
+      }
+      if (els.headerMenuDrawer) {
+        els.headerMenuDrawer.addEventListener("click", e => e.stopPropagation());
+      }
+      document.addEventListener("click", e => {
+        if (els.headerMenuDrawer && els.headerMenuDrawer.classList.contains("open")) {
+          if (!e.target.closest(".header-menu-wrap")) toggleHeaderMenu(false);
+        }
+      });
+
+      els.fullscreenToggleBtn.addEventListener("click", () => {
+        toggleFullscreen();
+        toggleHeaderMenu(false);
+      });
 
       els.loginForm.addEventListener("submit", e => {
         e.preventDefault();
@@ -9926,8 +10168,31 @@
         loginAsGuest();
       });
 
-      els.headerLogoutBtn.addEventListener("click", logoutCurrentUser);
-      els.menuLogoutBtn.addEventListener("click", logoutCurrentUser);
+      els.headerLogoutBtn.addEventListener("click", () => {
+        toggleHeaderMenu(false);
+        logoutCurrentUser();
+      });
+
+      if (els.helpHowToBtn) {
+        els.helpHowToBtn.addEventListener("click", () => openHowToModal(null));
+      }
+      if (els.howToConfirmBtn) {
+        els.howToConfirmBtn.addEventListener("click", () => {
+          playSFX("click");
+          closeHowToModal(true);
+        });
+      }
+      if (els.howToCloseX) {
+        els.howToCloseX.addEventListener("click", () => {
+          playSFX("click");
+          closeHowToModal(false);
+        });
+      }
+      if (els.howToModal) {
+        els.howToModal.addEventListener("click", e => {
+          if (e.target === els.howToModal) closeHowToModal(false);
+        });
+      }
 
       els.headerHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
       els.studyHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
@@ -10156,7 +10421,10 @@
 
       // Player Profile Password Setup, Login & Teacher Reset (code 260920)
       if (els.openPlayerPassBtn) {
-        els.openPlayerPassBtn.addEventListener("click", openPlayerPassSetupModal);
+        els.openPlayerPassBtn.addEventListener("click", () => {
+          toggleHeaderMenu(false);
+          openPlayerPassSetupModal();
+        });
       }
 
       function showSlotErr(slotEl, msg) {
@@ -10328,6 +10596,16 @@
 
       document.addEventListener("keydown", e => {
         if (e.key !== "Escape") return;
+        if (els.headerMenuDrawer && els.headerMenuDrawer.classList.contains("open")) {
+          toggleHeaderMenu(false);
+          e.preventDefault();
+          return;
+        }
+        if (els.howToModal && els.howToModal.classList.contains("open")) {
+          closeHowToModal(false);
+          e.preventDefault();
+          return;
+        }
         const modals = [
           els.adminPlayerModal,
           els.playerPassSetupModal,
