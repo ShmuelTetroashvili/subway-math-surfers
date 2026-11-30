@@ -2701,23 +2701,27 @@
       coinPool.push(m);
     }
 
-    // --- 3D HOVERING POWER-UP POOL ---
+    // --- 3D HOVERING POWER-UP POOL (UPRIGHT CAMERA-FACING CIRCLE ICON + METALLIC COIN RIM) ---
     const puPool = [];
+    const puRimGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.12, 28);
+    puRimGeo.rotateX(Math.PI * 0.5);
+    const puFaceGeo = new THREE.CircleGeometry(0.55, 28);
     for (let i = 0; i < 6; i++) {
       const g = new THREE.Group();
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.72, 0.06, 10, 28),
-        matStd("#F59E0B", 0.2, 0.5, { emissive: "#F59E0B", emissiveIntensity: 0.8 })
+        new THREE.TorusGeometry(0.74, 0.058, 10, 28),
+        matStd("#F59E0B", 0.2, 0.5, { emissive: "#F59E0B", emissiveIntensity: 0.85 })
       );
+      const rim = new THREE.Mesh(puRimGeo, matStd("#E2E8F0", 0.25, 0.72));
       const disc = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.56, 0.56, 0.14, 24),
-        new THREE.MeshBasicMaterial({ color: "#FFFFFF" })
+        puFaceGeo,
+        new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false })
       );
-      disc.rotation.x = Math.PI * 0.5;
-      g.add(ring, disc);
+      disc.position.z = 0.068;
+      g.add(ring, rim, disc);
       g.visible = false;
       scene.add(g);
-      puPool.push({ g, ring, disc });
+      puPool.push({ g, ring, rim, disc });
     }
 
     // --- 3D CONFETTI & SPARKLE PARTICLES ---
@@ -2756,26 +2760,36 @@
     let camCelebrateBlend = 0;
     let smoothCamX = 0;
 
-    // Dedicated world-space Multi-Card Reveal Stage (always faces camera cleanly, supports 1..6 cards side-by-side!)
+    // Dedicated world-space Multi-Card Reveal Stage (ALWAYS renders on top — NEVER occluded by gates/arches/trains!)
     const cardStageGroup = new THREE.Group();
     cardStageGroup.visible = false;
+    cardStageGroup.renderOrder = 9990;
     scene.add(cardStageGroup);
     const MAX_REVEAL_CARDS = 6;
     const cardStageSlots = [];
-    const cardStageGeo = new THREE.BoxGeometry(1.36, 1.80, 0.06);
-    const cardHaloGeo = new THREE.RingGeometry(0.98, 1.12, 32);
+    const cardBackPlateGeo = new THREE.PlaneGeometry(1.48, 1.92);
+    const cardFaceGeo = new THREE.PlaneGeometry(1.38, 1.82);
+    const cardHaloGeo = new THREE.RingGeometry(0.98, 1.14, 32);
     for (let i = 0; i < MAX_REVEAL_CARDS; i++) {
       const slotGroup = new THREE.Group();
-      const edgeMat = matStd("#FACC15", 0.2, 0.72, { emissive: "#F59E0B", emissiveIntensity: 0.45 });
-      const faceMat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false });
-      const backMat = matStd("#1E1B4B", 0.3, 0.4);
-      const mesh = new THREE.Mesh(cardStageGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, backMat]);
-      slotGroup.add(mesh);
 
-      const haloMat = new THREE.MeshBasicMaterial({ color: "#FDE047", transparent: true, opacity: 0.52, side: THREE.DoubleSide, fog: false });
+      const haloMat = new THREE.MeshBasicMaterial({ color: "#FDE047", transparent: true, opacity: 0.56, side: THREE.DoubleSide, fog: false, depthTest: false, depthWrite: false });
       const halo = new THREE.Mesh(cardHaloGeo, haloMat);
-      halo.position.z = -0.05;
+      halo.position.z = -0.04;
+      halo.renderOrder = 9991;
       slotGroup.add(halo);
+
+      const edgeMat = new THREE.MeshBasicMaterial({ color: "#FACC15", fog: false, depthTest: false, depthWrite: false });
+      const backPlate = new THREE.Mesh(cardBackPlateGeo, edgeMat);
+      backPlate.position.z = -0.02;
+      backPlate.renderOrder = 9993;
+      slotGroup.add(backPlate);
+
+      const faceMat = new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false, depthTest: false, depthWrite: false });
+      const faceMesh = new THREE.Mesh(cardFaceGeo, faceMat);
+      faceMesh.position.z = 0;
+      faceMesh.renderOrder = 9995;
+      slotGroup.add(faceMesh);
 
       slotGroup.visible = false;
       cardStageGroup.add(slotGroup);
@@ -2822,7 +2836,6 @@
             slot.faceMat.map = TexForge.makeCardRevealTexture(card);
             slot.faceMat.needsUpdate = true;
             slot.edgeMat.color.set(card.rarityBorder || "#FACC15");
-            slot.edgeMat.emissive.set(card.rarityColor || "#F59E0B");
             slot.haloMat.color.set(card.rarityBorder || "#FDE047");
           }
           slot.group.visible = true;
@@ -3093,7 +3106,8 @@
         // Boost gate scale smoothly when far so answer plaques are INSTANTLY bold & readable on frame 1!
         const farBoost = runner.gate.z > 48 ? 1 + (runner.gate.z - 48) * 0.0052 : 1;
         gateGroup.scale.setScalar(farBoost);
-        gateGroup.visible = runner.gate.z > -4;
+        // Hide already-passed gate during card celebration so the celebration frame is spotless
+        gateGroup.visible = runner.gate.z > -4 && !(runner.gate.resolved && celTimer > 0);
       }
 
       // Update 3D Spinning Coins
@@ -3116,18 +3130,20 @@
         }
       }
 
-      // Update 3D Power-Ups
+      // Update 3D Power-Ups (upright shield & magnet badges facing camera cleanly!)
       for (let i = 0; i < puPool.length; i++) {
         const slot = puPool[i];
         const pu = runner.powerups[i];
         if (pu && !pu.collected) {
           slot.g.visible = true;
-          slot.g.position.set((pu.lane - 1) * 2.55, 1.35 + Math.sin(runner.runCycle * 0.8) * 0.22, mapZ(pu.z));
-          slot.ring.rotation.y = runner.runCycle * 0.9;
-          slot.ring.rotation.x = runner.runCycle * 0.5;
+          slot.g.position.set((pu.lane - 1) * 2.55, 1.35 + Math.sin(runner.runCycle * 0.65) * 0.18, mapZ(pu.z));
+          slot.ring.rotation.z = runner.runCycle * 0.7;
+          slot.ring.rotation.y = Math.sin(runner.runCycle * 0.45) * 0.25;
+          slot.ring.rotation.x = 0;
           const col = pu.type === "magnet" ? "#F59E0B" : "#06B6D4";
           slot.ring.material.color.set(col);
           slot.ring.material.emissive.set(col);
+          slot.rim.material.color.set(col);
           const tex = TexForge.makePowerUpIconTexture(pu.type === "magnet" ? "🧲" : "🛡️", col);
           if (slot.disc.material.map !== tex) {
             slot.disc.material.map = tex;

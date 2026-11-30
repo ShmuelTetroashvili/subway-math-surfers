@@ -2720,6 +2720,39 @@
   </div>
 
   <!-- =========================================================================
+       MODAL 2C: ADMIN PASSWORD PROMPT (REQUIRED AFTER ENTERING ADMIN EMAIL)
+  ========================================================================= -->
+  <div id="adminPassModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminPassTitle">
+    <div class="modal-card" style="max-width: 410px;">
+      <div class="modal-header">
+        <h3 id="adminPassTitle" class="modal-title">🔐 כניסת מנהל מערכת</h3>
+        <button class="btn btn-close" data-close-modal="adminPassModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <p style="margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); text-align: center;">
+        אנא הזינו את סיסמת המנהל כדי לפתוח את לוח הסטטיסטיקות:
+      </p>
+      <form id="adminPassForm" style="display: flex; flex-direction: column; gap: 10px;" novalidate>
+        <input
+          id="adminPassInput"
+          class="login-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="24"
+          placeholder="הזינו סיסמת מנהל..."
+          aria-label="סיסמת מנהל"
+          style="text-align: center; direction: ltr;"
+        />
+        <div id="adminPassError" class="login-error-slot" role="alert"></div>
+        <div class="modal-footer" style="margin-top: 2px;">
+          <button id="adminPassSubmitBtn" class="btn btn-3d btn-green btn-menu-mini" type="submit">כניסה לדשבורד ▶</button>
+          <button id="adminPassCancelBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
        MODAL 3: VISUAL CPA HINT MODAL
   ========================================================================= -->
   <div id="hintModal" class="modal-backdrop">
@@ -2771,6 +2804,16 @@
       const ACTIVE_USER_KEY = "mult_surfer_active_user_v1";
       const GUEST_TELEMETRY_KEY = "mult_surfer_guest_telemetry_v1";
       const ADMIN_EMAIL = "shmuel098765@gmail.com";
+      const ADMIN_PASS_HASH = "ba95b69e";
+      function verifyAdminPass(raw) {
+        const s = "sm3d_admin_" + String(raw || "").trim();
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return (h >>> 0).toString(16) === ADMIN_PASS_HASH;
+      }
       const HINT_OFFER_MS = 60000; // Offer visual hint ONLY after 60 full seconds on the same gate
 
       const AVATARS = [
@@ -3312,6 +3355,19 @@
         return true;
       }
 
+      function openAdminPasswordPrompt() {
+        hideLoginError();
+        if (els.adminPassInput) els.adminPassInput.value = "";
+        if (els.adminPassError) {
+          els.adminPassError.textContent = "";
+          els.adminPassError.classList.remove("visible");
+        }
+        if (els.adminPassModal) {
+          els.adminPassModal.classList.add("open");
+          setTimeout(() => { if (els.adminPassInput) els.adminPassInput.focus(); }, 60);
+        }
+      }
+
       function openAdminDashboard() {
         hideLoginError();
         stopStudyTimer();
@@ -3335,9 +3391,9 @@
           showLoginError("חייבים לכתוב שם משתמש כדי לשחק, או לבחור בכניסה כאורח 😊");
           return false;
         }
-        // Admin Analytics Portal trigger (never creates a player profile)
+        // Admin Analytics Portal trigger (requires password verification; never creates a player profile)
         if (keyRaw === ADMIN_EMAIL) {
-          openAdminDashboard();
+          openAdminPasswordPrompt();
           return true;
         }
         const cleaned = cleanedRaw.slice(0, 24).trim();
@@ -5055,6 +5111,11 @@
         lbRefreshBtn: document.getElementById("lbRefreshBtn"),
         lbSortTabs: document.getElementById("lbSortTabs"),
         lbList: document.getElementById("lbList"),
+        adminPassModal: document.getElementById("adminPassModal"),
+        adminPassForm: document.getElementById("adminPassForm"),
+        adminPassInput: document.getElementById("adminPassInput"),
+        adminPassError: document.getElementById("adminPassError"),
+        adminPassCancelBtn: document.getElementById("adminPassCancelBtn"),
         inlineResetBox: document.getElementById("inlineResetBox"),
         inlineResetText: document.getElementById("inlineResetText"),
         askResetBtn: document.getElementById("askResetBtn"),
@@ -5150,7 +5211,7 @@
       }
 
       function closeAllModals() {
-        [els.shopModal, els.albumModal, els.leaderboardModal, els.hintModal, els.tableModal].forEach(m => { if (m) m.classList.remove("open"); });
+        [els.shopModal, els.albumModal, els.leaderboardModal, els.adminPassModal, els.hintModal, els.tableModal].forEach(m => { if (m) m.classList.remove("open"); });
         els.inlineResetBox.classList.add("hidden");
       }
 
@@ -8775,7 +8836,36 @@
         });
       });
 
-      [els.shopModal, els.albumModal, els.leaderboardModal].forEach(m => {
+      if (els.adminPassForm) {
+        els.adminPassForm.addEventListener("submit", e => {
+          e.preventDefault();
+          const pwd = els.adminPassInput ? els.adminPassInput.value : "";
+          if (verifyAdminPass(pwd)) {
+            playSFX("correct");
+            els.adminPassModal.classList.remove("open");
+            if (els.adminPassInput) els.adminPassInput.value = "";
+            openAdminDashboard();
+          } else {
+            playSFX("wrong");
+            if (els.adminPassError) {
+              els.adminPassError.textContent = "סיסמת מנהל שגויה ❌ נסו שוב";
+              els.adminPassError.classList.add("visible");
+            }
+            if (els.adminPassInput) {
+              els.adminPassInput.value = "";
+              els.adminPassInput.focus();
+            }
+          }
+        });
+      }
+      if (els.adminPassCancelBtn) {
+        els.adminPassCancelBtn.addEventListener("click", () => {
+          playSFX("click");
+          els.adminPassModal.classList.remove("open");
+        });
+      }
+
+      [els.shopModal, els.albumModal, els.leaderboardModal, els.adminPassModal].forEach(m => {
         if (m) m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
       });
 
