@@ -551,8 +551,137 @@
     }
 
     /* =========================================================================
-       7. MAIN MENU SCREEN
+       7. CLASH ROYALE-STYLE 5-TAB MAIN MENU & BOTTOM NAVIGATION DOCK
     ========================================================================= */
+    #menuScreen.active {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0;
+      align-items: stretch;
+    }
+
+    .cr-tab-viewport {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 24px;
+    }
+
+    .cr-tab-pane {
+      display: none;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cr-tab-pane.active {
+      display: flex;
+      animation: crPaneIn 0.2s ease-out;
+    }
+
+    @keyframes crPaneIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cr-bottom-nav {
+      flex-shrink: 0;
+      width: 100%;
+      background: linear-gradient(180deg, #1E3A5F 0%, #0F1E36 100%);
+      border-top: 3px solid #F59E0B;
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.34);
+      padding: 6px 6px max(8px, env(safe-area-inset-bottom));
+      z-index: 25;
+    }
+
+    .cr-bottom-nav-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 5px;
+      align-items: end;
+    }
+
+    .cr-nav-btn {
+      position: relative;
+      min-height: 54px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      border: 2px solid #3B6299;
+      border-bottom-width: 4px;
+      background: linear-gradient(180deg, #2A4B7C 0%, #1B3358 100%);
+      color: #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .cr-nav-btn.is-home-tab {
+      min-height: 58px;
+      border-color: #D97706;
+    }
+
+    .cr-nav-btn.active {
+      transform: translateY(-6px);
+      background: linear-gradient(180deg, #38BDF8 0%, #2563EB 100%);
+      border-color: #FDE047;
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.45);
+    }
+
+    .cr-nav-btn.is-home-tab.active {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      border-color: #FFFBEB;
+      color: #451A03;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.52);
+    }
+
+    .cr-nav-icon {
+      font-size: 1.32rem;
+      line-height: 1;
+      transition: transform 0.16s ease;
+    }
+
+    .cr-nav-btn.active .cr-nav-icon {
+      transform: scale(1.12);
+    }
+
+    .cr-nav-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .cr-nav-badge {
+      position: absolute;
+      top: -5px;
+      left: 4px;
+      background: #10B981;
+      color: #FFFFFF;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 5px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      line-height: 1.1;
+      pointer-events: none;
+    }
+
     .menu-user-card {
       background: var(--card-bg);
       border: 2px solid #E5D4A1;
@@ -560,10 +689,136 @@
       padding: 12px 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-user-top-row {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+    }
+
+    .home-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 680px) {
+      .home-stats-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .home-stat-tile {
+      background: #FAF6EA;
+      border: 1.5px solid #E2CE83;
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .home-stat-val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #92400E;
+      line-height: 1.15;
+    }
+
+    .home-stat-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .char360-stage.hero-stage-big {
+      height: clamp(245px, 38vh, 330px);
+    }
+
+    .hero-equipped-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #C7D2FE;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #312E81;
+    }
+
+    .social-online-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .social-friend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ECFDF5;
+      border: 1.5px solid #6EE7B7;
+      color: #065F46;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .social-friend-pill:hover {
+      background: #D1FAE5;
+    }
+
+    .lb-row.clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .lb-row.clickable:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .friend-detail-drawer {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: #F8FAFC;
+      border: 1.5px dashed #93C5FD;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #1E3A8A;
+    }
+
+    #socialList {
+      max-height: none;
+      overflow-y: visible;
+    }
+
+    @media (max-width: 480px) {
+      .cr-nav-btn { min-height: 50px; padding: 4px 2px; }
+      .cr-nav-btn.is-home-tab { min-height: 53px; }
+      .cr-nav-icon { font-size: 1.18rem; }
+      .cr-nav-label { font-size: 0.64rem; }
+      .cr-nav-badge { font-size: 0.56rem; padding: 1px 4px; left: 2px; }
     }
 
     .menu-user-left {
@@ -2541,58 +2796,40 @@
     </section>
 
     <!-- =====================================================================
-         SCREEN 2: HOME / MAIN MENU SCREEN
+         SCREEN 2: CLASH ROYALE-STYLE 5-TAB MAIN MENU & BOTTOM DOCK
     ===================================================================== -->
-    <section id="menuScreen" class="screen scroll-screen">
-      <div class="screen-inner">
-        <div class="menu-user-card">
-          <div class="menu-user-left">
-            <div id="menuBuddyPreview" class="menu-buddy-preview"></div>
-            <div class="menu-user-meta">
-              <div id="menuWelcomeName" class="menu-welcome-name">שלום!</div>
-              <div id="menuUserStats" class="menu-user-stats-line">🏆 שיא שערים: 0 | 🔥 שיא רצף: 0</div>
-              <div id="menuGuestNote" class="menu-guest-note hidden">⚠️ מצב אורח — ההתקדמות אינה נשמרת</div>
-            </div>
-          </div>
-          <div class="menu-user-actions">
-            <button id="openLeaderboardBtn" class="btn btn-3d btn-blue btn-menu-mini" type="button">🏆 טבלת אלופים</button>
-            <button id="openShopBtn" class="btn btn-3d btn-pink btn-menu-mini" type="button">🛍️ חנות</button>
-            <button id="openAlbumBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">🃏 קלפים</button>
-            <button id="openPlayerPassBtn" class="btn btn-3d btn-purple btn-menu-mini" type="button">🔓 סיסמה</button>
-            <button id="menuLogoutBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚪 יציאה</button>
-          </div>
-        </div>
+    <section id="menuScreen" class="screen">
+      <div id="crTabViewport" class="cr-tab-viewport">
 
-        <div class="howto-strip" aria-label="איך משחקים">
-          <div class="howto-step"><span class="howto-icon">1️⃣</span><span>קוראים את התרגיל למעלה</span></div>
-          <div class="howto-step"><span class="howto-icon">2️⃣</span><span>זזים לנתיב התשובה הנכונה ◀ ▶</span></div>
-          <div class="howto-step"><span class="howto-icon">3️⃣</span><span>אוספים מטבעות, קלפים ועולמות!</span></div>
-        </div>
-
-        <div class="menu-grid">
-          <div class="panel-card">
-            <h2 class="panel-title">1. בחרו את הרץ שלכם (תצוגת 3D ב-360°!):</h2>
-            <div class="char360-card">
-              <div class="char360-topbar">
-                <span id="char360Name" class="char360-name-badge">שועלי החכם</span>
-                <span id="char360Angle" class="char360-angle-badge">360° • 0°</span>
+        <!-- CENTER TAB: MAIN HOME SCREEN (SCORE, STATS & PLAY SETUP) -->
+        <div id="tabHome" class="cr-tab-pane active" data-tab-pane="home">
+          <div class="menu-user-card">
+            <div class="menu-user-top-row">
+              <div class="menu-user-left">
+                <div id="menuBuddyPreview" class="menu-buddy-preview" title="לחצו על הדמות!"></div>
+                <div class="menu-user-meta">
+                  <div id="menuWelcomeName" class="menu-welcome-name">שלום!</div>
+                  <div id="menuUserStats" class="menu-user-stats-line">🏆 שיא שערים: 0 | 🔥 שיא רצף: 0</div>
+                  <div id="homeCurrentHeroLine" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.8rem;font-weight:800;color:#4338CA;"></div>
+                  <div id="menuGuestNote" class="menu-guest-note hidden">⚠️ מצב אורח — ההתקדמות אינה נשמרת</div>
+                </div>
               </div>
-              <div class="char360-stage">
-                <canvas id="char360Canvas" class="char360-canvas" aria-label="תצוגת תלת-ממד ב-360 מעלות של הדמות"></canvas>
+              <div class="menu-user-actions">
+                <button id="openPlayerPassBtn" class="btn btn-3d btn-purple btn-menu-mini" type="button">🔓 סיסמה</button>
+                <button id="menuLogoutBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚪 יציאה</button>
               </div>
-              <div class="char360-controls">
-                <button id="btn360Left" class="btn btn-360" type="button">⟲ שמאלה</button>
-                <button id="btn360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב אוטומטי</button>
-                <button id="btn360Right" class="btn btn-360" type="button">⟳ ימינה</button>
-                <button id="btn360Reset" class="btn btn-360" type="button">↺ חזית</button>
-              </div>
-              <p class="char360-hint">גררו על הדמות (עכבר או אצבע) כדי לסובב ב-360° ולראות את כל האביזרים מכל זווית!</p>
             </div>
-            <div id="avatarsGrid" class="avatars-grid"></div>
+            <div id="homeStatsGrid" class="home-stats-grid"></div>
+          </div>
+
+          <div class="howto-strip" aria-label="איך משחקים">
+            <div class="howto-step"><span class="howto-icon">1️⃣</span><span>קוראים את התרגיל מעל השערים</span></div>
+            <div class="howto-step"><span class="howto-icon">2️⃣</span><span>זזים לנתיב התשובה הנכונה ◀ ▶</span></div>
+            <div class="howto-step"><span class="howto-icon">3️⃣</span><span>אוספים מטבעות, קלפים ועולמות!</span></div>
           </div>
 
           <div class="panel-card">
-            <h2 class="panel-title">2. בחרו נושא לימודי, סגנון ורמת קושי:</h2>
+            <h2 class="panel-title">🎮 בואו נשחק! בחרו נושא לימודי, סגנון ורמת קושי:</h2>
             <div id="topicSelector" class="topic-selector" role="group" aria-label="בחירת נושא לימודי">
               <button class="topic-chip active" data-topic="mult" type="button">✖️ לוח הכפל</button>
               <button class="topic-chip" data-topic="div" type="button">➗ חילוק</button>
@@ -2626,7 +2863,147 @@
             </div>
           </div>
         </div>
+
+        <!-- RIGHT-OF-CENTER TAB: LEADERBOARD & FRIENDS INFO -->
+        <div id="tabSocial" class="cr-tab-pane" data-tab-pane="social">
+          <div class="panel-card">
+            <h2 class="panel-title">🏆 לוח תוצאות ומידע על החברים</h2>
+            <div class="lb-status-bar">
+              <span id="socialStatusText">☁️ טוען נתונים מכל המכשירים...</span>
+              <button id="socialRefreshBtn" class="btn btn-blue btn-tool" type="button">🔄 רענן</button>
+            </div>
+            <div id="socialOnlineBox" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:0.8rem;font-weight:900;color:#047857;">🟢 חברים מחוברים ופעילים (לחצו לפתיחת פרטים):</div>
+              <div id="socialOnlineStrip" class="social-online-strip"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+              <input id="socialSearchInput" class="admin-search-input" type="search" placeholder="🔍 חיפוש חבר לפי שם..." aria-label="חיפוש חבר" />
+              <div id="socialSortTabs" class="filter-tabs">
+                <button class="filter-tab active" data-lb-sort="bestGates" type="button">🚪 שיא שערים</button>
+                <button class="filter-tab" data-lb-sort="totalStars" type="button">⭐ כוכבים</button>
+                <button class="filter-tab" data-lb-sort="bestStreak" type="button">🔥 שיא רצף</button>
+                <button class="filter-tab" data-lb-sort="cards" type="button">🃏 קלפים</button>
+              </div>
+            </div>
+            <div style="font-size:0.78rem;font-weight:800;color:#475569;text-align:center;">
+              💡 לחצו על כל שחקן ברשימה כדי לראות באיזו דמות הוא משחק, כמה משחקים שיחק, אחוז דיוק ואביזרים!
+            </div>
+            <div id="socialList" class="lb-list"></div>
+          </div>
+        </div>
+
+        <!-- LEFT-OF-CENTER TAB: BIG CURRENT CHARACTER + PICKER BELOW -->
+        <div id="tabHeroes" class="cr-tab-pane" data-tab-pane="heroes">
+          <div class="panel-card">
+            <h2 class="panel-title">🎭 הדמות הפעילה שלך (תצוגת 3D ב-360°!)</h2>
+            <div class="char360-card">
+              <div class="char360-topbar">
+                <span id="char360Name" class="char360-name-badge">שועלי החכם</span>
+                <span id="char360Angle" class="char360-angle-badge">360° • 0°</span>
+              </div>
+              <div class="char360-stage hero-stage-big">
+                <canvas id="char360Canvas" class="char360-canvas" aria-label="תצוגת תלת-ממד ב-360 מעלות של הדמות"></canvas>
+              </div>
+              <div class="char360-controls">
+                <button id="btn360Left" class="btn btn-360" type="button">⟲ שמאלה</button>
+                <button id="btn360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב אוטומטי</button>
+                <button id="btn360Right" class="btn btn-360" type="button">⟳ ימינה</button>
+                <button id="btn360Reset" class="btn btn-360" type="button">↺ חזית</button>
+              </div>
+              <p class="char360-hint">גררו על הדמות (עכבר או אצבע) כדי לסובב ב-360° ולראות את כל האביזרים מכל זווית!</p>
+              <div class="hero-equipped-bar">
+                <span id="heroEquippedSummary">ללא אביזרים לבושים</span>
+                <button id="heroGoShopBtn" class="btn btn-3d btn-pink btn-tool" type="button">🛍️ הלבש אביזרים בחנות</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="panel-title">בחרו דמות אחרת (10 דמויות):</h2>
+            <div id="avatarsGrid" class="avatars-grid"></div>
+          </div>
+        </div>
+
+        <!-- FAR-RIGHT TAB: DEDICATED ACCESSORIES SHOP SCREEN -->
+        <div id="tabShop" class="cr-tab-pane" data-tab-pane="shop">
+          <div class="panel-card">
+            <h2 class="panel-title">🛍️ חנות אביזרים (28 אביזרים בתלת־ממד!)</h2>
+            <div id="shopGuestNotice" class="guest-modal-notice hidden">
+              ⚠️ מצב אורח: האביזרים שתקנו כאן זמניים ולא יישמרו לאחר היציאה.
+            </div>
+            <div class="shop-preview-card">
+              <div class="shop-360-stage" style="width:136px;height:142px;">
+                <canvas id="shop360Canvas" class="char360-canvas" aria-label="תצוגת 360 מעלות בחנות"></canvas>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;text-align:right;min-width:0;flex:1 1 180px;">
+                <span id="shopCoinsDisplay" class="stats-pill" style="align-self:flex-start;">🪙 0 מטבעות</span>
+                <span style="font-size:0.84rem;font-weight:700;color:#4B5563;line-height:1.4;">
+                  גררו על הדמות לסיבוב 360° — כל האביזרים מופיעים בתלת־ממד מלא על הרץ שלכם גם כאן וגם בריצה!
+                </span>
+              </div>
+            </div>
+            <div id="shopFilterTabs" class="filter-tabs"></div>
+            <div id="shopGrid" class="shop-grid"></div>
+          </div>
+        </div>
+
+        <!-- FAR-LEFT TAB: DEDICATED COLLECTION & CARDS SCREEN -->
+        <div id="tabCards" class="cr-tab-pane" data-tab-pane="cards">
+          <div class="panel-card">
+            <h2 id="albumTitle" class="panel-title">🃏 אוסף קלפים ומדבקות (0/55)</h2>
+            <div id="albumGuestNotice" class="guest-modal-notice hidden">
+              ⚠️ מצב אורח: הקלפים והכוכבים אינם נשמרים לאחר היציאה מהמשחק.
+            </div>
+            <div class="album-progress-bar-wrap">
+              <div id="albumProgressFill" class="album-progress-bar-fill" style="width:0%"></div>
+            </div>
+            <div id="albumFilterTabs" class="filter-tabs"></div>
+            <div id="albumRarityTabs" class="filter-tabs rarity-filter-tabs"></div>
+            <div id="stickersGrid" class="stickers-grid"></div>
+
+            <div id="inlineResetBox" class="inline-reset-confirm hidden">
+              <p id="inlineResetText" class="inline-reset-text"></p>
+              <div class="modal-footer">
+                <button id="confirmResetBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">כן, אפס את הנתונים שלי</button>
+                <button id="cancelResetBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">ביטול</button>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button id="askResetBtn" class="btn btn-neutral btn-menu-mini" type="button">🗑️ איפוס התקדמות המשתמש</button>
+            </div>
+          </div>
+        </div>
+
       </div>
+
+      <!-- CLASH ROYALE-STYLE PINNED 5-CATEGORY BOTTOM NAVIGATION BAR (RTL: Far Right -> Far Left) -->
+      <nav id="crBottomNav" class="cr-bottom-nav" role="tablist" aria-label="ניווט קטגוריות ראשי">
+        <div class="cr-bottom-nav-inner">
+          <button class="cr-nav-btn" data-menu-tab="shop" role="tab" type="button">
+            <span class="cr-nav-icon">🛍️</span>
+            <span class="cr-nav-label">חנות</span>
+          </button>
+          <button class="cr-nav-btn" data-menu-tab="social" role="tab" type="button">
+            <span id="navSocialBadge" class="cr-nav-badge hidden"></span>
+            <span class="cr-nav-icon">🏆</span>
+            <span class="cr-nav-label">חברים וניקוד</span>
+          </button>
+          <button class="cr-nav-btn is-home-tab active" data-menu-tab="home" role="tab" type="button">
+            <span class="cr-nav-icon">🎮</span>
+            <span class="cr-nav-label">ראשי</span>
+          </button>
+          <button class="cr-nav-btn" data-menu-tab="heroes" role="tab" type="button">
+            <span class="cr-nav-icon">🎭</span>
+            <span class="cr-nav-label">דמויות</span>
+          </button>
+          <button class="cr-nav-btn" data-menu-tab="cards" role="tab" type="button">
+            <span id="navCardsBadge" class="cr-nav-badge">0/55</span>
+            <span class="cr-nav-icon">🃏</span>
+            <span class="cr-nav-label">אוסף וקלפים</span>
+          </button>
+        </div>
+      </nav>
     </section>
 
     <!-- =====================================================================
@@ -2833,72 +3210,7 @@
   </main>
 
   <!-- =========================================================================
-       MODAL 1: ACCESSORIES SHOP
-  ========================================================================= -->
-  <div id="shopModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 class="modal-title">🛍️ חנות אביזרים</h3>
-        <button class="btn btn-close" data-close-modal="shopModal" type="button" aria-label="סגור">✕</button>
-      </div>
-      <div id="shopGuestNotice" class="guest-modal-notice hidden">
-        ⚠️ מצב אורח: האביזרים שתקנו כאן זמניים ולא יישמרו לאחר היציאה.
-      </div>
-      <div class="shop-preview-card">
-        <div class="shop-360-stage">
-          <canvas id="shop360Canvas" class="char360-canvas" aria-label="תצוגת 360 מעלות בחנות"></canvas>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:5px;text-align:right;min-width:0;flex:1 1 180px;">
-          <span id="shopCoinsDisplay" class="stats-pill" style="align-self:flex-start;">🪙 0 מטבעות</span>
-          <span style="font-size:0.82rem;font-weight:700;color:#4B5563;line-height:1.35;">
-            גררו על הדמות לסיבוב 360° — כל האביזרים מופיעים בתלת־ממד מלא גם בחנות וגם בריצה!
-          </span>
-        </div>
-      </div>
-      <div id="shopFilterTabs" class="filter-tabs"></div>
-      <div id="shopGrid" class="shop-grid"></div>
-      <div class="modal-footer">
-        <button id="shopHomeBtn" class="btn btn-blue btn-menu-mini hidden" type="button">🏠 חזרה לבית</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 2: STICKER ALBUM (WITH INLINE USER-ONLY RESET CONFIRMATION)
-  ========================================================================= -->
-  <div id="albumModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="albumTitle" class="modal-title">🏆 אלבום מדבקות</h3>
-        <button class="btn btn-close" data-close-modal="albumModal" type="button" aria-label="סגור">✕</button>
-      </div>
-      <div id="albumGuestNotice" class="guest-modal-notice hidden">
-        ⚠️ מצב אורח: המדבקות והכוכבים אינם נשמרים לאחר היציאה מהמשחק.
-      </div>
-      <div class="album-progress-bar-wrap">
-        <div id="albumProgressFill" class="album-progress-bar-fill" style="width:0%"></div>
-      </div>
-      <div id="albumFilterTabs" class="filter-tabs"></div>
-      <div id="albumRarityTabs" class="filter-tabs rarity-filter-tabs"></div>
-      <div id="stickersGrid" class="stickers-grid"></div>
-
-      <div id="inlineResetBox" class="inline-reset-confirm hidden">
-        <p id="inlineResetText" class="inline-reset-text"></p>
-        <div class="modal-footer">
-          <button id="confirmResetBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">כן, אפס את הנתונים שלי</button>
-          <button id="cancelResetBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">ביטול</button>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="albumHomeBtn" class="btn btn-blue btn-menu-mini hidden" type="button">🏠 חזרה לבית</button>
-        <button id="askResetBtn" class="btn btn-neutral btn-menu-mini" type="button">🗑️ איפוס התקדמות המשתמש</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       MODAL 2B: GLOBAL PUBLIC LEADERBOARD (CROSS-DEVICE CLOUD RANKINGS)
+       MODAL 2B: GLOBAL PUBLIC LEADERBOARD (FOR LOGIN SCREEN GUEST/PREVIEW)
   ========================================================================= -->
   <div id="leaderboardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle">
     <div class="modal-card">
@@ -3414,6 +3726,9 @@
         cloudAdminData: null,
         adminTab: "overview",
         adminCardsFilter: "all",
+        menuTab: "home",
+        socialSearch: "",
+        expandedFriendKey: null,
         pendingPassLogin: null,
         loginBusy: false,
         studyTimerId: null,
@@ -3641,8 +3956,12 @@
         if (typeof Runner !== "undefined" && Runner.running && !Runner.ending) {
           Runner.triggerCardCelebration(card);
         }
-        if (els.albumModal && els.albumModal.classList.contains("open")) {
+        if (session.activeScreen === "menu" && session.menuTab === "cards") {
           renderAlbumUI();
+        }
+        if (els.navCardsBadge) {
+          const unlocked = STICKER_BADGES.filter(b => session.profile.unlockedStickers.includes(b.id)).length;
+          els.navCardsBadge.textContent = `${unlocked}/${STICKER_BADGES.length}`;
         }
         return true;
       }
@@ -5238,12 +5557,12 @@
             if (this.autoSpin && !this.dragging) {
               this.yaw += dt * 0.95;
             }
-            const menuVisible = session.activeScreen === "menu";
-            const shopOpen = els.shopModal && els.shopModal.classList.contains("open");
-            if (menuVisible) this.renderCanvas(els.char360Canvas, true);
-            if (shopOpen) this.renderCanvas(els.shop360Canvas, false);
+            const heroesVisible = session.activeScreen === "menu" && session.menuTab === "heroes";
+            const shopVisible = session.activeScreen === "menu" && session.menuTab === "shop";
+            if (heroesVisible) this.renderCanvas(els.char360Canvas, true);
+            if (shopVisible) this.renderCanvas(els.shop360Canvas, false);
 
-            if (menuVisible || shopOpen) {
+            if (heroesVisible || shopVisible) {
               this.rafId = requestAnimationFrame(step);
             } else {
               this.rafId = null;
@@ -5419,18 +5738,23 @@
         loginLeaderboardBtn: document.getElementById("loginLeaderboardBtn"),
 
         menuScreen: document.getElementById("menuScreen"),
+        crTabViewport: document.getElementById("crTabViewport"),
+        crBottomNav: document.getElementById("crBottomNav"),
+        navSocialBadge: document.getElementById("navSocialBadge"),
+        navCardsBadge: document.getElementById("navCardsBadge"),
         menuBuddyPreview: document.getElementById("menuBuddyPreview"),
         menuWelcomeName: document.getElementById("menuWelcomeName"),
         menuUserStats: document.getElementById("menuUserStats"),
+        homeCurrentHeroLine: document.getElementById("homeCurrentHeroLine"),
+        homeStatsGrid: document.getElementById("homeStatsGrid"),
         menuGuestNote: document.getElementById("menuGuestNote"),
-        openLeaderboardBtn: document.getElementById("openLeaderboardBtn"),
-        openShopBtn: document.getElementById("openShopBtn"),
-        openAlbumBtn: document.getElementById("openAlbumBtn"),
         openPlayerPassBtn: document.getElementById("openPlayerPassBtn"),
         menuLogoutBtn: document.getElementById("menuLogoutBtn"),
         char360Canvas: document.getElementById("char360Canvas"),
         char360Name: document.getElementById("char360Name"),
         char360Angle: document.getElementById("char360Angle"),
+        heroEquippedSummary: document.getElementById("heroEquippedSummary"),
+        heroGoShopBtn: document.getElementById("heroGoShopBtn"),
         btn360Left: document.getElementById("btn360Left"),
         btn360Auto: document.getElementById("btn360Auto"),
         btn360Right: document.getElementById("btn360Right"),
@@ -5438,6 +5762,12 @@
         avatarsGrid: document.getElementById("avatarsGrid"),
         modeActionBtn: document.getElementById("modeActionBtn"),
         modeRelaxedBtn: document.getElementById("modeRelaxedBtn"),
+        socialStatusText: document.getElementById("socialStatusText"),
+        socialRefreshBtn: document.getElementById("socialRefreshBtn"),
+        socialOnlineBox: document.getElementById("socialOnlineBox"),
+        socialOnlineStrip: document.getElementById("socialOnlineStrip"),
+        socialSearchInput: document.getElementById("socialSearchInput"),
+        socialList: document.getElementById("socialList"),
 
         studyScreen: document.getElementById("studyScreen"),
         studyTitle: document.getElementById("studyTitle"),
@@ -5484,15 +5814,12 @@
         summaryAlbumBtn: document.getElementById("summaryAlbumBtn"),
         summaryHomeBtn: document.getElementById("summaryHomeBtn"),
 
-        shopModal: document.getElementById("shopModal"),
         shopGuestNotice: document.getElementById("shopGuestNotice"),
         shop360Canvas: document.getElementById("shop360Canvas"),
         shopCoinsDisplay: document.getElementById("shopCoinsDisplay"),
         shopFilterTabs: document.getElementById("shopFilterTabs"),
         shopGrid: document.getElementById("shopGrid"),
-        shopHomeBtn: document.getElementById("shopHomeBtn"),
 
-        albumModal: document.getElementById("albumModal"),
         albumGuestNotice: document.getElementById("albumGuestNotice"),
         albumTitle: document.getElementById("albumTitle"),
         albumProgressFill: document.getElementById("albumProgressFill"),
@@ -5542,7 +5869,6 @@
         askResetBtn: document.getElementById("askResetBtn"),
         confirmResetBtn: document.getElementById("confirmResetBtn"),
         cancelResetBtn: document.getElementById("cancelResetBtn"),
-        albumHomeBtn: document.getElementById("albumHomeBtn"),
 
         hintModal: document.getElementById("hintModal"),
         hintModalTitle: document.getElementById("hintModalTitle"),
@@ -5639,8 +5965,6 @@
 
       function closeAllModals() {
         [
-          els.shopModal,
-          els.albumModal,
           els.leaderboardModal,
           els.adminPassModal,
           els.adminPlayerModal,
@@ -5649,7 +5973,7 @@
           els.hintModal,
           els.tableModal
         ].forEach(m => { if (m) m.classList.remove("open"); });
-        els.inlineResetBox.classList.add("hidden");
+        if (els.inlineResetBox) els.inlineResetBox.classList.add("hidden");
       }
 
       function updateHeaderUI(bumpStats = false) {
@@ -5735,7 +6059,45 @@
         });
       }
 
-      function enterMainMenu() {
+      function switchMenuTab(tabName, silent = false) {
+        const allowed = ["shop", "social", "home", "heroes", "cards"];
+        const target = allowed.includes(tabName) ? tabName : "home";
+        session.menuTab = target;
+
+        document.querySelectorAll(".cr-tab-pane[data-tab-pane]").forEach(pane => {
+          pane.classList.toggle("active", pane.dataset.tabPane === target);
+        });
+        document.querySelectorAll(".cr-nav-btn[data-menu-tab]").forEach(btn => {
+          const isAct = btn.dataset.menuTab === target;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+        if (els.crTabViewport) els.crTabViewport.scrollTop = 0;
+
+        if (target === "home") {
+          renderMenuUI();
+        } else if (target === "heroes") {
+          renderMenuUI();
+          requestAnimationFrame(() => Turntable360.startLoop());
+        } else if (target === "shop") {
+          if (!silent) {
+            trackFeature("shopOpened", 1);
+            saveActiveProfile();
+          }
+          renderShopUI();
+          requestAnimationFrame(() => Turntable360.startLoop());
+        } else if (target === "cards") {
+          if (!silent) {
+            trackFeature("albumOpened", 1);
+            saveActiveProfile();
+          }
+          renderAlbumUI();
+        } else if (target === "social") {
+          renderSocialLeaderboardUI();
+        }
+      }
+
+      function enterMainMenu(targetTab = "home") {
         if (!session.isLoggedIn) {
           showScreen("login");
           renderLoginScreen();
@@ -5745,6 +6107,7 @@
         saveActiveProfile();
         showScreen("menu");
         renderMenuUI();
+        switchMenuTab(targetTab, true);
         MusicEngine.startTrack("menu");
       }
 
@@ -5753,11 +6116,61 @@
         els.menuBuddyPreview.innerHTML = buildCharacterSVG(p.selectedAvatar, p.equippedAccessories);
         const curAv = currentAvatarObj();
         if (els.char360Name) els.char360Name.textContent = `${curAv.name} — תלת־ממד 360°`;
-        Turntable360.startLoop();
         els.menuWelcomeName.textContent = session.isGuest
           ? "שלום, אורח! 👋"
           : `שלום, ${p.displayName}! 👋`;
         els.menuUserStats.textContent = `🏆 שיא שערים: ${p.bestGates} | 🔥 שיא רצף: ${p.bestStreak}`;
+
+        if (els.homeCurrentHeroLine) {
+          els.homeCurrentHeroLine.innerHTML = "";
+          const lbl = document.createElement("span");
+          lbl.textContent = `🎭 דמות פעילה: ${curAv.name}`;
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "btn btn-blue btn-tool";
+          sw.style.cssText = "min-height:26px;padding:2px 9px;font-size:0.74rem;border-radius:999px;";
+          sw.textContent = "החלף דמות 🎭";
+          sw.addEventListener("click", () => { playSFX("click"); switchMenuTab("heroes"); });
+          els.homeCurrentHeroLine.appendChild(lbl);
+          els.homeCurrentHeroLine.appendChild(sw);
+        }
+
+        const unlockedCards = STICKER_BADGES.filter(b => p.unlockedStickers.includes(b.id)).length;
+        if (els.navCardsBadge) els.navCardsBadge.textContent = `${unlockedCards}/${STICKER_BADGES.length}`;
+
+        if (els.homeStatsGrid) {
+          const a = p.analytics || createDefaultAnalytics();
+          const ansTot = (a.totalCorrect || 0) + (a.totalWrong || 0);
+          const accStr = ansTot > 0 ? `${Math.round(((a.totalCorrect || 0) / ansTot) * 100)}%` : "—";
+          const tiles = [
+            { val: String(p.bestGates), lbl: "🏆 שיא שערים" },
+            { val: String(p.totalStars), lbl: "⭐ כוכבים" },
+            { val: String(p.coins), lbl: "🪙 מטבעות" },
+            { val: String(p.bestStreak), lbl: "🔥 שיא רצף" },
+            { val: `${unlockedCards}/${STICKER_BADGES.length}`, lbl: "🃏 קלפים" },
+            { val: accStr, lbl: "🎯 דיוק" }
+          ];
+          els.homeStatsGrid.innerHTML = tiles.map(t => `
+            <div class="home-stat-tile">
+              <div class="home-stat-val">${t.val}</div>
+              <div class="home-stat-lbl">${t.lbl}</div>
+            </div>
+          `).join("");
+        }
+
+        if (els.heroEquippedSummary) {
+          const eqIds = Object.values(p.equippedAccessories || {}).filter(Boolean);
+          if (eqIds.length === 0) {
+            els.heroEquippedSummary.textContent = "אין אביזרים לבושים עדיין — בקרו בחנות!";
+          } else {
+            const labels = eqIds
+              .map(id => SHOP_ITEMS.find(i => i.id === id))
+              .filter(Boolean)
+              .map(it => `${it.icon} ${it.name}`);
+            els.heroEquippedSummary.textContent = `לבוש עכשיו: ${labels.join(" • ")}`;
+          }
+        }
+
         els.menuGuestNote.classList.toggle("hidden", !session.isGuest);
         if (els.openPlayerPassBtn) {
           els.openPlayerPassBtn.classList.toggle("hidden", session.isGuest);
@@ -5919,14 +6332,7 @@
          8. SHOP & COLLECTIBLE CARDS ALBUM MODALS (28 ITEMS, 55 CARDS)
       ======================================================================= */
       function openShopModal() {
-        if (!session.isLoggedIn) return;
-        playSFX("click");
-        trackFeature("shopOpened", 1);
-        saveActiveProfile();
-        els.shopHomeBtn.classList.toggle("hidden", session.activeScreen === "menu");
-        renderShopUI();
-        els.shopModal.classList.add("open");
-        Turntable360.startLoop();
+        enterMainMenu("shop");
       }
 
       function renderShopUI() {
@@ -6013,13 +6419,7 @@
       }
 
       function openAlbumModal() {
-        if (!session.isLoggedIn) return;
-        playSFX("click");
-        trackFeature("albumOpened", 1);
-        saveActiveProfile();
-        els.albumHomeBtn.classList.toggle("hidden", session.activeScreen === "menu");
-        renderAlbumUI();
-        els.albumModal.classList.add("open");
+        enterMainMenu("cards");
       }
 
       function renderAlbumUI() {
@@ -6153,10 +6553,10 @@
         await renderLeaderboardUI();
       }
 
-      async function renderLeaderboardUI() {
-        if (!els.lbList) return;
-        els.lbStatusText.textContent = "☁️ טוען נתונים מכל המכשירים...";
-        els.lbList.innerHTML = `<div class="admin-empty">טוען את טבלת האלופים... ⏳</div>`;
+      async function renderLeaderboardCore({ statusEl, listEl, isSocialTab = false }) {
+        if (!listEl || !statusEl) return;
+        statusEl.textContent = "☁️ טוען נתונים מכל המכשירים...";
+        listEl.innerHTML = `<div class="admin-empty">טוען את טבלת האלופים... ⏳</div>`;
 
         document.querySelectorAll("[data-lb-sort]").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.lbSort === session.leaderboardSort);
@@ -6164,11 +6564,49 @@
 
         const data = await fetchMergedPlayersData();
         const sortBy = session.leaderboardSort || "bestGates";
-        const rows = Object.entries(data.playersMap).map(([key, prof]) => ({
+        const allRows = Object.entries(data.playersMap).map(([key, prof]) => ({
           key,
           prof,
           cards: (prof.unlockedStickers || []).length
         }));
+
+        if (els.navSocialBadge) {
+          if (data.onlineCount > 0) {
+            els.navSocialBadge.textContent = `🟢${data.onlineCount}`;
+            els.navSocialBadge.classList.remove("hidden");
+          } else {
+            els.navSocialBadge.classList.add("hidden");
+          }
+        }
+
+        if (isSocialTab && els.socialOnlineBox && els.socialOnlineStrip) {
+          const onlinePeers = allRows.filter(r => r.prof._isOnlineNow);
+          const spotlight = onlinePeers.length > 0 ? onlinePeers : allRows.slice(0, 5);
+          els.socialOnlineStrip.innerHTML = "";
+          if (spotlight.length > 0) {
+            els.socialOnlineBox.classList.remove("hidden");
+            spotlight.forEach(({ key, prof }) => {
+              const avName = AVATARS.find(a => a.id === prof.selectedAvatar)?.name || prof.selectedAvatar;
+              const pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "social-friend-pill";
+              pill.textContent = `${prof._isOnlineNow ? "🟢" : "⭐"} ${prof.displayName} (${avName})`;
+              pill.addEventListener("click", () => {
+                playSFX("click");
+                session.expandedFriendKey = session.expandedFriendKey === key ? null : key;
+                session.socialSearch = "";
+                if (els.socialSearchInput) els.socialSearchInput.value = "";
+                renderSocialLeaderboardUI();
+              });
+              els.socialOnlineStrip.appendChild(pill);
+            });
+          } else {
+            els.socialOnlineBox.classList.add("hidden");
+          }
+        }
+
+        const q = isSocialTab ? (session.socialSearch || "").trim().toLowerCase() : "";
+        const rows = allRows.filter(({ prof }) => !q || prof.displayName.toLowerCase().includes(q));
 
         rows.sort((a, b) => {
           if (sortBy === "totalStars") return (b.prof.totalStars - a.prof.totalStars) || (b.prof.bestGates - a.prof.bestGates);
@@ -6177,21 +6615,23 @@
           return (b.prof.bestGates - a.prof.bestGates) || (b.prof.totalStars - a.prof.totalStars);
         });
 
-        els.lbStatusText.textContent = data.fromCloud
-          ? `☁️ לוח ניקוד עולמי חי • ${rows.length} שחקנים • 🟢 ${data.onlineCount} מחוברים עכשיו`
-          : `📱 תצוגה מקומית (ללא חיבור ענן) • ${rows.length} שחקנים`;
+        statusEl.textContent = data.fromCloud
+          ? `☁️ לוח ניקוד עולמי חי • ${allRows.length} שחקנים • 🟢 ${data.onlineCount} מחוברים עכשיו`
+          : `📱 תצוגה מקומית (ללא חיבור ענן) • ${allRows.length} שחקנים`;
 
-        els.lbList.innerHTML = "";
+        listEl.innerHTML = "";
         if (rows.length === 0) {
-          els.lbList.innerHTML = `<div class="admin-empty">עדיין אין שחקנים בטבלה — שחקו ריצה ראשונה והיו במקום ה-1! 🏆</div>`;
+          listEl.innerHTML = `<div class="admin-empty">${q ? "לא נמצאו חברים בשם זה 🔍" : "עדיין אין שחקנים בטבלה — שחקו ריצה ראשונה והיו במקום ה-1! 🏆"}</div>`;
           return;
         }
 
         const medals = ["🥇", "🥈", "🥉"];
         rows.slice(0, 50).forEach(({ key, prof, cards }, idx) => {
           const isMe = session.isLoggedIn && !session.isGuest && session.userKey === key;
+          const isExpanded = isSocialTab && session.expandedFriendKey === key;
           const row = document.createElement("div");
           row.className = "lb-row"
+            + (isSocialTab ? " clickable" : "")
             + (idx === 0 ? " top-1" : (idx === 1 ? " top-2" : (idx === 2 ? " top-3" : "")))
             + (isMe ? " is-me" : "");
 
@@ -6199,6 +6639,11 @@
           if (sortBy === "totalStars") { mainVal = prof.totalStars; mainLbl = "כוכבים"; }
           else if (sortBy === "bestStreak") { mainVal = prof.bestStreak; mainLbl = "רצף"; }
           else if (sortBy === "cards") { mainVal = `${cards}/${STICKER_BADGES.length}`; mainLbl = "קלפים"; }
+
+          const a = prof.analytics || {};
+          const ansTot = (a.totalCorrect || 0) + (a.totalWrong || 0);
+          const accPct = ansTot > 0 ? `${Math.round(((a.totalCorrect || 0) / ansTot) * 100)}%` : "—";
+          const avName = AVATARS.find(x => x.id === prof.selectedAvatar)?.name || prof.selectedAvatar;
 
           row.innerHTML = `
             <div class="lb-rank">${idx < 3 ? medals[idx] : `#${idx + 1}`}</div>
@@ -6209,15 +6654,48 @@
                 ${isMe ? '<span class="lb-me-badge">את/ה</span>' : ""}
                 ${prof._isOnlineNow ? '<span class="lb-live-badge">🟢 מחובר</span>' : ""}
               </div>
-              <div class="lb-sub">🚪 שיא: ${prof.bestGates} | ⭐ ${prof.totalStars} | 🔥 רצף: ${prof.bestStreak} | 🃏 ${cards}/${STICKER_BADGES.length}</div>
+              <div class="lb-sub">🎭 ${avName} | 🚪 שיא: ${prof.bestGates} | ⭐ ${prof.totalStars} | 🔥 ${prof.bestStreak} | 🃏 ${cards}/${STICKER_BADGES.length}</div>
             </div>
             <div class="lb-score-box">
               <span class="lb-score-val">${mainVal}</span>
               <span class="lb-score-lbl">${mainLbl}</span>
             </div>
+            ${isExpanded ? `
+              <div class="friend-detail-drawer">
+                <span>🎭 דמות: ${avName}</span>
+                <span>🎮 ריצות: ${prof.gamesPlayed || 0}</span>
+                <span>🚧 שערים במצטבר: ${a.totalGatesPassed || 0}</span>
+                <span>🎯 אחוז דיוק: ${accPct}</span>
+                <span>🛍️ אביזרים: ${(prof.ownedAccessories || []).length}/${SHOP_ITEMS.length}</span>
+                <span>🃏 קלפים: ${cards}/${STICKER_BADGES.length}</span>
+              </div>
+            ` : ""}
           `;
           row.querySelector(".lb-name-txt").textContent = prof.displayName;
-          els.lbList.appendChild(row);
+          if (isSocialTab) {
+            row.addEventListener("click", () => {
+              playSFX("click");
+              session.expandedFriendKey = isExpanded ? null : key;
+              renderSocialLeaderboardUI();
+            });
+          }
+          listEl.appendChild(row);
+        });
+      }
+
+      async function renderSocialLeaderboardUI() {
+        await renderLeaderboardCore({
+          statusEl: els.socialStatusText,
+          listEl: els.socialList,
+          isSocialTab: true
+        });
+      }
+
+      async function renderLeaderboardUI() {
+        await renderLeaderboardCore({
+          statusEl: els.lbStatusText,
+          listEl: els.lbList,
+          isSocialTab: false
         });
       }
 
@@ -9451,30 +9929,59 @@
       els.headerLogoutBtn.addEventListener("click", logoutCurrentUser);
       els.menuLogoutBtn.addEventListener("click", logoutCurrentUser);
 
-      els.headerHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu(); });
-      els.studyHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu(); });
-      els.summaryHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu(); });
-      els.shopHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu(); });
-      els.albumHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu(); });
+      els.headerHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
+      els.studyHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
+      els.summaryHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
 
-      els.openShopBtn.addEventListener("click", openShopModal);
-      els.summaryShopBtn.addEventListener("click", openShopModal);
-      els.openAlbumBtn.addEventListener("click", openAlbumModal);
-      els.summaryAlbumBtn.addEventListener("click", openAlbumModal);
+      document.querySelectorAll(".cr-nav-btn[data-menu-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playSFX("click");
+          switchMenuTab(btn.dataset.menuTab);
+        });
+      });
+      if (els.heroGoShopBtn) {
+        els.heroGoShopBtn.addEventListener("click", () => {
+          playSFX("click");
+          switchMenuTab("shop");
+        });
+      }
+
+      els.summaryShopBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("shop"); });
+      els.summaryAlbumBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("cards"); });
+      if (els.summaryLeaderboardBtn) {
+        els.summaryLeaderboardBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("social"); });
+      }
       if (els.loginLeaderboardBtn) els.loginLeaderboardBtn.addEventListener("click", openLeaderboardModal);
-      if (els.openLeaderboardBtn) els.openLeaderboardBtn.addEventListener("click", openLeaderboardModal);
-      if (els.summaryLeaderboardBtn) els.summaryLeaderboardBtn.addEventListener("click", openLeaderboardModal);
       if (els.lbRefreshBtn) {
         els.lbRefreshBtn.addEventListener("click", () => {
           playSFX("click");
           renderLeaderboardUI();
         });
       }
+      if (els.socialRefreshBtn) {
+        els.socialRefreshBtn.addEventListener("click", () => {
+          playSFX("click");
+          renderSocialLeaderboardUI();
+        });
+      }
+      if (els.socialSearchInput) {
+        els.socialSearchInput.addEventListener("input", () => {
+          session.socialSearch = els.socialSearchInput.value || "";
+          if (session.activeScreen === "menu" && session.menuTab === "social") {
+            renderSocialLeaderboardUI();
+          }
+        });
+      }
       document.querySelectorAll("[data-lb-sort]").forEach(btn => {
         btn.addEventListener("click", () => {
           playSFX("click");
           session.leaderboardSort = btn.dataset.lbSort;
-          renderLeaderboardUI();
+          if (els.leaderboardModal && els.leaderboardModal.classList.contains("open")) {
+            renderLeaderboardUI();
+          }
+          if (session.activeScreen === "menu" && session.menuTab === "social") {
+            renderSocialLeaderboardUI();
+          }
         });
       });
 
@@ -9810,8 +10317,6 @@
       }
 
       [
-        els.shopModal,
-        els.albumModal,
         els.leaderboardModal,
         els.adminPassModal,
         els.adminPlayerModal,
@@ -9828,9 +10333,7 @@
           els.playerPassSetupModal,
           els.playerPassLoginModal,
           els.adminPassModal,
-          els.leaderboardModal,
-          els.shopModal,
-          els.albumModal
+          els.leaderboardModal
         ];
         for (const m of modals) {
           if (m && m.classList.contains("open")) {
