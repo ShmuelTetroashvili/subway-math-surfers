@@ -170,8 +170,21 @@
     return base;
   }
 
+  const isQaLocalMode = (() => {
+    try {
+      const qs = new URLSearchParams(global.location ? global.location.search : "");
+      return qs.get("qa") === "1" || qs.get("local") === "1";
+    } catch (e) {
+      return false;
+    }
+  })();
+
   // Initialize Firebase Modular Web SDK v11 asynchronously (non-blocking)
   const ready = (async () => {
+    if (isQaLocalMode) {
+      online = false;
+      return false;
+    }
     try {
       const [appMod, fsMod] = await Promise.all([
         import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),

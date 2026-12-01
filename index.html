@@ -2942,31 +2942,48 @@
     .sticker-item.rarity-common.unlocked { background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%); border-color: #10B981; }
     .sticker-rarity-pill.rarity-common { background: #D1FAE5; color: #047857; border-color: #34D399; }
 
-    .sticker-item.rarity-uncommon { border-color: #93C5FD; background: #EFF6FF; }
-    .sticker-item.rarity-uncommon.unlocked { background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #2563EB; }
-    .sticker-rarity-pill.rarity-uncommon { background: #DBEAFE; color: #1D4ED8; border-color: #60A5FA; }
+    .sticker-item.rarity-special { border-color: #93C5FD; background: #EFF6FF; }
+    .sticker-item.rarity-special.unlocked { background: linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%); border-color: #2563EB; }
+    .sticker-rarity-pill.rarity-special { background: #DBEAFE; color: #1D4ED8; border-color: #60A5FA; }
+
+    .sticker-item.rarity-very_special { border-color: #5EEAD4; background: #F0FDFA; }
+    .sticker-item.rarity-very_special.unlocked { background: linear-gradient(180deg, #F0FDFA 0%, #CCFBF1 100%); border-color: #0D9488; box-shadow: 0 3px 10px rgba(13, 148, 136, 0.16); }
+    .sticker-rarity-pill.rarity-very_special { background: #CCFBF1; color: #0F766E; border-color: #2DD4BF; }
 
     .sticker-item.rarity-rare { border-color: #C4B5FD; background: #F5F3FF; }
-    .sticker-item.rarity-rare.unlocked { background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #7C3AED; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.16); }
+    .sticker-item.rarity-rare.unlocked { background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%); border-color: #7C3AED; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.18); }
     .sticker-rarity-pill.rarity-rare { background: #EDE9FE; color: #6D28D9; border-color: #A78BFA; }
 
-    .sticker-item.rarity-epic { border-color: #FDBA74; background: #FFF7ED; }
-    .sticker-item.rarity-epic.unlocked { background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%); border-color: #EA580C; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.22); }
-    .sticker-rarity-pill.rarity-epic { background: #FFEDD5; color: #C2410C; border-color: #FB923C; }
-
     .sticker-item.rarity-legendary { border-color: #FCD34D; background: #FFFBEB; }
-    .sticker-item.rarity-legendary.unlocked { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 55%, #FCE7F3 100%); border-color: #D97706; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.30); }
-    .sticker-rarity-pill.rarity-legendary { background: linear-gradient(90deg, #F59E0B, #EC4899); color: #FFFFFF; border-color: #FDE047; }
+    .sticker-item.rarity-legendary.unlocked { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 65%, #FEF9C3 100%); border-color: #D97706; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28); }
+    .sticker-rarity-pill.rarity-legendary { background: linear-gradient(90deg, #F59E0B, #EA580C); color: #FFFFFF; border-color: #FDE047; }
+
+    .sticker-item.rarity-ultra_special { border-color: #F472B6; background: #FDF2F8; }
+    .sticker-item.rarity-ultra_special.unlocked { background: linear-gradient(135deg, #FCE7F3 0%, #FDE68A 52%, #E0E7FF 100%); border-color: #DB2777; box-shadow: 0 4px 16px rgba(219, 39, 119, 0.30); }
+    .sticker-rarity-pill.rarity-ultra_special { background: linear-gradient(90deg, #EC4899, #8B5CF6, #F59E0B); color: #FFFFFF; border-color: #F9A8D4; }
+
+    .sticker-item.rarity-secret { border-color: #A78BFA; background: #F5F3FF; }
+    .sticker-item.rarity-secret.unlocked { background: linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 50%, #FCE7F3 100%); border-color: #6D28D9; box-shadow: 0 4px 16px rgba(109, 40, 217, 0.32); }
+    .sticker-rarity-pill.rarity-secret { background: linear-gradient(90deg, #4C1D95, #7C3AED, #EC4899); color: #FFFFFF; border-color: #C4B5FD; }
+
+    .shop-item.rarity-common { border-color: #86EFAC; }
+    .shop-item.rarity-special { border-color: #93C5FD; }
+    .shop-item.rarity-very_special { border-color: #5EEAD4; }
+    .shop-item.rarity-rare { border-color: #C4B5FD; }
+    .shop-item.rarity-legendary { border-color: #FBBF24; background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%); }
+    .shop-item.rarity-ultra_special { border-color: #F472B6; background: linear-gradient(180deg, #FFFFFF 0%, #FDF2F8 100%); }
 
     .sticker-item:not(.unlocked) { opacity: 0.86; }
     .sticker-item:not(.unlocked) .sticker-icon { filter: grayscale(0.45); }
 
     .rarity-filter-tabs { margin-top: -2px; }
     .filter-tab.rarity-tab-common.active { background: #059669; border-color: #047857; color: #FFFFFF; }
-    .filter-tab.rarity-tab-uncommon.active { background: #2563EB; border-color: #1D4ED8; color: #FFFFFF; }
+    .filter-tab.rarity-tab-special.active { background: #2563EB; border-color: #1D4ED8; color: #FFFFFF; }
+    .filter-tab.rarity-tab-very_special.active { background: #0D9488; border-color: #0F766E; color: #FFFFFF; }
     .filter-tab.rarity-tab-rare.active { background: #7C3AED; border-color: #6D28D9; color: #FFFFFF; }
-    .filter-tab.rarity-tab-epic.active { background: #EA580C; border-color: #C2410C; color: #FFFFFF; }
-    .filter-tab.rarity-tab-legendary.active { background: linear-gradient(90deg, #D97706, #DB2777); border-color: #B45309; color: #FFFFFF; }
+    .filter-tab.rarity-tab-legendary.active { background: linear-gradient(90deg, #D97706, #EA580C); border-color: #B45309; color: #FFFFFF; }
+    .filter-tab.rarity-tab-ultra_special.active { background: linear-gradient(90deg, #DB2777, #7C3AED, #D97706); border-color: #BE185D; color: #FFFFFF; }
+    .filter-tab.rarity-tab-secret.active { background: linear-gradient(90deg, #4C1D95, #7C3AED); border-color: #3B0764; color: #FFFFFF; }
 
     .sticker-egg-badge {
       font-size: 0.65rem;
@@ -4330,11 +4347,13 @@
               <h2 class="admin-card-title">🃏 כל 55 הקלפים — מי בדיוק השיג כל קלף (לחצו על שם שחקן לפרטים המלאים!)</h2>
               <select id="adminCardsRarityFilter" class="admin-select" aria-label="סינון קלפים לפי נדירות">
                 <option value="all">כל הנדירויות (55)</option>
-                <option value="common">★ נפוץ</option>
-                <option value="uncommon">★★ לא נפוץ</option>
-                <option value="rare">★★★ נדיר</option>
-                <option value="epic">★★★★ אפי</option>
-                <option value="legendary">★★★★★ אגדי / סודי</option>
+                <option value="common">★ בסיסי</option>
+                <option value="special">★★ מיוחד</option>
+                <option value="very_special">★★★ מיוחד מאוד</option>
+                <option value="rare">★★★★ נדיר</option>
+                <option value="legendary">★★★★★ אגדי</option>
+                <option value="ultra_special">★★★★★★ אולטרה מיוחד</option>
+                <option value="secret">🥚✨ סודי (Easter Eggs)</option>
                 <option value="achieved">רק קלפים שמישהו השיג</option>
               </select>
             </div>
@@ -4602,9 +4621,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=4.2.2"></script>
-  <script src="libs/engine3d.js?v=4.2.2"></script>
-  <script src="libs/cloud.js?v=4.2.2"></script>
+  <script src="libs/three.min.js?v=4.3.0"></script>
+  <script src="libs/engine3d.js?v=4.3.0"></script>
+  <script src="libs/cloud.js?v=4.3.0"></script>
   <script>
     (() => {
       "use strict";
@@ -4672,6 +4691,7 @@
           id: "dragon",
           name: "דרקוני הקסם",
           emoji: "🐉",
+          rarity: "common",
           minStars: 0,
           tagline: "מתפתח מביצת קסם לדרקון אגדי ככל שעוברים שערים!",
           perkName: "אוצר דרקון",
@@ -4682,6 +4702,7 @@
           id: "fairy",
           name: "טינקי הפיה",
           emoji: "🧚‍♀️",
+          rarity: "special",
           minStars: 15,
           tagline: "פיית כוכבים קסומה עם כנפי פרפר ושרביט נוצץ!",
           perkName: "אבקת פיות",
@@ -4692,6 +4713,7 @@
           id: "drone",
           name: "ביט הרחפן",
           emoji: "🛸",
+          rarity: "very_special",
           minStars: 40,
           tagline: "רחפן חכם וחמוד עם 4 מדחפים מסתובבים ועיניים מאירות!",
           perkName: "רדאר מגנטי",
@@ -4702,6 +4724,7 @@
           id: "puppy",
           name: "פלאפי גור־הענן",
           emoji: "🐶",
+          rarity: "rare",
           minStars: 85,
           tagline: "גור עננים רך ושמח שמכשכש בזנב לצדכם בריצה!",
           perkName: "ענן מגן",
@@ -4712,6 +4735,7 @@
           id: "slime",
           name: "ג׳לי־כוכב",
           emoji: "⭐",
+          rarity: "ultra_special",
           minStars: 140,
           tagline: "חבר ג׳לי חללי שקוף עם כוכב זוהר וטבעת שבתאי!",
           perkName: "פיצוץ כוכבים",
@@ -4766,8 +4790,8 @@
         },
         {
           id: "tr_115", stars: 115, type: "chest", amount: 1, propType: "chest", icon: "🎁",
-          label: "🎁 תיבה אפית!", shortTitle: "תיבה אפית", mysteryHint: "תיבה אפית",
-          whatIsIt: "תיבת אוצר אפית נוצצת עם הפתעות שוות במיוחד לגולשים מתקדמים!",
+          label: "🎁 תיבה נדירה!", shortTitle: "תיבה נדירה", mysteryHint: "תיבה נדירה",
+          whatIsIt: "תיבת אוצר נדירה ונוצצת עם הפתעות שוות במיוחד לגולשים מתקדמים!",
           perkSummary: "🎁 תיבת הפתעה מוכנה לחיזוק הדמות והמטבעות שלך!"
         },
         {
@@ -4934,62 +4958,74 @@
         { id: "aura", label: "✨ הילה" }
       ];
 
-      const SHOP_ITEMS = [
-        // Eyes (5) — Rebalanced prices + progression unlocks
-        { id: "sunglasses",    name: "משקפי שמש",     icon: "🕶️", price: 120,  slot: "eyes",  slotLabel: "עיניים" },
-        { id: "nerd_glasses",  name: "משקפי גאון",     icon: "🤓", price: 150,  slot: "eyes",  slotLabel: "עיניים" },
-        { id: "star_glasses",  name: "משקפי כוכבים",   icon: "⭐", price: 240,  slot: "eyes",  slotLabel: "עיניים" },
-        { id: "heart_glasses", name: "משקפי לבבות",    icon: "😍", price: 290,  slot: "eyes",  slotLabel: "עיניים", unlock: { label: "שיא רצף 5", progress: p => [p.bestStreak || 0, 5], check: p => (p.bestStreak || 0) >= 5 } },
-        { id: "cyber_visor",   name: "משקף סייבר",     icon: "🥽", price: 650,  slot: "eyes",  slotLabel: "עיניים", unlock: { label: "רמה 3 בדמות", progress: p => [getMaxHeroLevel(p), 3], check: p => getMaxHeroLevel(p) >= 3 } },
-        // Head (8)
-        { id: "party_hat",     name: "כובע מסיבה",     icon: "🥳", price: 160,  slot: "head",  slotLabel: "ראש" },
-        { id: "cap",           name: "כובע קול",       icon: "🧢", price: 180,  slot: "head",  slotLabel: "ראש" },
-        { id: "headphones",    name: "אוזניות גיימר",  icon: "🎧", price: 320,  slot: "head",  slotLabel: "ראש" },
-        { id: "crown",         name: "כתר אלופים",     icon: "👑", price: 480,  slot: "head",  slotLabel: "ראש", unlock: { label: "שיא 10 שערים", progress: p => [p.bestGates || 0, 10], check: p => (p.bestGates || 0) >= 10 } },
-        { id: "wizard_hat",    name: "כובע קוסמים",    icon: "🧙", price: 520,  slot: "head",  slotLabel: "ראש", unlock: { label: "30 כוכבים", progress: p => [p.totalStars || 0, 30], check: p => (p.totalStars || 0) >= 30 } },
-        { id: "pirate_hat",    name: "כובע פיראט",     icon: "🏴‍☠️", price: 560, slot: "head", slotLabel: "ראש", unlock: { label: "2 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 2], check: p => (p.bossesDefeated || 0) >= 2 } },
-        { id: "halo",          name: "הילת מלאך",      icon: "😇", price: 750,  slot: "head",  slotLabel: "ראש", unlock: { label: "שיא רצף 10", progress: p => [p.bestStreak || 0, 10], check: p => (p.bestStreak || 0) >= 10 } },
-        { id: "viking_helm",   name: "קסדת ויקינג",    icon: "⚔️", price: 880,  slot: "head",  slotLabel: "ראש", unlock: { label: "4 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 4], check: p => (p.bossesDefeated || 0) >= 4 } },
-        // Back (6)
-        { id: "rocket_pack",     name: "תרמיל טורבו",   icon: "🎒", price: 360,  slot: "back",  slotLabel: "גב", unlock: { label: "15 שערים במצטבר", progress: p => [(p.analytics && p.analytics.totalGatesPassed) || 0, 15], check: p => ((p.analytics && p.analytics.totalGatesPassed) || 0) >= 15 } },
-        { id: "cape",            name: "גלימת גיבור",   icon: "🦸", price: 420,  slot: "back",  slotLabel: "גב" },
-        { id: "royal_cape",      name: "גלימה מלכותית", icon: "🟣", price: 700,  slot: "back",  slotLabel: "גב", unlock: { label: "50 כוכבים", progress: p => [p.totalStars || 0, 50], check: p => (p.totalStars || 0) >= 50 } },
-        { id: "butterfly_wings", name: "כנפי פרפר",     icon: "🦋", price: 820,  slot: "back",  slotLabel: "גב", unlock: { label: "10 קלפים", progress: p => [(p.unlockedStickers || []).length, 10], check: p => (p.unlockedStickers || []).length >= 10 } },
-        { id: "wings",           name: "כנפי קסם",      icon: "🪽", price: 1050, slot: "back",  slotLabel: "גב", unlock: { label: "80 כוכבים", progress: p => [p.totalStars || 0, 80], check: p => (p.totalStars || 0) >= 80 } },
-        { id: "jetpack",         name: "תיק סילון",     icon: "🚀", price: 1250, slot: "back",  slotLabel: "גב", unlock: { label: "6 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 6], check: p => (p.bossesDefeated || 0) >= 6 } },
-        // Board (5)
-        { id: "skate_gold",   name: "סקייטבורד זהב",  icon: "🛹", price: 1100, slot: "board", slotLabel: "גלשן", unlock: { label: "60 שערים במצטבר", progress: p => [(p.analytics && p.analytics.totalGatesPassed) || 0, 60], check: p => ((p.analytics && p.analytics.totalGatesPassed) || 0) >= 60 } },
-        { id: "hoverboard",   name: "הוברבורד קשת",  icon: "🌈", price: 1350, slot: "board", slotLabel: "גלשן", unlock: { label: "120 כוכבים", progress: p => [p.totalStars || 0, 120], check: p => (p.totalStars || 0) >= 120 } },
-        { id: "cloud_board",  name: "ענן מעופף",      icon: "☁️", price: 1450, slot: "board", slotLabel: "גלשן", unlock: { label: "שיא 20 שערים", progress: p => [p.bestGates || 0, 20], check: p => (p.bestGates || 0) >= 20 } },
-        { id: "fire_board",   name: "גלשן להבה",     icon: "🔥", price: 1600, slot: "board", slotLabel: "גלשן", unlock: { label: "18 קלפים", progress: p => [(p.unlockedStickers || []).length, 18], check: p => (p.unlockedStickers || []).length >= 18 } },
-        { id: "galaxy_board", name: "גלשן גלקסיה",   icon: "🌌", price: 2000, slot: "board", slotLabel: "גלשן", unlock: { label: "שיא 30 שערים", progress: p => [p.bestGates || 0, 30], check: p => (p.bestGates || 0) >= 30 } },
-        // Aura (4)
-        { id: "sparkle_aura", name: "הילת ניצוצות",   icon: "✨", price: 220,  slot: "aura",  slotLabel: "הילה" },
-        { id: "ice_aura",     name: "הילת קרח",       icon: "❄️", price: 580,  slot: "aura",  slotLabel: "הילה" },
-        { id: "fire_aura",    name: "הילת אש",        icon: "🔥", price: 920,  slot: "aura",  slotLabel: "הילה", unlock: { label: "שיא 15 שערים", progress: p => [p.bestGates || 0, 15], check: p => (p.bestGates || 0) >= 15 } },
-        { id: "rainbow_aura", name: "הילת קשת",       icon: "🌈", price: 1700, slot: "aura",  slotLabel: "הילה", unlock: { label: "180 כוכבים", progress: p => [p.totalStars || 0, 180], check: p => (p.totalStars || 0) >= 180 } }
-      ];
-
       const CARD_RARITIES = {
-        common:    { id: "common",    label: "נפוץ",     stars: "★",     color: "#047857", bg: "#ECFDF5", border: "#34D399", order: 1 },
-        uncommon:  { id: "uncommon",  label: "לא נפוץ",  stars: "★★",    color: "#1D4ED8", bg: "#EFF6FF", border: "#60A5FA", order: 2 },
-        rare:      { id: "rare",      label: "נדיר",     stars: "★★★",   color: "#6D28D9", bg: "#F5F3FF", border: "#A78BFA", order: 3 },
-        epic:      { id: "epic",      label: "אפי",      stars: "★★★★",  color: "#C2410C", bg: "#FFF7ED", border: "#FB923C", order: 4 },
-        legendary: { id: "legendary", label: "אגדי",     stars: "★★★★★", color: "#B45309", bg: "#FEF3C7", border: "#F59E0B", order: 5 }
+        common:        { id: "common",        label: "בסיסי",        stars: "★",      color: "#047857", bg: "#ECFDF5", border: "#34D399", order: 1, tierIdx: 0 },
+        special:       { id: "special",       label: "מיוחד",        stars: "★★",     color: "#1D4ED8", bg: "#EFF6FF", border: "#60A5FA", order: 2, tierIdx: 1 },
+        very_special:  { id: "very_special",  label: "מיוחד מאוד",   stars: "★★★",    color: "#0F766E", bg: "#F0FDFA", border: "#2DD4BF", order: 3, tierIdx: 2 },
+        rare:          { id: "rare",          label: "נדיר",         stars: "★★★★",   color: "#6D28D9", bg: "#F5F3FF", border: "#A78BFA", order: 4, tierIdx: 3 },
+        legendary:     { id: "legendary",     label: "אגדי",         stars: "★★★★★",  color: "#B45309", bg: "#FEF3C7", border: "#F59E0B", order: 5, tierIdx: 4 },
+        ultra_special: { id: "ultra_special", label: "אולטרה מיוחד", stars: "★★★★★★", color: "#BE185D", bg: "#FDF2F8", border: "#EC4899", order: 6, tierIdx: 5 },
+        secret:        { id: "secret",        label: "סודי",         stars: "🥚✨",   color: "#4C1D95", bg: "#EDE9FE", border: "#8B5CF6", order: 7, tierIdx: 6 }
       };
 
       const CARD_RARITY_LIST = [
         { id: "all", label: "✨ כל הנדירויות" },
         CARD_RARITIES.common,
-        CARD_RARITIES.uncommon,
+        CARD_RARITIES.special,
+        CARD_RARITIES.very_special,
         CARD_RARITIES.rare,
-        CARD_RARITIES.epic,
-        CARD_RARITIES.legendary
+        CARD_RARITIES.legendary,
+        CARD_RARITIES.ultra_special,
+        CARD_RARITIES.secret
       ];
 
-      function getCardRarity(card) {
-        return CARD_RARITIES[(card && card.rarity) || "common"] || CARD_RARITIES.common;
+      function getCardRarity(item) {
+        if (item && item.isEasterEgg) return CARD_RARITIES.secret;
+        return CARD_RARITIES[(item && item.rarity) || "common"] || CARD_RARITIES.common;
       }
+
+      // Base price = lowest rarity tier ("בסיסי"), +30% compounding for every higher rarity tier!
+      function calcRarityPrice(basePrice, rarityId) {
+        const rar = CARD_RARITIES[rarityId] || CARD_RARITIES.common;
+        const tierIdx = Math.max(0, Number(rar.tierIdx) || 0);
+        return Math.round(basePrice * Math.pow(1.3, tierIdx));
+      }
+
+      const SHOP_ITEMS = [
+        // Eyes (5) — basePrice = current lowest-tier price, scaled by +30% per higher rarity tier
+        { id: "sunglasses",    name: "משקפי שמש",     icon: "🕶️", basePrice: 120,  rarity: "common",        slot: "eyes",  slotLabel: "עיניים" },
+        { id: "nerd_glasses",  name: "משקפי גאון",     icon: "🤓", basePrice: 150,  rarity: "common",        slot: "eyes",  slotLabel: "עיניים" },
+        { id: "star_glasses",  name: "משקפי כוכבים",   icon: "⭐", basePrice: 240,  rarity: "special",       slot: "eyes",  slotLabel: "עיניים" },
+        { id: "heart_glasses", name: "משקפי לבבות",    icon: "😍", basePrice: 290,  rarity: "special",       slot: "eyes",  slotLabel: "עיניים", unlock: { label: "שיא רצף 5", progress: p => [p.bestStreak || 0, 5], check: p => (p.bestStreak || 0) >= 5 } },
+        { id: "cyber_visor",   name: "משקף סייבר",     icon: "🥽", basePrice: 650,  rarity: "rare",          slot: "eyes",  slotLabel: "עיניים", unlock: { label: "רמה 3 בדמות", progress: p => [getMaxHeroLevel(p), 3], check: p => getMaxHeroLevel(p) >= 3 } },
+        // Head (8)
+        { id: "party_hat",     name: "כובע מסיבה",     icon: "🥳", basePrice: 160,  rarity: "common",        slot: "head",  slotLabel: "ראש" },
+        { id: "cap",           name: "כובע קול",       icon: "🧢", basePrice: 180,  rarity: "common",        slot: "head",  slotLabel: "ראש" },
+        { id: "headphones",    name: "אוזניות גיימר",  icon: "🎧", basePrice: 320,  rarity: "special",       slot: "head",  slotLabel: "ראש" },
+        { id: "crown",         name: "כתר אלופים",     icon: "👑", basePrice: 480,  rarity: "very_special",  slot: "head",  slotLabel: "ראש", unlock: { label: "שיא 10 שערים", progress: p => [p.bestGates || 0, 10], check: p => (p.bestGates || 0) >= 10 } },
+        { id: "wizard_hat",    name: "כובע קוסמים",    icon: "🧙", basePrice: 520,  rarity: "very_special",  slot: "head",  slotLabel: "ראש", unlock: { label: "30 כוכבים", progress: p => [p.totalStars || 0, 30], check: p => (p.totalStars || 0) >= 30 } },
+        { id: "pirate_hat",    name: "כובע פיראט",     icon: "🏴‍☠️", basePrice: 560, rarity: "very_special", slot: "head",  slotLabel: "ראש", unlock: { label: "2 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 2], check: p => (p.bossesDefeated || 0) >= 2 } },
+        { id: "halo",          name: "הילת מלאך",      icon: "😇", basePrice: 750,  rarity: "rare",          slot: "head",  slotLabel: "ראש", unlock: { label: "שיא רצף 10", progress: p => [p.bestStreak || 0, 10], check: p => (p.bestStreak || 0) >= 10 } },
+        { id: "viking_helm",   name: "קסדת ויקינג",    icon: "⚔️", basePrice: 880,  rarity: "rare",          slot: "head",  slotLabel: "ראש", unlock: { label: "4 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 4], check: p => (p.bossesDefeated || 0) >= 4 } },
+        // Back (6)
+        { id: "rocket_pack",     name: "תרמיל טורבו",   icon: "🎒", basePrice: 360,  rarity: "special",      slot: "back",  slotLabel: "גב", unlock: { label: "15 שערים במצטבר", progress: p => [(p.analytics && p.analytics.totalGatesPassed) || 0, 15], check: p => ((p.analytics && p.analytics.totalGatesPassed) || 0) >= 15 } },
+        { id: "cape",            name: "גלימת גיבור",   icon: "🦸", basePrice: 420,  rarity: "special",      slot: "back",  slotLabel: "גב" },
+        { id: "royal_cape",      name: "גלימה מלכותית", icon: "🟣", basePrice: 700,  rarity: "rare",         slot: "back",  slotLabel: "גב", unlock: { label: "50 כוכבים", progress: p => [p.totalStars || 0, 50], check: p => (p.totalStars || 0) >= 50 } },
+        { id: "butterfly_wings", name: "כנפי פרפר",     icon: "🦋", basePrice: 820,  rarity: "rare",         slot: "back",  slotLabel: "גב", unlock: { label: "10 קלפים", progress: p => [(p.unlockedStickers || []).length, 10], check: p => (p.unlockedStickers || []).length >= 10 } },
+        { id: "wings",           name: "כנפי קסם",      icon: "🪽", basePrice: 1050, rarity: "legendary",    slot: "back",  slotLabel: "גב", unlock: { label: "80 כוכבים", progress: p => [p.totalStars || 0, 80], check: p => (p.totalStars || 0) >= 80 } },
+        { id: "jetpack",         name: "תיק סילון",     icon: "🚀", basePrice: 1250, rarity: "legendary",    slot: "back",  slotLabel: "גב", unlock: { label: "6 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 6], check: p => (p.bossesDefeated || 0) >= 6 } },
+        // Board (5)
+        { id: "skate_gold",   name: "סקייטבורד זהב",  icon: "🛹", basePrice: 1100, rarity: "legendary",     slot: "board", slotLabel: "גלשן", unlock: { label: "60 שערים במצטבר", progress: p => [(p.analytics && p.analytics.totalGatesPassed) || 0, 60], check: p => ((p.analytics && p.analytics.totalGatesPassed) || 0) >= 60 } },
+        { id: "hoverboard",   name: "הוברבורד קשת",  icon: "🌈", basePrice: 1350, rarity: "legendary",     slot: "board", slotLabel: "גלשן", unlock: { label: "120 כוכבים", progress: p => [p.totalStars || 0, 120], check: p => (p.totalStars || 0) >= 120 } },
+        { id: "cloud_board",  name: "ענן מעופף",      icon: "☁️", basePrice: 1450, rarity: "legendary",     slot: "board", slotLabel: "גלשן", unlock: { label: "שיא 20 שערים", progress: p => [p.bestGates || 0, 20], check: p => (p.bestGates || 0) >= 20 } },
+        { id: "fire_board",   name: "גלשן להבה",     icon: "🔥", basePrice: 1600, rarity: "ultra_special", slot: "board", slotLabel: "גלשן", unlock: { label: "18 קלפים", progress: p => [(p.unlockedStickers || []).length, 18], check: p => (p.unlockedStickers || []).length >= 18 } },
+        { id: "galaxy_board", name: "גלשן גלקסיה",   icon: "🌌", basePrice: 2000, rarity: "ultra_special", slot: "board", slotLabel: "גלשן", unlock: { label: "שיא 30 שערים", progress: p => [p.bestGates || 0, 30], check: p => (p.bestGates || 0) >= 30 } },
+        // Aura (4)
+        { id: "sparkle_aura", name: "הילת ניצוצות",   icon: "✨", basePrice: 220,  rarity: "common",        slot: "aura",  slotLabel: "הילה" },
+        { id: "ice_aura",     name: "הילת קרח",       icon: "❄️", basePrice: 580,  rarity: "very_special",  slot: "aura",  slotLabel: "הילה" },
+        { id: "fire_aura",    name: "הילת אש",        icon: "🔥", basePrice: 920,  rarity: "rare",          slot: "aura",  slotLabel: "הילה", unlock: { label: "שיא 15 שערים", progress: p => [p.bestGates || 0, 15], check: p => (p.bestGates || 0) >= 15 } },
+        { id: "rainbow_aura", name: "הילת קשת",       icon: "🌈", basePrice: 1700, rarity: "ultra_special", slot: "aura",  slotLabel: "הילה", unlock: { label: "180 כוכבים", progress: p => [p.totalStars || 0, 180], check: p => (p.totalStars || 0) >= 180 } }
+      ].map(item => ({ ...item, price: calcRarityPrice(item.basePrice, item.rarity) }));
 
       const CARD_CATEGORIES = [
         { id: "all", label: "הכל (55)" },
@@ -5004,67 +5040,67 @@
         { id: "st_3", cat: "stars", rarity: "common", icon: "🌱", title: "מתחיל סקרן", req: "צברו 3 כוכבים", check: p => p.totalStars >= 3 },
         { id: "st_8", cat: "stars", rarity: "common", icon: "🚀", title: "טייס המסלול", req: "צברו 8 כוכבים", check: p => p.totalStars >= 8 },
         { id: "st_16", cat: "stars", rarity: "common", icon: "🔮", title: "קוסם הכפל", req: "צברו 16 כוכבים", check: p => p.totalStars >= 16 },
-        { id: "st_25", cat: "stars", rarity: "uncommon", icon: "👑", title: "מלך המספרים", req: "צברו 25 כוכבים", check: p => p.totalStars >= 25 },
-        { id: "st_40", cat: "stars", rarity: "uncommon", icon: "🏆", title: "אלוף האלופים", req: "צברו 40 כוכבים", check: p => p.totalStars >= 40 },
+        { id: "st_25", cat: "stars", rarity: "special", icon: "👑", title: "מלך המספרים", req: "צברו 25 כוכבים", check: p => p.totalStars >= 25 },
+        { id: "st_40", cat: "stars", rarity: "special", icon: "🏆", title: "אלוף האלופים", req: "צברו 40 כוכבים", check: p => p.totalStars >= 40 },
         // --- 6 New Star Cards ---
-        { id: "st_60", cat: "stars", rarity: "uncommon", icon: "🌠", title: "מטאור החשבון", req: "צברו 60 כוכבים", check: p => p.totalStars >= 60 },
-        { id: "st_85", cat: "stars", rarity: "rare", icon: "🪐", title: "חוקר הכוכבים", req: "צברו 85 כוכבים", check: p => p.totalStars >= 85 },
+        { id: "st_60", cat: "stars", rarity: "very_special", icon: "🌠", title: "מטאור החשבון", req: "צברו 60 כוכבים", check: p => p.totalStars >= 60 },
+        { id: "st_85", cat: "stars", rarity: "very_special", icon: "🪐", title: "חוקר הכוכבים", req: "צברו 85 כוכבים", check: p => p.totalStars >= 85 },
         { id: "st_110", cat: "stars", rarity: "rare", icon: "☀️", title: "שמש המספרים", req: "צברו 110 כוכבים", check: p => p.totalStars >= 110 },
-        { id: "st_150", cat: "stars", rarity: "epic", icon: "🌌", title: "שליט הגלקסיה", req: "צברו 150 כוכבים", check: p => p.totalStars >= 150 },
-        { id: "st_200", cat: "stars", rarity: "epic", icon: "💫", title: "אגדת הכוכבים", req: "צברו 200 כוכבים", check: p => p.totalStars >= 200 },
-        { id: "st_300", cat: "stars", rarity: "legendary", icon: "🌟", title: "על־כוכב הכפל", req: "צברו 300 כוכבים", check: p => p.totalStars >= 300 },
+        { id: "st_150", cat: "stars", rarity: "rare", icon: "🌌", title: "שליט הגלקסיה", req: "צברו 150 כוכבים", check: p => p.totalStars >= 150 },
+        { id: "st_200", cat: "stars", rarity: "legendary", icon: "💫", title: "אגדת הכוכבים", req: "צברו 200 כוכבים", check: p => p.totalStars >= 200 },
+        { id: "st_300", cat: "stars", rarity: "ultra_special", icon: "🌟", title: "על־כוכב הכפל", req: "צברו 300 כוכבים", check: p => p.totalStars >= 300 },
         // --- 5 Single-Run Gate Cards ---
         { id: "rg_5", cat: "stars", rarity: "common", icon: "🚪", title: "פורץ השערים", req: "5 שערים בריצה אחת", check: p => p.bestGates >= 5 },
-        { id: "rg_10", cat: "stars", rarity: "uncommon", icon: "🏃", title: "אצן מתמיד", req: "10 שערים בריצה אחת", check: p => p.bestGates >= 10 },
-        { id: "rg_15", cat: "stars", rarity: "rare", icon: "⚡", title: "ריצת ברק", req: "15 שערים בריצה אחת", check: p => p.bestGates >= 15 },
-        { id: "rg_25", cat: "stars", rarity: "epic", icon: "🌪️", title: "טורנדו במסלול", req: "25 שערים בריצה אחת", check: p => p.bestGates >= 25 },
-        { id: "rg_40", cat: "stars", rarity: "legendary", icon: "🐉", title: "בלתי ניתן לעצירה", req: "40 שערים בריצה אחת", check: p => p.bestGates >= 40 },
+        { id: "rg_10", cat: "stars", rarity: "special", icon: "🏃", title: "אצן מתמיד", req: "10 שערים בריצה אחת", check: p => p.bestGates >= 10 },
+        { id: "rg_15", cat: "stars", rarity: "very_special", icon: "⚡", title: "ריצת ברק", req: "15 שערים בריצה אחת", check: p => p.bestGates >= 15 },
+        { id: "rg_25", cat: "stars", rarity: "legendary", icon: "🌪️", title: "טורנדו במסלול", req: "25 שערים בריצה אחת", check: p => p.bestGates >= 25 },
+        { id: "rg_40", cat: "stars", rarity: "ultra_special", icon: "🐉", title: "בלתי ניתן לעצירה", req: "40 שערים בריצה אחת", check: p => p.bestGates >= 40 },
         // --- 5 Cumulative Total Gate Cards ---
         { id: "tg_20", cat: "stars", rarity: "common", icon: "🧱", title: "עשרים שערים", req: "20 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 20 },
-        { id: "tg_50", cat: "stars", rarity: "uncommon", icon: "🏟️", title: "חמישים שערים", req: "50 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 50 },
-        { id: "tg_100", cat: "stars", rarity: "rare", icon: "💯", title: "מועדון המאה", req: "100 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 100 },
-        { id: "tg_250", cat: "stars", rarity: "epic", icon: "🏰", title: "שליט המבצר", req: "250 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 250 },
-        { id: "tg_500", cat: "stars", rarity: "legendary", icon: "🌍", title: "מסביב לעולם", req: "500 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 500 },
+        { id: "tg_50", cat: "stars", rarity: "special", icon: "🏟️", title: "חמישים שערים", req: "50 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 50 },
+        { id: "tg_100", cat: "stars", rarity: "very_special", icon: "💯", title: "מועדון המאה", req: "100 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 100 },
+        { id: "tg_250", cat: "stars", rarity: "legendary", icon: "🏰", title: "שליט המבצר", req: "250 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 250 },
+        { id: "tg_500", cat: "stars", rarity: "ultra_special", icon: "🌍", title: "מסביב לעולם", req: "500 שערים במצטבר", check: p => p.analytics.totalGatesPassed >= 500 },
         // --- 6 Streak Cards ---
         { id: "str_5", cat: "challenge", rarity: "common", icon: "🔥", title: "מתחמם!", req: "רצף של 5 תשובות", check: p => p.bestStreak >= 5 },
-        { id: "str_8", cat: "challenge", rarity: "uncommon", icon: "🧨", title: "ניצוץ מהיר", req: "רצף של 8 תשובות", check: p => p.bestStreak >= 8 },
-        { id: "str_12", cat: "challenge", rarity: "rare", icon: "☄️", title: "כדור אש", req: "רצף של 12 תשובות", check: p => p.bestStreak >= 12 },
+        { id: "str_8", cat: "challenge", rarity: "special", icon: "🧨", title: "ניצוץ מהיר", req: "רצף של 8 תשובות", check: p => p.bestStreak >= 8 },
+        { id: "str_12", cat: "challenge", rarity: "very_special", icon: "☄️", title: "כדור אש", req: "רצף של 12 תשובות", check: p => p.bestStreak >= 12 },
         { id: "str_18", cat: "challenge", rarity: "rare", icon: "🌋", title: "הר געש של כפל", req: "רצף של 18 תשובות", check: p => p.bestStreak >= 18 },
-        { id: "str_25", cat: "challenge", rarity: "epic", icon: "⚡", title: "מהירות האור", req: "רצף של 25 תשובות", check: p => p.bestStreak >= 25 },
-        { id: "str_35", cat: "challenge", rarity: "legendary", icon: "🛸", title: "מוח־על", req: "רצף של 35 תשובות", check: p => p.bestStreak >= 35 },
+        { id: "str_25", cat: "challenge", rarity: "legendary", icon: "⚡", title: "מהירות האור", req: "רצף של 25 תשובות", check: p => p.bestStreak >= 25 },
+        { id: "str_35", cat: "challenge", rarity: "ultra_special", icon: "🛸", title: "מוח־על", req: "רצף של 35 תשובות", check: p => p.bestStreak >= 35 },
         // --- 6 Difficulty & Mode Mastery Cards ---
         { id: "dif_5", cat: "challenge", rarity: "common", icon: "🍀", title: "בוגר 1–5", req: "10 תשובות נכונות ברמת קל", check: p => (p.analytics.byDifficulty["5"]?.correct || 0) >= 10 },
-        { id: "dif_10", cat: "challenge", rarity: "uncommon", icon: "🧭", title: "חוקר 1–10", req: "15 תשובות נכונות ברמת בינוני", check: p => (p.analytics.byDifficulty["10"]?.correct || 0) >= 15 },
-        { id: "dif_12", cat: "challenge", rarity: "rare", icon: "🦁", title: "אמיץ 1–12", req: "10 תשובות נכונות ברמת מאתגר", check: p => (p.analytics.byDifficulty["12"]?.correct || 0) >= 10 },
-        { id: "dif_12_10", cat: "challenge", rarity: "epic", icon: "🎓", title: "פרופסור לוח 12", req: "35 תשובות נכונות ברמת מאתגר", check: p => (p.analytics.byDifficulty["12"]?.correct || 0) >= 35 },
+        { id: "dif_10", cat: "challenge", rarity: "special", icon: "🧭", title: "חוקר 1–10", req: "15 תשובות נכונות ברמת בינוני", check: p => (p.analytics.byDifficulty["10"]?.correct || 0) >= 15 },
+        { id: "dif_12", cat: "challenge", rarity: "very_special", icon: "🦁", title: "אמיץ 1–12", req: "10 תשובות נכונות ברמת מאתגר", check: p => (p.analytics.byDifficulty["12"]?.correct || 0) >= 10 },
+        { id: "dif_12_10", cat: "challenge", rarity: "legendary", icon: "🎓", title: "פרופסור לוח 12", req: "35 תשובות נכונות ברמת מאתגר", check: p => (p.analytics.byDifficulty["12"]?.correct || 0) >= 35 },
         { id: "mode_relaxed", cat: "challenge", rarity: "common", icon: "🐢", title: "חושב בנחת", req: "3 ריצות במצב רגוע", check: p => (p.analytics.byMode.relaxed?.runs || 0) >= 3 },
-        { id: "mode_action", cat: "challenge", rarity: "uncommon", icon: "🏎️", title: "אלוף האקשן", req: "5 ריצות במצב אקשן", check: p => (p.analytics.byMode.action?.runs || 0) >= 5 },
+        { id: "mode_action", cat: "challenge", rarity: "special", icon: "🏎️", title: "אלוף האקשן", req: "5 ריצות במצב אקשן", check: p => (p.analytics.byMode.action?.runs || 0) >= 5 },
         // --- 4 Persistence / Runs Played Cards ---
         { id: "runs_3", cat: "challenge", rarity: "common", icon: "👟", title: "אימון בוקר", req: "השלימו 3 ריצות", check: p => p.gamesPlayed >= 3 },
-        { id: "runs_10", cat: "challenge", rarity: "uncommon", icon: "🏅", title: "רץ ותיק", req: "השלימו 10 ריצות", check: p => p.gamesPlayed >= 10 },
+        { id: "runs_10", cat: "challenge", rarity: "special", icon: "🏅", title: "רץ ותיק", req: "השלימו 10 ריצות", check: p => p.gamesPlayed >= 10 },
         { id: "runs_25", cat: "challenge", rarity: "rare", icon: "🎖️", title: "מרתון הכפל", req: "השלימו 25 ריצות", check: p => p.gamesPlayed >= 25 },
-        { id: "runs_50", cat: "challenge", rarity: "epic", icon: "🏟️", title: "אלוף המגרש", req: "השלימו 50 ריצות", check: p => p.gamesPlayed >= 50 },
+        { id: "runs_50", cat: "challenge", rarity: "legendary", icon: "🏟️", title: "אלוף המגרש", req: "השלימו 50 ריצות", check: p => p.gamesPlayed >= 50 },
         // --- 4 Power-Ups & Turbo Skill Cards ---
-        { id: "pu_mag5", cat: "challenge", rarity: "uncommon", icon: "🧲", title: "מגנט על", req: "אספו 5 מגנטים", check: p => (p.analytics.featureCounts.magnetsCollected || 0) >= 5 },
-        { id: "pu_sh5", cat: "challenge", rarity: "uncommon", icon: "🫧", title: "שומר הבועה", req: "אספו 5 מגיני בועה", check: p => (p.analytics.featureCounts.shieldsCollected || 0) >= 5 },
-        { id: "pu_save3", cat: "challenge", rarity: "rare", icon: "🛡️", title: "הצלה ברגע האחרון", req: "ניצלתם 3 פעמים בעזרת מגן", check: p => (p.analytics.featureCounts.shieldSaves || 0) >= 3 },
-        { id: "pu_turbo5", cat: "challenge", rarity: "uncommon", icon: "💨", title: "נהג טורבו", req: "הפעילו טורבו 5 פעמים", check: p => (p.analytics.featureCounts.turbosTriggered || 0) >= 5 },
+        { id: "pu_mag5", cat: "challenge", rarity: "special", icon: "🧲", title: "מגנט על", req: "אספו 5 מגנטים", check: p => (p.analytics.featureCounts.magnetsCollected || 0) >= 5 },
+        { id: "pu_sh5", cat: "challenge", rarity: "special", icon: "🫧", title: "שומר הבועה", req: "אספו 5 מגיני בועה", check: p => (p.analytics.featureCounts.shieldsCollected || 0) >= 5 },
+        { id: "pu_save3", cat: "challenge", rarity: "very_special", icon: "🛡️", title: "הצלה ברגע האחרון", req: "ניצלתם 3 פעמים בעזרת מגן", check: p => (p.analytics.featureCounts.shieldSaves || 0) >= 3 },
+        { id: "pu_turbo5", cat: "challenge", rarity: "very_special", icon: "💨", title: "נהג טורבו", req: "הפעילו טורבו 5 פעמים", check: p => (p.analytics.featureCounts.turbosTriggered || 0) >= 5 },
         // --- 5 Coins Earned Cards ---
         { id: "cn_50", cat: "collector", rarity: "common", icon: "🪙", title: "חוסך צעיר", req: "אספו 50 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 50 },
-        { id: "cn_150", cat: "collector", rarity: "uncommon", icon: "💰", title: "קופת חיסכון", req: "אספו 150 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 150 },
+        { id: "cn_150", cat: "collector", rarity: "special", icon: "💰", title: "קופת חיסכון", req: "אספו 150 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 150 },
         { id: "cn_350", cat: "collector", rarity: "rare", icon: "💎", title: "אוצר המלך", req: "אספו 350 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 350 },
-        { id: "cn_700", cat: "collector", rarity: "epic", icon: "🏦", title: "בנקאי הכפל", req: "אספו 700 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 700 },
-        { id: "cn_1200", cat: "collector", rarity: "legendary", icon: "🤑", title: "מיליונר המסלול", req: "אספו 1,200 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 1200 },
+        { id: "cn_700", cat: "collector", rarity: "legendary", icon: "🏦", title: "בנקאי הכפל", req: "אספו 700 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 700 },
+        { id: "cn_1200", cat: "collector", rarity: "ultra_special", icon: "🤑", title: "מיליונר המסלול", req: "אספו 1,200 מטבעות במצטבר", check: p => (p.analytics.totalCoinsEarned || 0) >= 1200 },
         // --- 4 Style & Collector Cards ---
         { id: "shop_1", cat: "collector", rarity: "common", icon: "🛍️", title: "סטייליסט מתחיל", req: "קנו אביזר ראשון בחנות", check: p => p.ownedAccessories.length >= 1 },
         { id: "shop_5", cat: "collector", rarity: "rare", icon: "🎩", title: "אספן אופנה", req: "אספו 5 אביזרים שונים", check: p => p.ownedAccessories.length >= 5 },
-        { id: "shop_10", cat: "collector", rarity: "epic", icon: "✨", title: "מלך הסטייל", req: "אספו 10 אביזרים שונים", check: p => p.ownedAccessories.length >= 10 },
-        { id: "av_3", cat: "collector", rarity: "uncommon", icon: "🎭", title: "חובב דמויות", req: "שחקו עם 3 דמויות שונות", check: p => Object.keys(p.analytics.avatarUsage || {}).filter(k => (p.analytics.avatarUsage[k] || 0) > 0).length >= 3 },
+        { id: "shop_10", cat: "collector", rarity: "legendary", icon: "✨", title: "מלך הסטייל", req: "אספו 10 אביזרים שונים", check: p => p.ownedAccessories.length >= 10 },
+        { id: "av_3", cat: "collector", rarity: "special", icon: "🎭", title: "חובב דמויות", req: "שחקו עם 3 דמויות שונות", check: p => Object.keys(p.analytics.avatarUsage || {}).filter(k => (p.analytics.avatarUsage[k] || 0) > 0).length >= 3 },
         // --- 5 Secret Easter Egg Cards (ONLY via special non-routine actions!) ---
         {
           id: "egg_tickle_mascot",
           cat: "easter",
-          rarity: "legendary",
+          rarity: "secret",
           isEasterEgg: true,
           icon: "🤭",
           title: "מדגדג החברים",
@@ -5074,7 +5110,7 @@
         {
           id: "egg_diagonal_master",
           cat: "easter",
-          rarity: "legendary",
+          rarity: "secret",
           isEasterEgg: true,
           icon: "💎",
           title: "סוד האלכסון",
@@ -5084,7 +5120,7 @@
         {
           id: "egg_mute_disco",
           cat: "easter",
-          rarity: "legendary",
+          rarity: "secret",
           isEasterEgg: true,
           icon: "🎧",
           title: "די־ג׳יי שקט",
@@ -5094,7 +5130,7 @@
         {
           id: "egg_lane_dancer",
           cat: "easter",
-          rarity: "legendary",
+          rarity: "secret",
           isEasterEgg: true,
           icon: "🕺",
           title: "רקדן הנתיבים",
@@ -5104,7 +5140,7 @@
         {
           id: "egg_secret_cross",
           cat: "easter",
-          rarity: "legendary",
+          rarity: "secret",
           isEasterEgg: true,
           icon: "🔮",
           title: "שומר סימן הכפל",
@@ -5517,7 +5553,7 @@
         session.profile.unlockedStickers.push(eggId);
         playSFX("milestone");
         saveActiveProfile();
-        showToast(`🥚✨ קלף אגדי סודי (★★★★★): ${card.icon} ${card.title}!`, 3800, true);
+        showToast(`🥚✨ קלף סודי נחשף: ${card.icon} ${card.title}!`, 3800, true);
         if (typeof Runner !== "undefined" && Runner.running && !Runner.ending) {
           Runner.triggerCardCelebration(card);
         }
@@ -8494,7 +8530,15 @@
         Turntable360.pitch = 0.14;
 
         if (els.rewardStarBadge) {
-          els.rewardStarBadge.textContent = isFirstUnlock ? `🎉 תחנת ${m.stars} ⭐ נפתחה!` : `🏆 תחנת ${m.stars} ⭐`;
+          let raritySuffix = "";
+          if (m.type === "pet") {
+            const comp = COMPANIONS.find(c => c.id === m.petId);
+            if (comp) { const r = getCardRarity(comp); raritySuffix = ` • ${r.label} ${r.stars}`; }
+          } else if (m.type === "item") {
+            const it = SHOP_ITEMS.find(i => i.id === m.itemId);
+            if (it) { const r = getCardRarity(it); raritySuffix = ` • ${r.label} ${r.stars}`; }
+          }
+          els.rewardStarBadge.textContent = (isFirstUnlock ? `🎉 תחנת ${m.stars} ⭐ נפתחה!` : `🏆 תחנת ${m.stars} ⭐`) + raritySuffix;
         }
         if (els.rewardTitle) {
           els.rewardTitle.textContent = `${m.icon} ${m.shortTitle}`;
@@ -8609,6 +8653,7 @@
         COMPANIONS.forEach(comp => {
           const unlocked = isCompanionUnlocked(p, comp.id);
           const isAct = activeComp && activeComp.id === comp.id;
+          const rar = getCardRarity(comp);
           const card = document.createElement("div");
           card.className = "pet-card" + (isAct ? " active" : (!unlocked ? " locked" : ""));
           const stage = comp.evolves ? petInfo.stage : 0;
@@ -8617,6 +8662,7 @@
               ${isAct ? "✔ פעיל" : (unlocked ? "פתוח!" : `⭐ ${comp.minStars}`)}
             </span>
             <div class="pet-card-thumb">${renderPetVisual(comp.id, stage, comp.emoji)}</div>
+            <span class="sticker-rarity-pill rarity-${rar.id}">${rar.label} ${rar.stars}</span>
             <div class="pet-card-name">${comp.emoji} ${comp.name}</div>
             <div class="pet-card-tag">${comp.tagline}</div>
             <div class="pet-perk-pill">✨ ${comp.perkName}: ${comp.perkDesc}</div>
@@ -9000,8 +9046,10 @@
           const equipped = p.equippedAccessories[item.slot] === item.id;
           const isUnlocked = owned || !item.unlock || item.unlock.check(p);
           const lockInfo = (!owned && !isUnlocked && item.unlock) ? item.unlock : null;
+          const rar = getCardRarity(item);
+          const priceStr = item.price.toLocaleString("he-IL");
           const card = document.createElement("div");
-          card.className = "shop-item" + (equipped ? " equipped" : (lockInfo ? " locked" : ""));
+          card.className = `shop-item rarity-${rar.id}` + (equipped ? " equipped" : (lockInfo ? " locked" : ""));
           let extraHtml = "";
           if (lockInfo) {
             const [cur, tgt] = lockInfo.progress(p);
@@ -9010,7 +9058,7 @@
               <div class="shop-lock-pill">🔒 דרוש: ${lockInfo.label}</div>
               <div class="shop-progress-wrap">
                 <div class="shop-progress-bar"><div class="shop-progress-fill lock-fill" style="width:${pct}%"></div></div>
-                <div class="shop-progress-txt">התקדמות לפתיחה: ${Math.min(cur, tgt)} / ${tgt} • מחיר: ${item.price} 🪙</div>
+                <div class="shop-progress-txt">התקדמות לפתיחה: ${Math.min(cur, tgt)} / ${tgt} • מחיר: ${priceStr} 🪙</div>
               </div>
             `;
           } else if (!owned) {
@@ -9018,11 +9066,12 @@
             extraHtml = `
               <div class="shop-progress-wrap">
                 <div class="shop-progress-bar"><div class="shop-progress-fill" style="width:${coinPct}%"></div></div>
-                <div class="shop-progress-txt">🪙 ${Math.min(p.coins, item.price)} / ${item.price} מטבעות</div>
+                <div class="shop-progress-txt">🪙 ${Math.min(p.coins, item.price).toLocaleString("he-IL")} / ${priceStr} מטבעות</div>
               </div>
             `;
           }
           card.innerHTML = `
+            <span class="sticker-rarity-pill rarity-${rar.id}">${rar.label} ${rar.stars}</span>
             <div class="shop-icon">${item.icon}</div>
             <div class="shop-name">${item.name}</div>
             <div class="shop-slot">${item.slotLabel}</div>
@@ -9056,7 +9105,7 @@
             btn.textContent = `🔒 נעול (${lockInfo.label})`;
             btn.disabled = true;
           } else {
-            btn.textContent = `קנה ב-${item.price} 🪙`;
+            btn.textContent = `קנה ב-${priceStr} 🪙`;
             btn.disabled = p.coins < item.price;
             btn.addEventListener("click", () => {
               if (p.coins < item.price) return;
@@ -9117,7 +9166,7 @@
         if (els.albumRarityTabs) {
           els.albumRarityTabs.innerHTML = "";
           CARD_RARITY_LIST.forEach(rar => {
-            const rarCards = rar.id === "all" ? STICKER_BADGES : STICKER_BADGES.filter(b => (b.rarity || "common") === rar.id);
+            const rarCards = rar.id === "all" ? STICKER_BADGES : STICKER_BADGES.filter(b => getCardRarity(b).id === rar.id);
             const rarUnlocked = rarCards.filter(b => p.unlockedStickers.includes(b.id)).length;
             const btn = document.createElement("button");
             btn.type = "button";
@@ -9139,7 +9188,7 @@
         els.stickersGrid.innerHTML = "";
         const visibleCards = STICKER_BADGES
           .filter(b => session.albumFilter === "all" || b.cat === session.albumFilter)
-          .filter(b => session.albumRarityFilter === "all" || (b.rarity || "common") === session.albumRarityFilter)
+          .filter(b => session.albumRarityFilter === "all" || getCardRarity(b).id === session.albumRarityFilter)
           .sort((a, b) => getCardRarity(a).order - getCardRarity(b).order);
 
         visibleCards.forEach(b => {
@@ -9151,7 +9200,7 @@
             + (unlocked ? " unlocked" : "");
           if (b.isEasterEgg) {
             div.innerHTML = `
-              <span class="sticker-rarity-pill rarity-${rar.id}">🥚 אגדי סודי ${rar.stars}</span>
+              <span class="sticker-rarity-pill rarity-${rar.id}">${rar.stars} ${rar.label}</span>
               <div class="sticker-icon">${unlocked ? b.icon : "🥚"}</div>
               <div class="sticker-title">${unlocked ? b.title : "???"}</div>
               <div class="sticker-desc">${unlocked ? (b.adminHowTo || "פעולה נדירה נחשפה!") : b.req}</div>
@@ -9731,7 +9780,7 @@
         }).filter(item => {
           if (filter === "all") return true;
           if (filter === "achieved") return item.achievers.length > 0;
-          return (item.card.rarity || "common") === filter;
+          return item.rar.id === filter;
         }).sort((a, b) => (b.achievers.length - a.achievers.length) || (a.rar.order - b.rar.order));
 
         els.adminCardsGrid.innerHTML = "";
@@ -9750,7 +9799,7 @@
                 <span>${b.icon}</span>
                 <span>${b.title}</span>
               </div>
-              <span class="sticker-rarity-pill rarity-${rar.id}">${b.isEasterEgg ? "🥚 סודי" : rar.label} ${rar.stars}</span>
+              <span class="sticker-rarity-pill rarity-${rar.id}">${rar.label} ${rar.stars}</span>
             </div>
             <div class="admin-card-item-req">🎯 איך משיגים: ${howTo}</div>
             <div style="font-size:0.76rem;font-weight:900;color:${achievers.length > 0 ? "#047857" : "#64748B"};">
@@ -10396,6 +10445,7 @@
           this.bestRunStreak = 0;
           this.prevBestGates = session.profile.bestGates;
           this.consecutiveWrong = 0;
+          this.recentQuestionKeys = [];
           this.bossActive = false;
           this.bossHp = 0;
           this.bossHitTimer = 0;
@@ -10556,6 +10606,35 @@
           setRichLtrText(els.companionBubbleText, text);
         },
 
+        canonicalQuestionKey(opKind, n1, n2) {
+          if (opKind === "mult" || opKind === "×") {
+            const a = Math.min(n1, n2);
+            const b = Math.max(n1, n2);
+            return `mult:${a}x${b}`;
+          }
+          if (opKind === "add" || opKind === "+") {
+            const a = Math.min(n1, n2);
+            const b = Math.max(n1, n2);
+            return `add:${a}+${b}`;
+          }
+          if (opKind === "div" || opKind === "÷") {
+            return `div:${n1}/${n2}`;
+          }
+          return `sub:${n1}-${n2}`;
+        },
+
+        isQuestionOnCooldown(canonKey) {
+          return Array.isArray(this.recentQuestionKeys) && this.recentQuestionKeys.includes(canonKey);
+        },
+
+        recordQuestionKey(canonKey) {
+          if (!Array.isArray(this.recentQuestionKeys)) this.recentQuestionKeys = [];
+          this.recentQuestionKeys.push(canonKey);
+          while (this.recentQuestionKeys.length > 10) {
+            this.recentQuestionKeys.shift();
+          }
+        },
+
         findRevengeFact(maxN, opKind) {
           const stats = (session.profile.analytics && session.profile.analytics.factStats) || {};
           const missed = [];
@@ -10563,14 +10642,56 @@
             if (!v || (v.fail || 0) <= (v.ok || 0)) continue;
             if (opKind === "mult" && k.includes("x")) {
               const [a, b] = k.split("x").map(Number);
-              if (a >= 1 && b >= 1 && a <= maxN && b <= maxN) missed.push({ n1: a, n2: b, factKey: k });
+              if (a >= 1 && b >= 1 && a <= maxN && b <= maxN) {
+                const ck = this.canonicalQuestionKey("mult", a, b);
+                if (!this.isQuestionOnCooldown(ck)) missed.push({ n1: a, n2: b, factKey: k });
+              }
             } else if (opKind === "div" && k.includes("÷")) {
               const [a, b] = k.split("÷").map(Number);
-              if (b >= 1 && b <= maxN && a / b <= maxN && Number.isInteger(a / b)) missed.push({ n1: a, n2: b, factKey: k });
+              if (b >= 1 && b <= maxN && a / b <= maxN && Number.isInteger(a / b)) {
+                const ck = this.canonicalQuestionKey("div", a, b);
+                if (!this.isQuestionOnCooldown(ck)) missed.push({ n1: a, n2: b, factKey: k });
+              }
             }
           }
           if (missed.length === 0) return null;
           return missed[Math.floor(Math.random() * missed.length)];
+        },
+
+        enumerateCandidates(opKind, maxN, feverBias) {
+          const out = [];
+          if (opKind === "mult") {
+            for (let a = 1; a <= maxN; a++) {
+              for (let b = a; b <= maxN; b++) {
+                const flip = a !== b && Math.random() < 0.5;
+                out.push({ n1: flip ? b : a, n2: flip ? a : b, canonKey: this.canonicalQuestionKey("mult", a, b) });
+              }
+            }
+          } else if (opKind === "div") {
+            for (let d = 1; d <= maxN; d++) {
+              for (let q = 1; q <= maxN; q++) {
+                const dividend = d * q;
+                out.push({ n1: dividend, n2: d, canonKey: this.canonicalQuestionKey("div", dividend, d) });
+              }
+            }
+          } else if (opKind === "add") {
+            const cap = maxN <= 5 ? 12 : (maxN <= 10 ? 28 : 55);
+            const floor = feverBias ? Math.floor(cap * 0.35) : 1;
+            for (let a = 1; a <= cap; a++) {
+              for (let b = Math.max(a, floor); b <= cap; b++) {
+                const flip = a !== b && Math.random() < 0.5;
+                out.push({ n1: flip ? b : a, n2: flip ? a : b, canonKey: this.canonicalQuestionKey("add", a, b) });
+              }
+            }
+          } else {
+            const cap = maxN <= 5 ? 18 : (maxN <= 10 ? 45 : 90);
+            for (let a = 4; a <= cap + 3; a++) {
+              for (let b = 1; b < a; b++) {
+                out.push({ n1: a, n2: b, canonKey: this.canonicalQuestionKey("sub", a, b) });
+              }
+            }
+          }
+          return out;
         },
 
         generateQuestion(opts = {}) {
@@ -10590,41 +10711,77 @@
             : maxN;
           const feverBias = this.streak >= 5 && this.consecutiveWrong === 0;
 
-          let n1, n2, ans, op, factKey, distractors;
           const revHit = opts.preferRevenge ? this.findRevengeFact(maxN, opKind) : null;
 
+          // Pick (n1, n2) while strictly respecting the 10-gate non-repeat cooldown (including commutative pairs like 5×10 & 10×5!)
+          let n1 = 1, n2 = 1, canonKey = "";
+          if (revHit) {
+            n1 = revHit.n1;
+            n2 = revHit.n2;
+            canonKey = this.canonicalQuestionKey(opKind, n1, n2);
+          } else {
+            let found = false;
+            for (let attempt = 0; attempt < 48; attempt++) {
+              let c1, c2;
+              if (opKind === "div") {
+                const divisor = Math.floor(Math.random() * effMax) + 1;
+                const quotient = Math.floor(Math.random() * effMax) + 1;
+                c1 = divisor * quotient;
+                c2 = divisor;
+              } else if (opKind === "add") {
+                const cap = effMax <= 5 ? 12 : (effMax <= 10 ? 28 : 55);
+                const floor = feverBias ? Math.floor(cap * 0.35) : 2;
+                c1 = Math.floor(Math.random() * Math.max(2, cap - floor + 1)) + floor;
+                c2 = Math.floor(Math.random() * cap) + 1;
+              } else if (opKind === "sub") {
+                const cap = effMax <= 5 ? 18 : (effMax <= 10 ? 45 : 90);
+                c1 = Math.floor(Math.random() * cap) + 4;
+                c2 = Math.floor(Math.random() * (c1 - 1)) + 1;
+              } else {
+                const minM = feverBias ? Math.max(1, Math.floor(effMax * 0.35)) : 1;
+                c1 = Math.floor(Math.random() * (effMax - minM + 1)) + minM;
+                c2 = Math.floor(Math.random() * effMax) + 1;
+              }
+              const ck = this.canonicalQuestionKey(opKind, c1, c2);
+              if (!this.isQuestionOnCooldown(ck)) {
+                n1 = c1;
+                n2 = c2;
+                canonKey = ck;
+                found = true;
+                break;
+              }
+            }
+            if (!found) {
+              // Deterministic full-range fallback guarantees 0 repeats within 10 gates even on Easy 1–5 (15+ unique pairs)
+              const allCands = this.enumerateCandidates(opKind, Math.max(5, maxN), false);
+              const fresh = allCands.filter(c => !this.isQuestionOnCooldown(c.canonKey));
+              const pickPool = fresh.length > 0 ? fresh : allCands;
+              const picked = pickPool[Math.floor(Math.random() * pickPool.length)];
+              n1 = picked.n1;
+              n2 = picked.n2;
+              canonKey = picked.canonKey;
+            }
+          }
+
+          let ans, op, factKey, distractors;
           if (opKind === "div") {
-            const divisor = revHit ? revHit.n2 : (Math.floor(Math.random() * effMax) + 1);
-            const quotient = revHit ? Math.round(revHit.n1 / revHit.n2) : (Math.floor(Math.random() * effMax) + 1);
-            n1 = divisor * quotient;
-            n2 = divisor;
+            const divisor = n2;
+            const quotient = Math.round(n1 / n2);
             ans = quotient;
             op = "÷";
             factKey = revHit ? revHit.factKey : `${n1}÷${n2}`;
             distractors = [ans + 1, Math.max(1, ans - 1), ans + 2, Math.max(1, ans - 2), divisor + 1, ans + 3];
           } else if (opKind === "add") {
-            const cap = effMax <= 5 ? 12 : (effMax <= 10 ? 28 : 55);
-            const floor = feverBias ? Math.floor(cap * 0.35) : 2;
-            n1 = Math.floor(Math.random() * Math.max(2, cap - floor + 1)) + floor;
-            n2 = Math.floor(Math.random() * cap) + 1;
             ans = n1 + n2;
             op = "+";
             factKey = `${Math.min(n1, n2)}+${Math.max(n1, n2)}`;
             distractors = [ans + 1, Math.max(1, ans - 1), ans + 2, Math.max(1, ans - 2), ans + 10, Math.max(1, ans - 10)];
           } else if (opKind === "sub") {
-            const cap = effMax <= 5 ? 18 : (effMax <= 10 ? 45 : 90);
-            const a = Math.floor(Math.random() * cap) + 4;
-            const b = Math.floor(Math.random() * (a - 1)) + 1;
-            n1 = a;
-            n2 = b;
-            ans = a - b;
+            ans = n1 - n2;
             op = "−";
             factKey = `${n1}-${n2}`;
             distractors = [ans + 1, Math.max(0, ans - 1), ans + 2, Math.max(0, ans - 2), ans + 5, ans + 10];
           } else {
-            const minM = feverBias ? Math.max(1, Math.floor(effMax * 0.35)) : 1;
-            n1 = revHit ? revHit.n1 : (Math.floor(Math.random() * (effMax - minM + 1)) + minM);
-            n2 = revHit ? revHit.n2 : (Math.floor(Math.random() * effMax) + 1);
             ans = n1 * n2;
             op = "×";
             factKey = revHit ? revHit.factKey : `${Math.min(n1, n2)}x${Math.max(n1, n2)}`;
@@ -10639,6 +10796,8 @@
             ];
           }
 
+          this.recordQuestionKey(canonKey);
+
           const set = new Set([ans]);
           for (const d of distractors.sort(() => Math.random() - 0.5)) {
             if (set.size >= 3) break;
@@ -10651,7 +10810,7 @@
           }
           const choices = Array.from(set).sort(() => Math.random() - 0.5);
           const expr = `${n1} ${op} ${n2}`;
-          return { n1, n2, op, ans, choices, expr, factKey, isRevengeHit: Boolean(revHit) };
+          return { n1, n2, op, ans, choices, expr, factKey, canonKey, isRevengeHit: Boolean(revHit) };
         },
 
         // TRUE ENDLESS SPAWNER: Spawns infinitely with Boss Encounters, Revenge Gates & Golden Bonus Gates!
@@ -10905,7 +11064,7 @@
               icon: card.icon,
               title: card.title,
               earnReason: card.isEasterEgg ? (card.adminHowTo || "גילית סוד נדיר במשחק!") : card.req,
-              rarityLabel: card.isEasterEgg ? "אגדי סודי" : rar.label,
+              rarityLabel: rar.label,
               rarityStars: rar.stars,
               rarityColor: rar.color,
               rarityBg: rar.bg,
