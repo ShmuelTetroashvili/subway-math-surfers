@@ -12,8 +12,8 @@ rules_version = '2';
 //   product design, these rules harden every write with strict field allowlists
 //   (hasOnly), required-field checks, CEL type/enum/range validation, string/
 //   list/map DoS size bounds, server-time simultaneous-session lease locking,
-//   monotonic aggregate telemetry counters, no-delete protection, and default
-//   deny on all other paths.
+//   monotonic aggregate telemetry counters, archive-enforced delete protection,
+//   and default deny on all other paths.
 //
 //   Validation is streamlined (minimal nested function calls) to stay well
 //   under Firestore's 1,000-expression-evaluation cap per request.
@@ -44,7 +44,18 @@ rules_version = '2';
 //   - read: public (required for Global Leaderboard & Admin Dashboard; no PII)
 //   - create: valid normalized userKey + full schema validation
 //   - update: valid normalized userKey + full schema validation + simultaneous-session lock check
-//   - delete: denied (prevents data wiping)
+//   - delete: valid normalized userKey + atomic archive existence in deletedPlayers/{userKey}
+//
+// Collection: deletedPlayers
+// Document ID: {userKey} — normalized lowercase trimmed username (1..64 chars)
+// Allowed Fields ONLY (20 fields = 19 player fields + deletedAt):
+//   - All 19 fields from `players/{userKey}` (same types, enums, ranges, size bounds;
+//     activeDeviceId, sessionHeartbeatAt, passwordHash optional/nullable)
+//   - deletedAt: number (required, epoch ms, 0..request.time + 24h)
+// Access:
+//   - read: public (required for Admin Dashboard archive view; no PII)
+//   - create, update: valid normalized userKey + full 20-field schema validation
+//   - delete: valid normalized userKey + atomic restoration into players/{userKey}
 //
 // Document: meta/guestTelemetry
 // Allowed Fields ONLY (6 fields; partial merge-increment supported):
@@ -136,6 +147,67 @@ service cloud.firestore {
               (data.passwordHash is string && data.passwordHash.size() <= 64));
     }
 
+    // Validate archived deleted player document schema (exact 19 player fields + required deletedAt)
+    // Inlined checks stay well below Firestore's 1,000-expression-evaluation cap per request.
+    function isValidDeletedPlayerDoc(data) {
+      let nowMs = request.time.toMillis();
+      return data.keys().hasOnly([
+               'displayName', 'coins', 'totalStars', 'bestStreak', 'bestGates',
+               'selectedAvatar', 'ownedAccessories', 'equippedAccessories',
+               'unlockedStickers', 'preferredMode', 'preferredTopic',
+               'soundEnabled', 'musicEnabled', 'gamesPlayed', 'lastPlayedAt',
+               'analytics', 'activeDeviceId', 'sessionHeartbeatAt', 'passwordHash',
+               'deletedAt'
+             ]) &&
+             data.keys().hasAll([
+               'displayName', 'coins', 'totalStars', 'bestStreak', 'bestGates',
+               'selectedAvatar', 'ownedAccessories', 'equippedAccessories',
+               'unlockedStickers', 'preferredMode', 'preferredTopic',
+               'soundEnabled', 'musicEnabled', 'gamesPlayed', 'lastPlayedAt',
+               'analytics', 'deletedAt'
+             ]) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 50 &&
+             data.displayName.trim().size() >= 1 &&
+             data.coins is number && data.coins >= 0 && data.coins <= 1000000 &&
+             data.totalStars is number && data.totalStars >= 0 && data.totalStars <= 1000000 &&
+             data.bestStreak is number && data.bestStreak >= 0 && data.bestStreak <= 100000 &&
+             data.bestGates is number && data.bestGates >= 0 && data.bestGates <= 100000 &&
+             data.selectedAvatar in [
+               'fox', 'unicorn', 'lion', 'robot', 'panda',
+               'dragon', 'astronaut', 'owl', 'penguin', 'cat'
+             ] &&
+             data.ownedAccessories is list && data.ownedAccessories.size() <= 40 &&
+             data.equippedAccessories is map &&
+             data.equippedAccessories.keys().hasOnly(['eyes', 'head', 'back', 'board', 'aura']) &&
+             data.unlockedStickers is list && data.unlockedStickers.size() <= 70 &&
+             data.preferredMode in ['action', 'relaxed'] &&
+             data.preferredTopic in ['mult', 'div', 'addsub', 'mix'] &&
+             data.soundEnabled is bool &&
+             data.musicEnabled is bool &&
+             data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000 &&
+             data.lastPlayedAt is number && data.lastPlayedAt >= 0 && data.lastPlayedAt <= nowMs + 86400000 &&
+             data.deletedAt is number && data.deletedAt >= 0 && data.deletedAt <= nowMs + 86400000 &&
+             data.analytics is map &&
+             data.analytics.keys().size() <= 20 &&
+             (!('factStats' in data.analytics) ||
+              (data.analytics.factStats is map && data.analytics.factStats.keys().size() <= 500)) &&
+             (!('recentRuns' in data.analytics) ||
+              (data.analytics.recentRuns is list && data.analytics.recentRuns.size() <= 25)) &&
+             (!('activeDeviceId' in data) ||
+              data.activeDeviceId == null ||
+              (data.activeDeviceId is string && data.activeDeviceId.size() <= 80)) &&
+             (!('sessionHeartbeatAt' in data) ||
+              data.sessionHeartbeatAt == null ||
+              (data.sessionHeartbeatAt is number &&
+               data.sessionHeartbeatAt >= 0 &&
+               data.sessionHeartbeatAt <= nowMs + 300000)) &&
+             (!('passwordHash' in data) ||
+              data.passwordHash == null ||
+              (data.passwordHash is string && data.passwordHash.size() <= 64));
+    }
+
     // Server-side simultaneous-session lease enforcement (45s TTL)
     // Concise inline checks keep expression count low and avoid int/float CEL mismatches.
     function canAcquireOrHoldSession() {
@@ -210,7 +282,21 @@ service cloud.firestore {
       allow update: if isValidPlayerKey(userKey) &&
                        isValidPlayerDoc(request.resource.data) &&
                        canAcquireOrHoldSession();
-      allow delete: if false;
+      // Only allow deleting a player if an Admin-recoverable archive exists in deletedPlayers/{userKey} after commit.
+      // Using existsAfter() alone supports both atomic transactions and pre-existing archives while blocking simultaneous dual-wipe batches.
+      allow delete: if isValidPlayerKey(userKey) &&
+                       existsAfter(/databases/$(database)/documents/deletedPlayers/$(userKey));
+    }
+
+    // Archived deleted player profiles (no PII; public read for Admin Dashboard restoration)
+    match /deletedPlayers/{userKey} {
+      allow read: if true;
+      allow create, update: if isValidPlayerKey(userKey) &&
+                               isValidDeletedPlayerDoc(request.resource.data);
+      // Only allow removing an archived profile when restored into players/{userKey} (post-commit state).
+      // Using existsAfter() alone supports both atomic restoration and pre-existing players while blocking simultaneous dual-wipe batches.
+      allow delete: if isValidPlayerKey(userKey) &&
+                       existsAfter(/databases/$(database)/documents/players/$(userKey));
     }
 
     // Aggregate anonymous guest telemetry (single explicit document)

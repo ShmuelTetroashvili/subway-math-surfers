@@ -3571,6 +3571,74 @@
     .admin-pill.good { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
     .admin-pill.warn { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
     .admin-pill.egg  { background: #F3E8FF; border-color: #C084FC; color: #6B21A8; }
+    .admin-pill.danger { background: #FEE2E2; border-color: #FCA5A5; color: #B91C1C; }
+
+    .admin-player-card.is-deleted {
+      background: linear-gradient(180deg, #FFF5F5 0%, #FEF2F2 100%);
+      border: 2px dashed #F87171;
+      opacity: 0.94;
+    }
+
+    .admin-deleted-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 4px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #FEF2F2;
+      border: 1.5px solid #FCA5A5;
+      color: #991B1B;
+      font-size: 0.86rem;
+      font-weight: 900;
+    }
+
+    .hdr-drawer-item.btn-delete-acct {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border: 1.5px solid #FCA5A5;
+    }
+    .hdr-drawer-item.btn-delete-acct:hover {
+      background: #FEE2E2;
+      border-color: #EF4444;
+    }
+
+    .delete-warning-box {
+      background: #FEF2F2;
+      border: 2px solid #FCA5A5;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #7F1D1D;
+      font-size: 0.88rem;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    .delete-confirm-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: 14px;
+      padding: 11px 12px;
+      cursor: pointer;
+      text-align: right;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #78350F;
+      line-height: 1.4;
+      user-select: none;
+    }
+    .delete-confirm-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #DC2626;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
 
     .admin-detail-grid {
       display: grid;
@@ -3773,6 +3841,7 @@
           </div>
           <button id="helpHowToBtn" class="btn hdr-drawer-item btn-blue" type="button" role="menuitem">❓ איך משחקים (עזרה)</button>
           <button id="openPlayerPassBtn" class="btn hdr-drawer-item btn-purple hidden" type="button" role="menuitem">🔓 הגדר סיסמת פרופיל</button>
+          <button id="openDeleteAccountBtn" class="btn hdr-drawer-item btn-delete-acct hidden" type="button" role="menuitem">🗑️ מחיקת משתמש</button>
           <div id="headerLogoutDivider" class="hdr-drawer-divider hidden"></div>
           <button id="headerLogoutBtn" class="btn hdr-drawer-item btn-logout hidden" type="button" role="menuitem">🚪 יציאה / החלפת משתמש</button>
         </div>
@@ -4326,8 +4395,14 @@
           <div class="admin-card">
             <div class="admin-controls-row">
               <h2 class="admin-card-title">👥 פירוט מלא לפי שחקן (לחצו לפרטי Engagement מלאים)</h2>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1 1 260px;justify-content:flex-end;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1 1 320px;justify-content:flex-end;">
                 <input id="adminSearchInput" class="admin-search-input" type="search" placeholder="חיפוש שחקן לפי שם..." aria-label="חיפוש שחקן" />
+                <select id="adminPlayerFilterSelect" class="admin-select" aria-label="סינון קטגוריית שחקנים">
+                  <option value="all">הכל (פעילים + מחוקים)</option>
+                  <option value="active">שחקנים פעילים בלבד</option>
+                  <option value="online">🟢 מחוברים עכשיו</option>
+                  <option value="deleted">🗑️ פרופילים מחוקים</option>
+                </select>
                 <select id="adminSortSelect" class="admin-select" aria-label="מיון שחקנים">
                   <option value="lastSeen">מיון: פעילות אחרונה</option>
                   <option value="playTime">מיון: זמן משחק</option>
@@ -4621,9 +4696,34 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=4.3.0"></script>
-  <script src="libs/engine3d.js?v=4.3.0"></script>
-  <script src="libs/cloud.js?v=4.3.0"></script>
+  <!-- =========================================================================
+       MODAL 7: DELETE USER ACCOUNT CONFIRMATION MODAL (SAFE EXPLICIT CONSENT)
+  ========================================================================= -->
+  <div id="deleteAccountModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteAccountModalTitle">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-header">
+        <h3 id="deleteAccountModalTitle" class="modal-title" style="color:#B91C1C;">⚠️ מחיקת משתמש לצמיתות</h3>
+        <button class="btn btn-close" data-close-modal="deleteAccountModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div class="delete-warning-box">
+        האם את/ה בטוח/ה שברצונך למחוק את המשתמש <strong id="deleteAccountNameDisplay"></strong>?<br/>
+        פעולה זו תמחק מהשרת את המשתמש שלך ואת <strong>כל הנתונים שלו</strong> — מטבעות, כוכבים, שיאים, אביזרים, מלווים וקלפים — ותסיר אותו לחלוטין מלוח החברים והמשתתפים!
+      </div>
+      <label class="delete-confirm-label" for="deleteAccountConfirmCheck">
+        <input id="deleteAccountConfirmCheck" type="checkbox" />
+        <span>אני מבין/ה שהפעולה תמחק את המשתמש שלי ואת כל הנתונים שלי לצמיתות</span>
+      </label>
+      <div id="deleteAccountError" class="login-error" role="alert"></div>
+      <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button id="deleteAccountCancelBtn" class="btn btn-3d btn-blue btn-menu-mini" type="button">ביטול — שמור על המשתמש</button>
+        <button id="deleteAccountConfirmBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button" disabled>🗑️ מחק משתמש לצמיתות</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="libs/three.min.js?v=4.4.0"></script>
+  <script src="libs/engine3d.js?v=4.4.0"></script>
+  <script src="libs/cloud.js?v=4.4.0"></script>
   <script>
     (() => {
       "use strict";
@@ -4632,6 +4732,7 @@
          1. CONSTANTS, PROFILES & CATALOGS
       ======================================================================= */
       const PROFILES_KEY = "mult_surfer_profiles_v1";
+      const DELETED_PROFILES_KEY = "mult_surfer_deleted_profiles_v1";
       const ACTIVE_USER_KEY = "mult_surfer_active_user_v1";
       const GUEST_TELEMETRY_KEY = "mult_surfer_guest_telemetry_v1";
       const ADMIN_EMAIL = "shmuel098765@gmail.com";
@@ -5352,6 +5453,25 @@
         }
       }
 
+      function readDeletedProfiles() {
+        try {
+          const raw = localStorage.getItem(DELETED_PROFILES_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function writeDeletedProfiles(dict) {
+        try {
+          localStorage.setItem(DELETED_PROFILES_KEY, JSON.stringify(dict));
+        } catch (err) {
+          // Graceful fallback if private browsing blocks storage
+        }
+      }
+
       function sanitizeAnalytics(raw, fallbackTs) {
         const base = createDefaultAnalytics(fallbackTs || Date.now());
         if (!raw || typeof raw !== "object") return base;
@@ -5866,6 +5986,119 @@
         showScreen("login");
         renderLoginScreen();
         MusicEngine.startTrack("menu");
+      }
+
+      function openDeleteAccountModal() {
+        if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
+        playSFX("click");
+        toggleHeaderMenu(false);
+        if (Runner.running && !Runner.paused && !Runner.ending) {
+          Runner.setPaused(true);
+          session.deletePausedRunner = true;
+        } else {
+          session.deletePausedRunner = false;
+        }
+        if (els.deleteAccountNameDisplay) {
+          els.deleteAccountNameDisplay.textContent = session.profile.displayName || session.userKey;
+        }
+        if (els.deleteAccountConfirmCheck) {
+          els.deleteAccountConfirmCheck.checked = false;
+        }
+        if (els.deleteAccountConfirmBtn) {
+          els.deleteAccountConfirmBtn.disabled = true;
+          els.deleteAccountConfirmBtn.textContent = "🗑️ מחק משתמש לצמיתות";
+        }
+        if (els.deleteAccountError) {
+          els.deleteAccountError.textContent = "";
+          els.deleteAccountError.classList.remove("visible");
+        }
+        if (els.deleteAccountModal) {
+          els.deleteAccountModal.classList.add("open");
+        }
+      }
+
+      function closeDeleteAccountModal() {
+        if (els.deleteAccountModal) els.deleteAccountModal.classList.remove("open");
+        if (session.deletePausedRunner) {
+          session.deletePausedRunner = false;
+          if (Runner.running) Runner.setPaused(false);
+        }
+      }
+
+      async function confirmDeleteCurrentAccount() {
+        if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
+        if (!els.deleteAccountConfirmCheck || !els.deleteAccountConfirmCheck.checked) return;
+
+        const targetKey = session.userKey;
+        const targetProfile = sanitizeProfile(session.profile, session.profile.displayName || targetKey);
+        const displayName = targetProfile.displayName || targetKey;
+
+        if (els.deleteAccountConfirmBtn) {
+          els.deleteAccountConfirmBtn.disabled = true;
+          els.deleteAccountConfirmBtn.textContent = "מוחק משתמש... ⏳";
+        }
+        if (els.deleteAccountError) {
+          els.deleteAccountError.textContent = "";
+          els.deleteAccountError.classList.remove("visible");
+        }
+
+        stopStudyTimer();
+        if (Runner.running) Runner.recordRunIfActive("delete");
+        Runner.stop();
+
+        let cloudRes = { ok: true, fromCloud: false, deletedAt: Date.now() };
+        if (window.CloudDB && typeof window.CloudDB.deleteAndArchivePlayer === "function") {
+          cloudRes = await window.CloudDB.deleteAndArchivePlayer(targetKey, targetProfile);
+          if (!cloudRes.ok && window.CloudDB.isOnline && window.CloudDB.isOnline()) {
+            if (els.deleteAccountError) {
+              els.deleteAccountError.textContent = "שגיאה במחיקת המשתמש מהשרת. נסו שוב בעוד רגע.";
+              els.deleteAccountError.classList.add("visible");
+            }
+            if (els.deleteAccountConfirmBtn) {
+              els.deleteAccountConfirmBtn.disabled = !els.deleteAccountConfirmCheck.checked;
+              els.deleteAccountConfirmBtn.textContent = "🗑️ מחק משתמש לצמיתות";
+            }
+            return;
+          }
+        }
+
+        const deletedAt = cloudRes.deletedAt || Date.now();
+        // Remove completely from local active profiles and archive locally for offline Admin visibility
+        const allLocal = readAllProfiles();
+        delete allLocal[targetKey];
+        writeAllProfiles(allLocal);
+
+        const deletedLocal = readDeletedProfiles();
+        deletedLocal[targetKey] = {
+          ...targetProfile,
+          activeDeviceId: null,
+          sessionHeartbeatAt: 0,
+          _isOnlineNow: false,
+          _isDeleted: true,
+          deletedAt
+        };
+        writeDeletedProfiles(deletedLocal);
+
+        try {
+          localStorage.removeItem(ACTIVE_USER_KEY);
+          sessionStorage.removeItem("mult_surfer_pw_ok");
+        } catch (err) {}
+
+        session.deletePausedRunner = false;
+        session.isLoggedIn = false;
+        session.isGuest = false;
+        session.isAdmin = false;
+        session.userKey = null;
+        session.cloudAdminData = null;
+        session.profile = createDefaultProfile("אורח");
+
+        closeAllModals();
+        clearToasts();
+        playSFX("click");
+        showScreen("login");
+        renderLoginScreen();
+        MusicEngine.startTrack("menu");
+        showToast(`🗑️ המשתמש "${displayName}" וכל הנתונים שלו נמחקו בהצלחה.`, 3800);
       }
 
       /* =======================================================================
@@ -7434,6 +7667,13 @@
         headerPlayerName: document.getElementById("headerPlayerName"),
         headerLogoutBtn: document.getElementById("headerLogoutBtn"),
         headerLogoutDivider: document.getElementById("headerLogoutDivider"),
+        openDeleteAccountBtn: document.getElementById("openDeleteAccountBtn"),
+        deleteAccountModal: document.getElementById("deleteAccountModal"),
+        deleteAccountNameDisplay: document.getElementById("deleteAccountNameDisplay"),
+        deleteAccountConfirmCheck: document.getElementById("deleteAccountConfirmCheck"),
+        deleteAccountError: document.getElementById("deleteAccountError"),
+        deleteAccountCancelBtn: document.getElementById("deleteAccountCancelBtn"),
+        deleteAccountConfirmBtn: document.getElementById("deleteAccountConfirmBtn"),
         headerHomeBtn: document.getElementById("headerHomeBtn"),
         headerStatsPill: document.getElementById("headerStatsPill"),
         hamburgerMenuBtn: document.getElementById("hamburgerMenuBtn"),
@@ -7667,6 +7907,7 @@
         adminHardFactsList: document.getElementById("adminHardFactsList"),
         adminEasterEggsSummary: document.getElementById("adminEasterEggsSummary"),
         adminSearchInput: document.getElementById("adminSearchInput"),
+        adminPlayerFilterSelect: document.getElementById("adminPlayerFilterSelect"),
         adminSortSelect: document.getElementById("adminSortSelect"),
         adminPlayersList: document.getElementById("adminPlayersList")
       };
@@ -7752,7 +7993,8 @@
           els.hintModal,
           els.tableModal,
           els.chestModal,
-          els.rewardRevealModal
+          els.rewardRevealModal,
+          els.deleteAccountModal
         ].forEach(m => { if (m) m.classList.remove("open"); });
         session.pendingFirstRunMaxNum = null;
         session.howToPausedRunner = false;
@@ -7772,6 +8014,9 @@
         if (els.openPlayerPassBtn) {
           els.openPlayerPassBtn.classList.toggle("hidden", !logged || session.isGuest || session.isAdmin);
           els.openPlayerPassBtn.textContent = p.passwordHash ? "🔒 סיסמת פרופיל: פעילה" : "🔓 הגדר סיסמת פרופיל";
+        }
+        if (els.openDeleteAccountBtn) {
+          els.openDeleteAccountBtn.classList.toggle("hidden", !logged || session.isGuest || session.isAdmin);
         }
 
         const showHome = logged && session.activeScreen !== "menu" && session.activeScreen !== "login";
@@ -9222,7 +9467,7 @@
       /* =======================================================================
          8A2. GLOBAL PUBLIC LEADERBOARD (CROSS-DEVICE CLOUD RANKINGS)
       ======================================================================= */
-      async function fetchMergedPlayersData() {
+      async function fetchMergedPlayersData(includeDeleted = false) {
         const localAll = readAllProfiles();
         const localGuest = readGuestTelemetry();
         let cloudRes = { fromCloud: false, players: {}, guestTelemetry: null, onlineCount: 0 };
@@ -9230,16 +9475,52 @@
           cloudRes = await window.CloudDB.fetchAllPlayers();
         }
         const merged = {};
-        for (const [k, v] of Object.entries(localAll)) {
-          if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
-          merged[k] = { ...sanitizeProfile(v, k), _isOnlineNow: session.userKey === k && session.isLoggedIn && !session.isGuest };
-        }
         if (cloudRes.fromCloud && cloudRes.players) {
+          // Cloud active collection is authoritative — deleted users never resurrect from stale localStorage!
           for (const [k, v] of Object.entries(cloudRes.players)) {
             if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
             merged[k] = { ...sanitizeProfile(v, v.displayName || k), _isOnlineNow: Boolean(v._isOnlineNow) };
           }
+          if (session.isLoggedIn && !session.isGuest && !session.isAdmin && session.userKey && !merged[session.userKey]) {
+            merged[session.userKey] = { ...sanitizeProfile(session.profile, session.profile.displayName || session.userKey), _isOnlineNow: true };
+          }
+        } else {
+          for (const [k, v] of Object.entries(localAll)) {
+            if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
+            merged[k] = { ...sanitizeProfile(v, k), _isOnlineNow: session.userKey === k && session.isLoggedIn && !session.isGuest };
+          }
         }
+
+        const deletedPlayersMap = {};
+        if (includeDeleted) {
+          let delCloud = { fromCloud: false, deletedPlayers: {} };
+          if (window.CloudDB && typeof window.CloudDB.fetchDeletedPlayers === "function") {
+            delCloud = await window.CloudDB.fetchDeletedPlayers();
+          }
+          if (delCloud.fromCloud && delCloud.deletedPlayers) {
+            for (const [k, v] of Object.entries(delCloud.deletedPlayers)) {
+              if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
+              deletedPlayersMap[k] = {
+                ...sanitizeProfile(v, v.displayName || k),
+                _isOnlineNow: false,
+                _isDeleted: true,
+                deletedAt: Number(v.deletedAt) || Number(v.lastPlayedAt) || Date.now()
+              };
+            }
+          } else {
+            const localDel = readDeletedProfiles();
+            for (const [k, v] of Object.entries(localDel)) {
+              if (RESERVED_GUEST_NAMES.has(k) || k === ADMIN_EMAIL) continue;
+              deletedPlayersMap[k] = {
+                ...sanitizeProfile(v, v.displayName || k),
+                _isOnlineNow: false,
+                _isDeleted: true,
+                deletedAt: Number(v.deletedAt) || Number(v.lastPlayedAt) || Date.now()
+              };
+            }
+          }
+        }
+
         const guestTel = cloudRes.fromCloud && cloudRes.guestTelemetry
           ? {
               sessions: Math.max(Number(cloudRes.guestTelemetry.sessions) || 0, Number(localGuest.sessions) || 0),
@@ -9250,7 +9531,7 @@
               lastAt: Math.max(Number(cloudRes.guestTelemetry.lastAt) || 0, Number(localGuest.lastAt) || 0)
             }
           : localGuest;
-        return { fromCloud: cloudRes.fromCloud, playersMap: merged, guestTel, onlineCount: cloudRes.onlineCount || 0 };
+        return { fromCloud: cloudRes.fromCloud, playersMap: merged, deletedPlayersMap, guestTel, onlineCount: cloudRes.onlineCount || 0 };
       }
 
       async function openLeaderboardModal() {
@@ -9511,20 +9792,25 @@
       }
 
       async function renderAdminDashboard(forceRefresh = false) {
-        if (forceRefresh || !session.cloudAdminData) {
+        if (forceRefresh || !session.cloudAdminData || !session.cloudAdminData.deletedPlayersMap) {
           els.adminSubtitle.textContent = "☁️ טוען נתוני שחקנים מכל המכשירים בענן...";
-          session.cloudAdminData = await fetchMergedPlayersData();
+          session.cloudAdminData = await fetchMergedPlayersData(true);
         }
         const mergedData = session.cloudAdminData;
-        const all = mergedData.playersMap;
+        const all = mergedData.playersMap || {};
+        const deletedMap = mergedData.deletedPlayersMap || {};
         const players = Object.keys(all)
           .filter(k => !RESERVED_GUEST_NAMES.has(k) && k !== ADMIN_EMAIL)
-          .map(k => ({ key: k, prof: all[k] }));
+          .map(k => ({ key: k, prof: all[k], isDeleted: false }));
+        const deletedPlayers = Object.keys(deletedMap)
+          .filter(k => !RESERVED_GUEST_NAMES.has(k) && k !== ADMIN_EMAIL)
+          .map(k => ({ key: k, prof: deletedMap[k], isDeleted: true }));
         const guestTel = mergedData.guestTel;
 
+        const delSuffix = deletedPlayers.length > 0 ? ` • 🗑️ ${deletedPlayers.length} פרופילים מחוקים` : "";
         els.adminSubtitle.textContent = mergedData.fromCloud
-          ? `☁️ מסונכרן לענן (Firebase) • ${players.length} שחקנים מכל המכשירים • 🟢 ${mergedData.onlineCount} מחוברים עכשיו`
-          : `📱 תצוגה מקומית (אופליין) • ${players.length} שחקנים`;
+          ? `☁️ מסונכרן לענן (Firebase) • ${players.length} שחקנים פעילים • 🟢 ${mergedData.onlineCount} מחוברים עכשיו${delSuffix}`
+          : `📱 תצוגה מקומית (אופליין) • ${players.length} שחקנים פעילים${delSuffix}`;
 
         // Aggregate global metrics
         let totalPlaySec = 0, totalAppSec = 0, totalRuns = 0, totalGates = 0;
@@ -9578,8 +9864,8 @@
         const globalAcc = totalAns > 0 ? Math.round((totalCorrect / totalAns) * 100) : 0;
 
         els.adminSubtitle.textContent = mergedData.fromCloud
-          ? `☁️ מסונכרן לענן (${ADMIN_EMAIL}) • ${players.length} שחקנים מכל המכשירים • 🟢 ${mergedData.onlineCount} מחוברים • עודכן: ${formatDateTimeHe(Date.now())}`
-          : `📱 תצוגה מקומית (${ADMIN_EMAIL}) • ${players.length} שחקנים • עודכן: ${formatDateTimeHe(Date.now())}`;
+          ? `☁️ מסונכרן לענן (${ADMIN_EMAIL}) • ${players.length} שחקנים פעילים • 🟢 ${mergedData.onlineCount} מחוברים${delSuffix} • עודכן: ${formatDateTimeHe(Date.now())}`
+          : `📱 תצוגה מקומית (${ADMIN_EMAIL}) • ${players.length} שחקנים פעילים${delSuffix} • עודכן: ${formatDateTimeHe(Date.now())}`;
 
         // Toggle Admin View Tabs (Overview vs Cards Achievers Explorer)
         const isCardsTab = session.adminTab === "cards";
@@ -9658,12 +9944,17 @@
         }));
         renderAdminBarList(els.adminEasterEggsSummary, eggRows, "אין קלפי Easter Egg.");
 
-        // Per-Player Cards (filtered & sorted)
+        // Per-Player Cards (filtered & sorted; deleted profiles ALWAYS shown at bottom or via "פרופילים מחוקים" filter!)
         const q = (els.adminSearchInput.value || "").trim().toLowerCase();
         const sortBy = els.adminSortSelect.value || "lastSeen";
-        const filtered = players.filter(({ prof }) => !q || prof.displayName.toLowerCase().includes(q));
+        const filterMode = (els.adminPlayerFilterSelect && els.adminPlayerFilterSelect.value) || "all";
 
-        filtered.sort((a, b) => {
+        if (els.adminPlayerFilterSelect) {
+          const delOpt = els.adminPlayerFilterSelect.querySelector('option[value="deleted"]');
+          if (delOpt) delOpt.textContent = `🗑️ פרופילים מחוקים (${deletedPlayers.length})`;
+        }
+
+        const sortPlayersFn = (a, b) => {
           const pa = a.prof, pb = b.prof;
           if (sortBy === "playTime") return pb.analytics.totalPlaySeconds - pa.analytics.totalPlaySeconds;
           if (sortBy === "gates") return pb.analytics.totalGatesPassed - pa.analytics.totalGatesPassed;
@@ -9675,16 +9966,34 @@
             const ab = tb ? pb.analytics.totalCorrect / tb : -1;
             return ab - aa;
           }
+          if (a.isDeleted && b.isDeleted) {
+            return (Number(pb.deletedAt) || 0) - (Number(pa.deletedAt) || 0);
+          }
           return (pb.analytics.lastSeenAt || pb.lastPlayedAt || 0) - (pa.analytics.lastSeenAt || pa.lastPlayedAt || 0);
-        });
+        };
+
+        const filteredActive = (filterMode === "deleted")
+          ? []
+          : players
+              .filter(({ prof }) => (!q || prof.displayName.toLowerCase().includes(q)) && (filterMode !== "online" || prof._isOnlineNow))
+              .sort(sortPlayersFn);
+
+        const filteredDeleted = (filterMode === "active" || filterMode === "online")
+          ? []
+          : deletedPlayers
+              .filter(({ prof }) => !q || prof.displayName.toLowerCase().includes(q))
+              .sort(sortPlayersFn);
 
         els.adminPlayersList.innerHTML = "";
-        if (filtered.length === 0) {
-          els.adminPlayersList.innerHTML = `<div class="admin-empty">לא נמצאו שחקנים שמורים במכשיר זה.</div>`;
+        if (filteredActive.length === 0 && filteredDeleted.length === 0) {
+          const emptyTxt = filterMode === "deleted"
+            ? "אין פרופילים מחוקים התואמים לחיפוש."
+            : "לא נמצאו שחקנים התואמים לסינון זה.";
+          els.adminPlayersList.innerHTML = `<div class="admin-empty">${emptyTxt}</div>`;
           return;
         }
 
-        filtered.forEach(({ key, prof }) => {
+        const appendAdminPlayerCard = ({ key, prof, isDeleted }) => {
           const a = prof.analytics;
           const ansTot = a.totalCorrect + a.totalWrong;
           const acc = ansTot > 0 ? Math.round((a.totalCorrect / ansTot) * 100) : null;
@@ -9714,13 +10023,13 @@
             .join(", ") || "אין טעויות";
 
           const card = document.createElement("div");
-          card.className = "admin-player-card";
+          card.className = "admin-player-card" + (isDeleted ? " is-deleted" : "");
 
           const runsHtml = (a.recentRuns && a.recentRuns.length > 0)
             ? a.recentRuns.slice(0, 6).map(r => {
                 const modeHe = r.mode === "relaxed" ? "רגוע" : "אקשן";
                 const avHe = AVATARS.find(x => x.id === r.avatar)?.name || r.avatar;
-                const endHe = r.endedBy === "hearts" ? "סיום לבבות" : (r.endedBy === "logout" ? "יציאה" : "חזרה לבית");
+                const endHe = r.endedBy === "hearts" ? "סיום לבבות" : (r.endedBy === "logout" ? "יציאה" : (r.endedBy === "delete" ? "מחיקת משתמש" : "חזרה לבית"));
                 return `
                   <div class="admin-run-item">
                     <span>🕒 ${formatDateTimeHe(r.ts)} • רמה 1–${r.maxNum} (${modeHe}) • ${avHe}</span>
@@ -9730,20 +10039,26 @@
               }).join("")
             : `<div class="admin-run-item">עדיין לא נרשמו ריצות מפורטות לשחקן זה.</div>`;
 
+          const deletedDateLine = isDeleted
+            ? `<div style="font-size:0.78rem;font-weight:900;color:#B91C1C;margin-top:2px;">🗑️ נמחק בתאריך: ${formatDateTimeHe(prof.deletedAt)}</div>`
+            : "";
+
           card.innerHTML = `
             <div class="admin-player-top">
               <div class="admin-player-id">
                 <div class="admin-player-svg">${renderAvatarVisual(prof.selectedAvatar, prof.equippedAccessories)}</div>
                 <div>
-                  <div class="admin-player-name" style="cursor:pointer;text-decoration:underline;color:#1D4ED8;" title="לחצו לפתיחת פרטי Engagement מלאים"></div>
+                  <div class="admin-player-name" style="cursor:pointer;text-decoration:underline;color:${isDeleted ? "#B91C1C" : "#1D4ED8"};" title="לחצו לפתיחת פרטים מלאים"></div>
                   <div class="admin-player-dates">
                     הצטרף: ${formatDateTimeHe(a.createdAt)} • פעילות אחרונה: ${formatDateTimeHe(a.lastSeenAt || prof.lastPlayedAt)} • כניסות: ${a.sessionsCount || 1}
                   </div>
+                  ${deletedDateLine}
                 </div>
               </div>
               <div class="admin-pills-wrap">
-                <button class="btn btn-3d btn-blue btn-player-details" type="button">🔍 פרטים מלאים ו-Engagement</button>
-                ${prof._isOnlineNow ? '<span class="admin-pill good">🟢 מחובר עכשיו</span>' : ""}
+                <button class="btn btn-3d ${isDeleted ? "btn-green" : "btn-blue"} btn-player-details" type="button">${isDeleted ? "♻️ פרטים ושחזור פרופיל" : "🔍 פרטים מלאים ו-Engagement"}</button>
+                ${isDeleted ? '<span class="admin-pill danger">🗑️ פרופיל מחוק</span>' : ""}
+                ${!isDeleted && prof._isOnlineNow ? '<span class="admin-pill good">🟢 מחובר עכשיו</span>' : ""}
                 ${prof.passwordHash ? '<span class="admin-pill warn">🔒 מוגן בסיסמה</span>' : ""}
                 <span class="admin-pill good">⏱️ ריצה: ${formatDurationHe(a.totalPlaySeconds)}</span>
                 <span class="admin-pill">🕒 אפליקציה: ${formatDurationHe(a.totalAppSeconds)}</span>
@@ -9761,12 +10076,26 @@
             <div class="admin-runs-list">${runsHtml}</div>
           `;
           const nameEl = card.querySelector(".admin-player-name");
-          nameEl.textContent = prof.displayName;
-          nameEl.addEventListener("click", () => openAdminPlayerModal(key));
+          nameEl.textContent = isDeleted ? `🗑️ ${prof.displayName}` : prof.displayName;
+          nameEl.addEventListener("click", () => openAdminPlayerModal(key, isDeleted));
           const detailsBtn = card.querySelector(".btn-player-details");
-          if (detailsBtn) detailsBtn.addEventListener("click", () => openAdminPlayerModal(key));
+          if (detailsBtn) detailsBtn.addEventListener("click", () => openAdminPlayerModal(key, isDeleted));
           els.adminPlayersList.appendChild(card);
-        });
+        };
+
+        // 1. Active players first
+        filteredActive.forEach(appendAdminPlayerCard);
+
+        // 2. Deleted profiles ALWAYS at the bottom of the list!
+        if (filteredDeleted.length > 0) {
+          if (filteredActive.length > 0 || filterMode === "all") {
+            const divider = document.createElement("div");
+            divider.className = "admin-deleted-divider";
+            divider.textContent = `🗑️ פרופילים מחוקים (${filteredDeleted.length}) — לחצו לפתיחת הנתונים או לשחזור המשתמש`;
+            els.adminPlayersList.appendChild(divider);
+          }
+          filteredDeleted.forEach(appendAdminPlayerCard);
+        }
       }
 
       function renderAdminCardsExplorer(players) {
@@ -9828,14 +10157,18 @@
         });
       }
 
-      function openAdminPlayerModal(userKey) {
+      function openAdminPlayerModal(userKey, isDeleted = false) {
         if (!els.adminPlayerModal || !els.adminPlayerModalBody) return;
         playSFX("click");
-        const map = (session.cloudAdminData && session.cloudAdminData.playersMap) || readAllProfiles();
+        const map = isDeleted
+          ? ((session.cloudAdminData && session.cloudAdminData.deletedPlayersMap) || readDeletedProfiles())
+          : ((session.cloudAdminData && session.cloudAdminData.playersMap) || readAllProfiles());
         const raw = map[userKey];
         if (!raw) return;
         const prof = sanitizeProfile(raw, raw.displayName || userKey);
-        prof._isOnlineNow = Boolean(raw._isOnlineNow);
+        prof._isOnlineNow = !isDeleted && Boolean(raw._isOnlineNow);
+        prof._isDeleted = Boolean(isDeleted || raw._isDeleted);
+        prof.deletedAt = Number(raw.deletedAt) || Number(raw.lastPlayedAt) || Date.now();
         const a = prof.analytics;
         const ansTot = a.totalCorrect + a.totalWrong;
         const acc = ansTot > 0 ? Math.round((a.totalCorrect / ansTot) * 100) : null;
@@ -9876,13 +10209,17 @@
         ];
         const topFeat = [...featItems].sort((x, y) => y.val - x.val)[0];
 
-        els.adminPlayerModalTitle.textContent = `👤 פרטים מלאים ו-Engagement — ${prof.displayName}`;
+        els.adminPlayerModalTitle.textContent = prof._isDeleted
+          ? `🗑️ פרופיל מחוק — ${prof.displayName}`
+          : `👤 פרטים מלאים ו-Engagement — ${prof.displayName}`;
         els.adminPlayerModalBody.innerHTML = "";
 
-        // 1. Header identity + Teacher Password Reset action
+        // 1. Header identity + Admin Restore / Password Reset actions
         const headCard = document.createElement("div");
         headCard.className = "admin-player-top";
-        headCard.style.cssText = "background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:14px;padding:10px 12px;";
+        headCard.style.cssText = prof._isDeleted
+          ? "background:#FEF2F2;border:2px dashed #F87171;border-radius:14px;padding:10px 12px;"
+          : "background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:14px;padding:10px 12px;";
         headCard.innerHTML = `
           <div class="admin-player-id">
             <div class="admin-player-svg">${renderAvatarVisual(prof.selectedAvatar, prof.equippedAccessories)}</div>
@@ -9891,7 +10228,9 @@
               <div class="admin-player-dates">
                 הצטרף: ${formatDateTimeHe(a.createdAt)} • פעילות אחרונה: ${formatDateTimeHe(a.lastSeenAt || prof.lastPlayedAt)} • כניסות: ${a.sessionsCount || 1}
               </div>
+              ${prof._isDeleted ? `<div style="font-size:0.82rem;font-weight:900;color:#B91C1C;margin-top:3px;">🗑️ המשתמש מחק את החשבון בתאריך: ${formatDateTimeHe(prof.deletedAt)}</div>` : ""}
               <div class="admin-pills-wrap" style="margin-top:5px;">
+                ${prof._isDeleted ? '<span class="admin-pill danger">🗑️ פרופיל מחוק</span>' : ""}
                 ${prof._isOnlineNow ? '<span class="admin-pill good">🟢 מחובר עכשיו</span>' : ""}
                 <span class="admin-pill ${prof.passwordHash ? "warn" : "good"}">${prof.passwordHash ? "🔒 פרופיל מוגן בסיסמה" : "🔓 ללא סיסמה"}</span>
                 <span class="admin-pill">🛍️ ${prof.ownedAccessories.length}/${SHOP_ITEMS.length} אביזרים</span>
@@ -9899,10 +10238,46 @@
               </div>
             </div>
           </div>
-          <div id="modalPlayerActionsWrap"></div>
+          <div id="modalPlayerActionsWrap" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         `;
         headCard.querySelector("#modalPlayerNameTxt").textContent = prof.displayName;
-        if (prof.passwordHash) {
+
+        if (prof._isDeleted) {
+          const restoreBtn = document.createElement("button");
+          restoreBtn.type = "button";
+          restoreBtn.className = "btn btn-3d btn-green btn-player-details";
+          restoreBtn.textContent = "♻️ שחזר משתמש";
+          restoreBtn.addEventListener("click", async () => {
+            restoreBtn.disabled = true;
+            restoreBtn.textContent = "משחזר משתמש... ⏳";
+            let res = { ok: true, fromCloud: false, profile: prof };
+            if (window.CloudDB && typeof window.CloudDB.restoreDeletedPlayer === "function") {
+              res = await window.CloudDB.restoreDeletedPlayer(userKey, raw);
+              if (!res.ok && window.CloudDB.isOnline && window.CloudDB.isOnline()) {
+                restoreBtn.disabled = false;
+                restoreBtn.textContent = "♻️ שחזר משתמש";
+                showToast("❌ שגיאה בשחזור המשתמש בענן — נסו שוב.", 3000);
+                return;
+              }
+            }
+            const restoredProf = sanitizeProfile(res.profile || raw, prof.displayName || userKey);
+            const allLocal = readAllProfiles();
+            allLocal[userKey] = restoredProf;
+            writeAllProfiles(allLocal);
+
+            const delLocal = readDeletedProfiles();
+            delete delLocal[userKey];
+            writeDeletedProfiles(delLocal);
+
+            playSFX("milestone");
+            showToast(`♻️ המשתמש "${prof.displayName}" שוחזר בהצלחה וחזר ללוח המשתתפים!`, 3200, true);
+            await renderAdminDashboard(true);
+            openAdminPlayerModal(userKey, false);
+          });
+          headCard.querySelector("#modalPlayerActionsWrap").appendChild(restoreBtn);
+        }
+
+        if (!prof._isDeleted && prof.passwordHash) {
           const resetPwBtn = document.createElement("button");
           resetPwBtn.type = "button";
           resetPwBtn.className = "btn btn-3d btn-amber btn-player-details";
@@ -9923,7 +10298,7 @@
             }
             playSFX("correct");
             showToast(`🔓 הסיסמה של ${prof.displayName} בוטלה בהצלחה!`, 2600, true);
-            openAdminPlayerModal(userKey);
+            openAdminPlayerModal(userKey, false);
             renderAdminDashboard(false);
           });
           headCard.querySelector("#modalPlayerActionsWrap").appendChild(resetPwBtn);
@@ -13037,6 +13412,29 @@
         logoutCurrentUser();
       });
 
+      if (els.openDeleteAccountBtn) {
+        els.openDeleteAccountBtn.addEventListener("click", openDeleteAccountModal);
+      }
+      if (els.deleteAccountConfirmCheck && els.deleteAccountConfirmBtn) {
+        els.deleteAccountConfirmCheck.addEventListener("change", () => {
+          els.deleteAccountConfirmBtn.disabled = !els.deleteAccountConfirmCheck.checked;
+        });
+      }
+      if (els.deleteAccountCancelBtn) {
+        els.deleteAccountCancelBtn.addEventListener("click", () => {
+          playSFX("click");
+          closeDeleteAccountModal();
+        });
+      }
+      if (els.deleteAccountConfirmBtn) {
+        els.deleteAccountConfirmBtn.addEventListener("click", confirmDeleteCurrentAccount);
+      }
+      if (els.deleteAccountModal) {
+        els.deleteAccountModal.addEventListener("click", e => {
+          if (e.target === els.deleteAccountModal) closeDeleteAccountModal();
+        });
+      }
+
       if (els.helpHowToBtn) {
         els.helpHowToBtn.addEventListener("click", () => openHowToModal(null));
       }
@@ -13312,10 +13710,15 @@
         });
       }
       els.adminSearchInput.addEventListener("input", () => {
-        if (session.isAdmin) renderAdminDashboard();
+        if (session.isAdmin) renderAdminDashboard(false);
       });
+      if (els.adminPlayerFilterSelect) {
+        els.adminPlayerFilterSelect.addEventListener("change", () => {
+          if (session.isAdmin) renderAdminDashboard(false);
+        });
+      }
       els.adminSortSelect.addEventListener("change", () => {
-        if (session.isAdmin) renderAdminDashboard();
+        if (session.isAdmin) renderAdminDashboard(false);
       });
 
       els.hudHintBtn.addEventListener("click", openHintModal);

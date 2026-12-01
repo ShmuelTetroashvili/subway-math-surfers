@@ -199,6 +199,7 @@
         getDoc: fsMod.getDoc,
         getDocs: fsMod.getDocs,
         setDoc: fsMod.setDoc,
+        deleteDoc: fsMod.deleteDoc,
         runTransaction: fsMod.runTransaction,
         increment: fsMod.increment
       };
@@ -497,6 +498,113 @@
     }
   }
 
+  // Admin-only read of archived deleted players (never shown in Friends/Leaderboard)
+  async function fetchDeletedPlayers() {
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { fromCloud: false, deletedPlayers: {} };
+    }
+    try {
+      const snap = await withTimeout(fb.getDocs(fb.collection(fb.db, "deletedPlayers")), 8000);
+      const deletedPlayers = {};
+      snap.forEach(d => {
+        const data = d.data();
+        deletedPlayers[d.id] = {
+          ...data,
+          _isOnlineNow: false,
+          _isDeleted: true,
+          deletedAt: Number(data.deletedAt) || Number(data.lastPlayedAt) || Date.now()
+        };
+      });
+      return { fromCloud: true, deletedPlayers };
+    } catch (err) {
+      console.warn("CloudDB fetchDeletedPlayers failed:", err && err.message ? err.message : err);
+      return { fromCloud: false, deletedPlayers: {} };
+    }
+  }
+
+  // Atomic user self-deletion: archives snapshot + deletedAt to deletedPlayers/{docId} and deletes players/{docId}
+  async function deleteAndArchivePlayer(userKey, profile) {
+    stopHeartbeat();
+    if (saveDebounceId) { clearTimeout(saveDebounceId); saveDebounceId = null; }
+    pendingSave = null;
+    const docId = toDocId(userKey || activeSessionKey);
+    activeSessionKey = null;
+    activeProfileGetter = null;
+    const now = Date.now();
+    if (!docId) return { ok: false, reason: "INVALID_KEY", deletedAt: now };
+
+    const basePayload = buildFirestorePayload(profile || { displayName: userKey }, null, 0);
+    const archivedPayload = { ...basePayload, deletedAt: now };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, fromCloud: false, deletedAt: now, archived: archivedPayload };
+    }
+
+    const playerRef = fb.doc(fb.db, "players", docId);
+    const deletedRef = fb.doc(fb.db, "deletedPlayers", docId);
+    try {
+      await withTimeout(
+        fb.runTransaction(fb.db, async tx => {
+          const snap = await tx.get(playerRef);
+          const src = snap.exists() ? { ...snap.data(), ...(profile || {}) } : (profile || { displayName: userKey });
+          const cleanSnap = buildFirestorePayload(src, null, 0);
+          tx.set(deletedRef, { ...cleanSnap, deletedAt: now });
+          if (snap.exists()) {
+            tx.delete(playerRef);
+          }
+        }),
+        8000
+      );
+      return { ok: true, fromCloud: true, deletedAt: now, archived: archivedPayload };
+    } catch (err) {
+      console.warn("CloudDB deleteAndArchivePlayer failed:", err && err.message ? err.message : err);
+      return { ok: false, fromCloud: false, reason: (err && err.code) || "DELETE_FAILED", deletedAt: now, archived: archivedPayload };
+    }
+  }
+
+  // Atomic Admin restore: moves deletedPlayers/{docId} back into players/{docId} and deletes deletedPlayers/{docId}
+  async function restoreDeletedPlayer(userKey, fallbackLocalProf = null) {
+    const docId = toDocId(userKey);
+    if (!docId) return { ok: false, reason: "INVALID_KEY" };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      const localRestored = fallbackLocalProf ? buildFirestorePayload(fallbackLocalProf, null, 0) : null;
+      return { ok: Boolean(localRestored), fromCloud: false, profile: localRestored };
+    }
+
+    const playerRef = fb.doc(fb.db, "players", docId);
+    const deletedRef = fb.doc(fb.db, "deletedPlayers", docId);
+    try {
+      const restored = await withTimeout(
+        fb.runTransaction(fb.db, async tx => {
+          const [delSnap, plSnap] = await Promise.all([tx.get(deletedRef), tx.get(playerRef)]);
+          const src = delSnap.exists() ? delSnap.data() : fallbackLocalProf;
+          if (!src) throw new Error("NOT_FOUND");
+          if (plSnap.exists()) {
+            const d = plSnap.data();
+            const now = Date.now();
+            const leaseActive = Boolean(d.activeDeviceId && d.activeDeviceId !== deviceId && (now - (Number(d.sessionHeartbeatAt) || 0)) <= LEASE_TTL_MS);
+            if (leaseActive) throw new Error("PLAYER_ACTIVE_LOCKED");
+          }
+          const payload = buildFirestorePayload(src, null, 0);
+          tx.set(playerRef, payload);
+          if (delSnap.exists()) {
+            tx.delete(deletedRef);
+          }
+          return payload;
+        }),
+        8000
+      );
+      return { ok: true, fromCloud: true, profile: restored };
+    } catch (err) {
+      console.warn("CloudDB restoreDeletedPlayer failed:", err && err.message ? err.message : err);
+      return { ok: false, fromCloud: false, reason: (err && err.message) || "RESTORE_FAILED" };
+    }
+  }
+
   // Immediately release active username lock when player closes or navigates away from tab
   global.addEventListener("pagehide", () => {
     if (activeSessionKey) {
@@ -523,6 +631,9 @@
     stopHeartbeat,
     releaseSession,
     bumpGuestTelemetry,
-    fetchAllPlayers
+    fetchAllPlayers,
+    fetchDeletedPlayers,
+    deleteAndArchivePlayer,
+    restoreDeletedPlayer
   };
 })(window);
