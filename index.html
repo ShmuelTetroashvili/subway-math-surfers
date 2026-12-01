@@ -2264,58 +2264,379 @@
       color: #1E3A8A;
       margin-top: 2px;
     }
-    .trophy-road-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
+    /* Cheerful Winding Storybook Trophy Road */
+    .road-header-pill-bar {
+      background: linear-gradient(135deg, #FFFBEB 0%, #EFF6FF 100%);
+      border: 2.5px solid #FCD34D;
+      border-radius: 20px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
     }
-    .trophy-node {
-      background: #FFFFFF;
-      border: 2.5px solid #CBD5E1;
-      border-radius: 18px;
-      padding: 11px 10px;
+    .road-stars-pill {
+      background: linear-gradient(135deg, #2563EB, #7C3AED);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+    .trophy-road-map {
+      position: relative;
+      border-radius: 26px;
+      border: 3px solid #FDE68A;
+      background: linear-gradient(180deg,
+        #DCFCE7 0%,
+        #D1FAE5 18%,
+        #E0F2FE 42%,
+        #EDE9FE 68%,
+        #FCE7F3 86%,
+        #FEF3C7 100%
+      );
+      padding: 22px 14px 32px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .trophy-road-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .road-deco {
+      position: absolute;
+      font-size: 1.55rem;
+      opacity: 0.65;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.1));
+    }
+    .trophy-road-stops {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .road-stop {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 6px;
+      width: fit-content;
+      min-width: 126px;
       position: relative;
-      box-shadow: var(--shadow-sm);
     }
-    .trophy-node.is-ready {
-      border-color: #10B981;
-      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
-    }
-    .trophy-node.is-claimed {
-      border-color: #93C5FD;
-      background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%);
-    }
-    .trophy-node.is-pet-node {
-      border-color: #C084FC;
-    }
-    .trophy-star-chip {
-      background: #1E3A8A;
-      color: #FDE047;
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 2px 10px;
-      border-radius: 999px;
-      direction: ltr;
-    }
-    .trophy-node-visual {
-      width: 66px;
-      height: 70px;
+    .road-stop.pos-center { align-self: center; }
+    .road-stop.pos-right  { align-self: flex-start; margin-inline-start: clamp(8px, 8%, 72px); }
+    .road-stop.pos-left   { align-self: flex-end; margin-inline-end: clamp(8px, 8%, 72px); }
+
+    .road-medallion {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 4px solid #CBD5E1;
+      background: #FFFFFF;
+      box-shadow: 0 6px 0 #94A3B8, 0 10px 18px rgba(15, 23, 42, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.35rem;
+      cursor: pointer;
+      padding: 4px;
+      font-family: inherit;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .trophy-node-title {
+    .road-medallion:hover { transform: scale(1.06); }
+    .road-medallion:active { transform: translateY(3px) scale(0.98); }
+    .road-medallion.is-start {
+      width: 70px;
+      height: 70px;
+      border-color: #10B981;
+      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
+      box-shadow: 0 5px 0 #059669, 0 8px 14px rgba(5, 150, 105, 0.22);
+      cursor: default;
+      font-size: 1.9rem;
+    }
+    .road-medallion.is-locked {
+      border-color: #CBD5E1;
+      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+      box-shadow: 0 5px 0 #94A3B8, 0 8px 14px rgba(15, 23, 42, 0.1);
+    }
+    .road-medallion.is-ready {
+      width: 92px;
+      height: 92px;
+      border-color: #10B981;
+      background: linear-gradient(180deg, #FEF9C3 0%, #D1FAE5 100%);
+      box-shadow: 0 6px 0 #059669, 0 0 24px rgba(16, 185, 129, 0.55);
+      animation: roadReadyPulse 1.35s ease-in-out infinite;
+    }
+    .road-medallion.is-claimed {
+      border-color: #F59E0B;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      box-shadow: 0 6px 0 #D97706, 0 10px 18px rgba(217, 119, 6, 0.22);
+    }
+    .road-medallion.is-pet-stop.is-claimed {
+      border-color: #A855F7;
+      box-shadow: 0 6px 0 #7E22CE, 0 10px 18px rgba(126, 34, 206, 0.24);
+    }
+    @keyframes roadReadyPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .road-medallion-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.15rem;
+    }
+    .road-medallion-inner img { width: 88%; height: 88%; object-fit: contain; }
+    .road-lock-chip {
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      background: #475569;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 999px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+    }
+    .road-check-chip {
+      position: absolute;
+      bottom: -4px;
+      left: -4px;
+      background: #10B981;
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 999px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+    .road-star-chip {
+      position: absolute;
+      top: -10px;
+      right: 50%;
+      transform: translateX(50%);
+      background: #1E3A8A;
+      color: #FDE047;
+      border: 2px solid #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 1px 9px;
+      border-radius: 999px;
+      direction: ltr;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+    .road-stop-info {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 4px 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      max-width: 158px;
+    }
+    .road-stop.is-ready .road-stop-info {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+    .road-stop-name { font-size: 0.82rem; font-weight: 900; color: #1E293B; line-height: 1.2; }
+    .road-stop-sub { font-size: 0.7rem; font-weight: 800; color: #64748B; }
+    .road-stop.is-ready .road-stop-sub { color: #047857; font-weight: 900; }
+
+    .road-traveler {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 52px;
+      height: 52px;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      border-radius: 50%;
+      border: 3.5px solid #F59E0B;
+      background: #FFFFFF;
+      box-shadow: 0 5px 14px rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.15s ease;
+    }
+    .road-traveler img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; }
+    .road-traveler-tag {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #F59E0B;
+      color: #451A03;
+      border: 1.5px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Post-Run Summary Road Hook Card */
+    .summary-road-card {
+      width: 100%;
+      background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 55%, #FEF3C7 100%);
+      border: 2.5px solid #60A5FA;
+      border-bottom-width: 5px;
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: right;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .summary-road-card:hover { transform: translateY(-2px); border-color: #2563EB; }
+    .summary-road-card.has-new-reward {
+      border-color: #10B981;
+      background: linear-gradient(135deg, #D1FAE5 0%, #FEF9C3 100%);
+      animation: chestPulse 1.4s ease-in-out infinite;
+    }
+
+    /* Full-Screen 3D Reward Pop-Out Showcase Modal */
+    .reward-reveal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10025;
+      background: radial-gradient(circle at 50% 35%, rgba(30, 58, 138, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    .reward-reveal-backdrop.open {
+      display: flex;
+      animation: rewardFadeIn 0.22s ease-out;
+    }
+    @keyframes rewardFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .reward-reveal-card {
+      position: relative;
+      width: min(560px, 100%);
+      max-height: 94dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FEFCE8 52%, #EFF6FF 100%);
+      border: 4px solid #FACC15;
+      border-radius: 28px;
+      padding: 16px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
+      animation: rewardPopOut 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes rewardPopOut {
+      from { transform: scale(0.76) translateY(24px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .reward-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reward-star-badge {
+      background: linear-gradient(135deg, #1E3A8A, #7C3AED);
+      color: #FDE047;
+      border-radius: 999px;
+      padding: 4px 13px;
       font-size: 0.84rem;
+      font-weight: 900;
+    }
+    .reward-stage-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(220px, 38vh, 330px);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 3px solid #93C5FD;
+      background: radial-gradient(circle at 50% 42%, #38BDF8 0%, #1E3A8A 62%, #0F172A 100%);
+      box-shadow: inset 0 6px 22px rgba(15, 23, 42, 0.4);
+    }
+    .reward-reveal-title {
+      margin: 0;
+      font-size: clamp(1.22rem, 4.4vw, 1.62rem);
       font-weight: 900;
       color: #1E293B;
       line-height: 1.25;
+    }
+    .reward-what-txt {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.45;
+      max-width: 460px;
+    }
+    .reward-perk-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #ECFDF5 0%, #DBEAFE 100%);
+      border: 2px solid #34D399;
+      border-radius: 15px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #065F46;
+      line-height: 1.35;
+    }
+    .reward-actions-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+    .reward-actions-row .btn {
+      flex: 1 1 160px;
+      min-height: 46px;
+      font-size: 0.96rem;
     }
     .char360-stage.pet-stage-big {
       height: clamp(220px, 34vh, 290px);
@@ -3557,33 +3878,57 @@
           </div>
         </div>
 
-        <!-- DEDICATED TROPHY ROAD, DAILY QUESTS & MYSTERY CHESTS TAB -->
+        <!-- DEDICATED WINDING TROPHY ROAD, DAILY QUESTS & MYSTERY CHESTS TAB -->
         <div id="tabTrophies" class="cr-tab-pane" data-tab-pane="trophies">
-          <div class="eng-card">
-            <div class="eng-top-row">
-              <span id="homeStreakPill" class="eng-streak-pill">🔥 רצף יומי: 1 ימים (🛡️ 1 הגנות)</span>
-              <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות הפתעה: 0</button>
+          <div class="road-header-pill-bar">
+            <span class="road-stars-pill">⭐ כוכבים בדרך: <strong id="roadStarsCount">0</strong></span>
+            <span id="homeStreakPill" class="eng-streak-pill">🔥 רצף יומי: 1 ימים (🛡️ 1)</span>
+            <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות הפתעה: 0</button>
+            <button id="roadScrollMeBtn" class="btn btn-blue btn-tool" type="button">📍 איפה אני?</button>
+          </div>
+
+          <div class="panel-card" style="padding:12px;">
+            <h2 class="panel-title">🗺️ דרך הגביעים — מתקדמים בשביל ופותחים פרסים ב־3D!</h2>
+            <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
+              ✨ בכל ריצה אוספים ⭐ כוכבים ומתקדמים במפה! הגעתם לתחנה? לחצו על העיגול הזוהר כדי לפתוח את הפרס במסך מלא!
             </div>
-            <div id="homeTrophyBanner" class="trophy-banner">
-              <div class="trophy-meta">
-                <div id="homeTrophyTitle" class="trophy-title">🏆 דרך הגביעים: 0 / 5 ⭐ ← +60 🪙</div>
-                <div class="trophy-bar"><div id="homeTrophyFill" class="trophy-fill" style="width:0%"></div></div>
+
+            <div id="trophyRoadMap" class="trophy-road-map">
+              <span class="road-deco" style="top:24px;right:16px;">🌳</span>
+              <span class="road-deco" style="top:130px;left:18px;">🦋</span>
+              <span class="road-deco" style="top:290px;right:20px;">🌸</span>
+              <span class="road-deco" style="top:480px;left:22px;">☁️</span>
+              <span class="road-deco" style="top:690px;right:18px;">🌈</span>
+              <span class="road-deco" style="top:920px;left:20px;">🎈</span>
+              <span class="road-deco" style="top:1160px;right:18px;">🪐</span>
+              <span class="road-deco" style="top:1420px;left:20px;">✨</span>
+              <span class="road-deco" style="bottom:28px;right:18px;">🏰</span>
+
+              <svg id="trophyRoadSvg" class="trophy-road-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="roadDoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#10B981" />
+                    <stop offset="55%" stop-color="#38BDF8" />
+                    <stop offset="100%" stop-color="#F59E0B" />
+                  </linearGradient>
+                </defs>
+                <path id="roadPathEdge" fill="none" stroke="rgba(148, 163, 184, 0.42)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathBase" fill="none" stroke="#FFFBEB" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathFill" fill="none" stroke="url(#roadDoneGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathDash" fill="none" stroke="rgba(255, 255, 255, 0.85)" stroke-width="3.2" stroke-dasharray="10 12" stroke-linecap="round" />
+              </svg>
+
+              <div id="roadTraveler" class="road-traveler" aria-hidden="true">
+                <span class="road-traveler-tag">אני כאן ⭐</span>
               </div>
-              <button id="homeTrophyClaimBtn" class="btn btn-3d btn-green btn-tool hidden" type="button">קח פרס! 🎉</button>
+
+              <div id="trophyRoadList" class="trophy-road-stops"></div>
             </div>
           </div>
 
           <div class="panel-card">
             <h2 class="panel-title">📋 3 משימות להיום (מסיימים את כולן = 🎁 תיבת הפתעה!)</h2>
             <div id="dailyQuestsList" class="quests-grid"></div>
-          </div>
-
-          <div class="panel-card">
-            <h2 class="panel-title">🏆 דרך הגביעים — אוספים ⭐ כוכבים בריצה ופותחים מתנות ומלווים!</h2>
-            <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
-              💡 כל שער שתעברו בריצה נותן ⭐ כוכבים! הגיעו למספר הכוכבים ולחצו על הכפתור הירוק כדי לקבל מטבעות, תיבות וחברים מלווים חדשים!
-            </div>
-            <div id="trophyRoadList" class="trophy-road-grid"></div>
           </div>
         </div>
 
@@ -3888,12 +4233,15 @@
 
         <p id="summaryMsg" class="summary-msg"></p>
 
+        <button id="summaryRoadCard" class="summary-road-card" type="button"></button>
+
         <div class="summary-actions">
           <button id="summaryRunAgainBtn" class="btn btn-3d btn-green btn-summary" type="button">רוץ שוב! 🛹</button>
+          <button id="summaryTrophiesBtn" class="btn btn-3d btn-amber btn-summary" type="button">🗺️ דרך הגביעים</button>
           <button id="summaryLeaderboardBtn" class="btn btn-3d btn-purple btn-summary" type="button">🏆 טבלת אלופים</button>
           <button id="summaryShopBtn" class="btn btn-3d btn-pink btn-summary" type="button">🛍️ חנות</button>
-          <button id="summaryAlbumBtn" class="btn btn-3d btn-amber btn-summary" type="button">🃏 קלפים</button>
-          <button id="summaryHomeBtn" class="btn btn-3d btn-blue btn-summary" type="button">🏠 חזרה לבית</button>
+          <button id="summaryAlbumBtn" class="btn btn-3d btn-blue btn-summary" type="button">🃏 קלפים</button>
+          <button id="summaryHomeBtn" class="btn btn-3d btn-neutral btn-summary" type="button">🏠 חזרה לבית</button>
         </div>
       </div>
     </section>
@@ -4219,6 +4567,28 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       MODAL 6: FULL-SCREEN 3D TROPHY ROAD REWARD POP-OUT SHOWCASE
+  ========================================================================= -->
+  <div id="rewardRevealModal" class="reward-reveal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+    <div class="reward-reveal-card">
+      <div class="reward-top-bar">
+        <span id="rewardStarBadge" class="reward-star-badge">🏆 תחנת 15 ⭐</span>
+        <button class="btn btn-close" id="rewardCloseX" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div class="reward-stage-wrap">
+        <canvas id="reward360Canvas" class="char360-canvas" aria-label="תצוגת תלת-ממד של הפרס"></canvas>
+      </div>
+      <h3 id="rewardTitle" class="reward-reveal-title">🎉 הפרס שלך נפתח!</h3>
+      <p id="rewardWhatIsIt" class="reward-what-txt"></p>
+      <div id="rewardPerkBanner" class="reward-perk-banner"></div>
+      <div class="reward-actions-row">
+        <button id="rewardApplyBtn" class="btn btn-3d btn-green hidden" type="button">✨ הוסף והפעל עכשיו!</button>
+        <button id="rewardConfirmBtn" class="btn btn-3d btn-blue" type="button">אישור 👍 </button>
+      </div>
+    </div>
+  </div>
+
   <script src="libs/three.min.js"></script>
   <script src="libs/engine3d.js"></script>
   <script src="libs/cloud.js"></script>
@@ -4345,18 +4715,78 @@
       ];
 
       const TROPHY_ROAD = [
-        { id: "tr_5",   stars: 5,   type: "coins", amount: 60,  icon: "🪙", label: "+60 🪙 מטבעות מתנה" },
-        { id: "tr_15",  stars: 15,  type: "pet",   petId: "fairy", bonusChest: 1, icon: "🧚‍♀️", label: "מלווה חדש: טינקי הפיה + 🎁 תיבה!" },
-        { id: "tr_25",  stars: 25,  type: "coins", amount: 100, icon: "🪙", label: "+100 🪙 מטבעות" },
-        { id: "tr_40",  stars: 40,  type: "pet",   petId: "drone", bonusCoins: 80, icon: "🛸", label: "מלווה חדש: ביט הרחפן + 80 🪙" },
-        { id: "tr_60",  stars: 60,  type: "chest", amount: 1,   icon: "🎁", label: "🎁 תיבת זהב!" },
-        { id: "tr_85",  stars: 85,  type: "pet",   petId: "puppy", bonusCoins: 120, icon: "🐶", label: "מלווה חדש: פלאפי גור־הענן + 120 🪙" },
-        { id: "tr_115", stars: 115, type: "chest", amount: 1,   icon: "🎁", label: "🎁 תיבה אפית!" },
-        { id: "tr_140", stars: 140, type: "pet",   petId: "slime", bonusCoins: 150, icon: "⭐", label: "מלווה חדש: ג׳לי־כוכב + 150 🪙" },
-        { id: "tr_190", stars: 190, type: "coins", amount: 240, icon: "🪙", label: "+240 🪙 מטבעות" },
-        { id: "tr_260", stars: 260, type: "chest", amount: 1,   icon: "🎁", label: "🎁 תיבת אגדה!" },
-        { id: "tr_360", stars: 360, type: "coins", amount: 400, icon: "🪙", label: "+400 🪙 מטבעות" },
-        { id: "tr_500", stars: 500, type: "chest", amount: 2,   icon: "👑", label: "👑 🎁×2 תיבות אלופים!" }
+        {
+          id: "tr_5", stars: 5, type: "coins", amount: 60, propType: "coins", icon: "🪙",
+          label: "+60 🪙 מטבעות מתנה", shortTitle: "60 🪙 מתנה", mysteryHint: "שק מטבעות",
+          whatIsIt: "שק מטבעות זהב נוצץ על התחלת המסע שלכם בדרך הגביעים!",
+          perkSummary: "🪙 +60 מטבעות זהב לקניית אביזרים בחנות!"
+        },
+        {
+          id: "tr_15", stars: 15, type: "pet", petId: "fairy", bonusChest: 1, icon: "🧚‍♀️",
+          label: "מלווה חדש: טינקי הפיה + 🎁 תיבה!", shortTitle: "טינקי הפיה", mysteryHint: "מלווה קסומה",
+          whatIsIt: "פיית כוכבים חמודה שעפה לצדכם בתלת־ממד עם כנפי פרפר מנצנצות ושרביט קסם!",
+          perkSummary: "✨ אבקת פיות: +1 ⭐ כוכב בונוס כל שער רביעי + 🎁 תיבת הפתעה!"
+        },
+        {
+          id: "tr_25", stars: 25, type: "coins", amount: 100, propType: "coins", icon: "🪙",
+          label: "+100 🪙 מטבעות", shortTitle: "100 🪙 אוצר", mysteryHint: "אוצר זהב",
+          whatIsIt: "קופת אוצר מלאה ב־100 מטבעות זהב על ההתמדה שלכם במסלול!",
+          perkSummary: "🪙 +100 מטבעות זהב לקניית אביזרים בחנות!"
+        },
+        {
+          id: "tr_40", stars: 40, type: "pet", petId: "drone", bonusCoins: 80, icon: "🛸",
+          label: "מלווה חדש: ביט הרחפן + 80 🪙", shortTitle: "ביט הרחפן", mysteryHint: "רחפן חכם",
+          whatIsIt: "רחפן עתידני וחייכן עם 4 מדחפים מסתובבים ועיניים מאירות שמרחף לצדכם בריצה!",
+          perkSummary: "✨ רדאר מגנטי: +3 שניות לכל מגנט מטבעות 🧲 + 80 🪙 מתנה!"
+        },
+        {
+          id: "tr_60", stars: 60, type: "chest", amount: 1, propType: "chest", icon: "🎁",
+          label: "🎁 תיבת זהב!", shortTitle: "תיבת זהב", mysteryHint: "תיבת קסם",
+          whatIsIt: "תיבת הפתעה מוזהבת מלאה בפרסים אקראיים שכיף לפתוח!",
+          perkSummary: "🎁 מעניקה שלל מטבעות, XP לדמות וסיכוי לכוכבי בונוס!"
+        },
+        {
+          id: "tr_85", stars: 85, type: "pet", petId: "puppy", bonusCoins: 120, icon: "🐶",
+          label: "מלווה חדש: פלאפי גור־הענן + 120 🪙", shortTitle: "פלאפי גור־הענן", mysteryHint: "גור עננים",
+          whatIsIt: "גור עננים רך, לבן ושמח עם קולר פעמון זהב שמכשכש בזנב לצדכם בריצה!",
+          perkSummary: "✨ ענן מגן: סיכוי מוגבר ל־🛡️ מגן בועה במסלול + 120 🪙 מתנה!"
+        },
+        {
+          id: "tr_115", stars: 115, type: "chest", amount: 1, propType: "chest", icon: "🎁",
+          label: "🎁 תיבה אפית!", shortTitle: "תיבה אפית", mysteryHint: "תיבה אפית",
+          whatIsIt: "תיבת אוצר אפית נוצצת עם הפתעות שוות במיוחד לגולשים מתקדמים!",
+          perkSummary: "🎁 תיבת הפתעה מוכנה לחיזוק הדמות והמטבעות שלך!"
+        },
+        {
+          id: "tr_140", stars: 140, type: "pet", petId: "slime", bonusCoins: 150, icon: "⭐",
+          label: "מלווה חדש: ג׳לי־כוכב + 150 🪙", shortTitle: "ג׳לי־כוכב", mysteryHint: "יצור חלל חמוד",
+          whatIsIt: "חבר ג׳לי חללי שקוף וקופצני עם כוכב זוהר בבטן וטבעת שבתאי מסתובבת!",
+          perkSummary: "✨ פיצוץ כוכבים: +20 🪙 על הבסת בוס ו־+8 🪙 בשער נקמה + 150 🪙!"
+        },
+        {
+          id: "tr_190", stars: 190, type: "item", itemId: "crown", bonusCoins: 240, icon: "👑",
+          label: "👑 כתר אלופים + 240 🪙", shortTitle: "כתר אלופים", mysteryHint: "אביזר מלכותי",
+          whatIsIt: "כתר אלופים מוזהב בתלת־ממד שניתן להלביש בחינם על כל דמות במשחק!",
+          perkSummary: "👑 אביזר ראש יוקרתי במתנה (נפתח בחינם!) + 240 🪙 מטבעות!"
+        },
+        {
+          id: "tr_260", stars: 260, type: "chest", amount: 1, propType: "chest", icon: "🎁",
+          label: "🎁 תיבת אגדה!", shortTitle: "תיבת אגדה", mysteryHint: "תיבת אגדה",
+          whatIsIt: "תיבת אגדה נדירה של אלופי החשבון עם אוצרות מנצנצים!",
+          perkSummary: "🎁 תיבת הפתעה מוכנה לפתיחה מיידית!"
+        },
+        {
+          id: "tr_360", stars: 360, type: "item", itemId: "skate_gold", bonusCoins: 400, icon: "🛹",
+          label: "🛹 סקייטבורד זהב + 400 🪙", shortTitle: "סקייטבורד זהב", mysteryHint: "גלשן מוזהב",
+          whatIsIt: "סקייטבורד זהב נוצץ בתלת־ממד שהדמות שלכם גולשת עליו במסלול!",
+          perkSummary: "🛹 גלשן תלת־ממד במתנה (נפתח בחינם!) + 400 🪙 מטבעות!"
+        },
+        {
+          id: "tr_500", stars: 500, type: "chest", amount: 2, propType: "champion_chest", icon: "🏰",
+          label: "👑 🎁×2 תיבות אלופים!", shortTitle: "אוצר הטירה!", mysteryHint: "טירת האלופים",
+          whatIsIt: "הגעתם לפסגת טירת האלופים של דרך הגביעים! כבוד של מאסטרים אמיתיים!",
+          perkSummary: "👑 זוג תיבות אלופים (🎁×2) לפתיחה חגיגית!"
+        }
       ];
 
       const DAILY_QUEST_TEMPLATES = [
@@ -4809,7 +5239,9 @@
         toastTimerId: null,
         toastQueue: [],
         toastActive: false,
-        isPseudoFullscreen: false
+        isPseudoFullscreen: false,
+        lastSeenRoadStars: 0,
+        activeRewardShowcase: null
       };
 
       // Aggregate anonymous guest counters for admin analytics (never saves guest progress!)
@@ -5291,6 +5723,7 @@
           }
 
           session.profile = loadedProfile;
+          session.lastSeenRoadStars = loadedProfile.totalStars || 0;
           ensureDailyState(session.profile);
           all[key] = session.profile;
           writeAllProfiles(all);
@@ -5342,6 +5775,7 @@
         session.isAdmin = false;
         session.userKey = null;
         session.profile = createDefaultProfile("אורח");
+        session.lastSeenRoadStars = 0;
         ensureDailyState(session.profile);
         bumpGuestTelemetry({ sessions: 1 });
         enterMainMenu();
@@ -6763,10 +7197,12 @@
             const heroesVisible = session.activeScreen === "menu" && session.menuTab === "heroes";
             const petsVisible = session.activeScreen === "menu" && session.menuTab === "pets";
             const shopVisible = session.activeScreen === "menu" && session.menuTab === "shop";
+            const rewardVisible = Boolean(els.rewardRevealModal && els.rewardRevealModal.classList.contains("open") && session.activeRewardShowcase);
             const miniTarget = this.getActiveMiniTarget();
             if (heroesVisible) this.renderCanvas(els.char360Canvas, "heroes");
             if (petsVisible) this.renderCanvas(els.pet360Canvas, "pets");
             if (shopVisible) this.renderCanvas(els.shop360Canvas, "shop");
+            if (rewardVisible) this.renderCanvas(els.reward360Canvas, "reward");
             if (miniTarget) {
               const ms = this.ensureMiniStage(miniTarget.host);
               if (ms) {
@@ -6775,7 +7211,7 @@
               }
             }
 
-            if (heroesVisible || petsVisible || shopVisible || miniTarget) {
+            if (heroesVisible || petsVisible || shopVisible || rewardVisible || miniTarget) {
               this.rafId = requestAnimationFrame(step);
             } else {
               this.rafId = null;
@@ -6789,14 +7225,16 @@
           const rect = canvas.getBoundingClientRect();
           if (rect.width < 10 || rect.height < 10) return;
           const isPetOnly = mode === "pets";
+          const isReward = mode === "reward";
           const showHudInfo = mode === "heroes";
           const petInfo = getPetInfo(session.profile);
+          const sc = isReward ? session.activeRewardShowcase : null;
 
           // GPU-accelerated WebGL2 / Three.js 360° Studio Viewer (full PBR lighting, soft shadows, organic 3D sculpts!)
           if (window.Engine3D && !this.failedWebGL.has(canvas)) {
             let studio = this.studios.get(canvas);
             if (!studio) {
-              studio = window.Engine3D.createStudio360(canvas, { compact: mode === "shop", petOnly: isPetOnly });
+              studio = window.Engine3D.createStudio360(canvas, { compact: mode === "shop", petOnly: isPetOnly, rewardShowcase: isReward });
               if (studio) {
                 this.studios.set(canvas, studio);
               } else {
@@ -6804,16 +7242,19 @@
               }
             }
             if (studio) {
+              const avId = isReward && sc && sc.previewAvatarId ? sc.previewAvatarId : session.profile.selectedAvatar;
+              const eqObj = isReward && sc && sc.previewEq ? sc.previewEq : session.profile.equippedAccessories;
+              const extraOpts = isReward
+                ? sc
+                : ((showHudInfo || isPetOnly) ? { petId: petInfo.petId, petStage: petInfo.stage } : null);
               studio.render(
                 this.lastDt,
                 this.yaw,
                 this.pitch,
                 this.animTime,
-                session.profile.selectedAvatar,
-                session.profile.equippedAccessories,
-                (showHudInfo || isPetOnly)
-                  ? { petId: petInfo.petId, petStage: petInfo.stage }
-                  : null
+                avId,
+                eqObj,
+                extraOpts
               );
               if (showHudInfo && els.char360Angle) {
                 const deg = ((Math.round((this.yaw * 180) / Math.PI) % 360) + 360) % 360;
@@ -6982,9 +7423,15 @@
         homeQuickPetsTitle: document.getElementById("homeQuickPetsTitle"),
         homeStreakPill: document.getElementById("homeStreakPill"),
         homeChestBtn: document.getElementById("homeChestBtn"),
-        homeTrophyTitle: document.getElementById("homeTrophyTitle"),
-        homeTrophyFill: document.getElementById("homeTrophyFill"),
-        homeTrophyClaimBtn: document.getElementById("homeTrophyClaimBtn"),
+        roadStarsCount: document.getElementById("roadStarsCount"),
+        roadScrollMeBtn: document.getElementById("roadScrollMeBtn"),
+        trophyRoadMap: document.getElementById("trophyRoadMap"),
+        trophyRoadSvg: document.getElementById("trophyRoadSvg"),
+        roadPathEdge: document.getElementById("roadPathEdge"),
+        roadPathBase: document.getElementById("roadPathBase"),
+        roadPathFill: document.getElementById("roadPathFill"),
+        roadPathDash: document.getElementById("roadPathDash"),
+        roadTraveler: document.getElementById("roadTraveler"),
         dailyQuestsList: document.getElementById("dailyQuestsList"),
         trophyRoadList: document.getElementById("trophyRoadList"),
         homeStatsGrid: document.getElementById("homeStatsGrid"),
@@ -7062,7 +7509,9 @@
         sumCoinsVal: document.getElementById("sumCoinsVal"),
         sumStreakVal: document.getElementById("sumStreakVal"),
         summaryMsg: document.getElementById("summaryMsg"),
+        summaryRoadCard: document.getElementById("summaryRoadCard"),
         summaryRunAgainBtn: document.getElementById("summaryRunAgainBtn"),
+        summaryTrophiesBtn: document.getElementById("summaryTrophiesBtn"),
         summaryLeaderboardBtn: document.getElementById("summaryLeaderboardBtn"),
         summaryShopBtn: document.getElementById("summaryShopBtn"),
         summaryAlbumBtn: document.getElementById("summaryAlbumBtn"),
@@ -7126,6 +7575,15 @@
 
         howToModal: document.getElementById("howToModal"),
         chestModal: document.getElementById("chestModal"),
+        rewardRevealModal: document.getElementById("rewardRevealModal"),
+        rewardStarBadge: document.getElementById("rewardStarBadge"),
+        rewardCloseX: document.getElementById("rewardCloseX"),
+        reward360Canvas: document.getElementById("reward360Canvas"),
+        rewardTitle: document.getElementById("rewardTitle"),
+        rewardWhatIsIt: document.getElementById("rewardWhatIsIt"),
+        rewardPerkBanner: document.getElementById("rewardPerkBanner"),
+        rewardApplyBtn: document.getElementById("rewardApplyBtn"),
+        rewardConfirmBtn: document.getElementById("rewardConfirmBtn"),
         howToModalTitle: document.getElementById("howToModalTitle"),
         howToCloseX: document.getElementById("howToCloseX"),
         howToConfirmBtn: document.getElementById("howToConfirmBtn"),
@@ -7243,10 +7701,12 @@
           els.playerPassLoginModal,
           els.hintModal,
           els.tableModal,
-          els.chestModal
+          els.chestModal,
+          els.rewardRevealModal
         ].forEach(m => { if (m) m.classList.remove("open"); });
         session.pendingFirstRunMaxNum = null;
         session.howToPausedRunner = false;
+        session.activeRewardShowcase = null;
         if (els.inlineResetBox) els.inlineResetBox.classList.add("hidden");
       }
 
@@ -7422,6 +7882,7 @@
         } else if (target === "trophies") {
           renderEngagementUI();
           renderTrophiesTabUI();
+          requestAnimationFrame(() => updateTrophyRoadGeometry(true));
         } else if (target === "heroes") {
           renderMenuUI();
           requestAnimationFrame(() => Turntable360.startLoop());
@@ -7651,15 +8112,8 @@
           els.homeChestBtn.classList.toggle("has-chest", chCount > 0);
         }
 
-        if (els.homeTrophyTitle) {
-          els.homeTrophyTitle.textContent = allDone
-            ? `👑 השלמת את כל דרך הגביעים! (${curStars} ⭐)`
-            : `🏆 דרך הגביעים: ${Math.min(curStars, nextMilestone.stars)} / ${nextMilestone.stars} ⭐ ← ${nextMilestone.label}`;
-        }
-        if (els.homeTrophyFill) els.homeTrophyFill.style.width = `${pct}%`;
-        if (els.homeTrophyClaimBtn) {
-          els.homeTrophyClaimBtn.classList.toggle("hidden", !canClaim);
-          els.homeTrophyClaimBtn.dataset.milestoneId = nextMilestone.id;
+        if (els.roadStarsCount) {
+          els.roadStarsCount.textContent = String(curStars);
         }
 
         if (els.dailyQuestsList) {
@@ -7699,59 +8153,395 @@
         }
       }
 
+      function getStopRewardVisualHtml(m, unlocked) {
+        if (!unlocked) return `<span>❓</span>`;
+        if (m.type === "pet") {
+          const petInf = getPetInfo(session.profile);
+          return renderPetVisual(m.petId, m.petId === "dragon" ? petInf.stage : 0, m.icon);
+        }
+        if (m.type === "item") {
+          return renderAvatarVisual(session.profile.selectedAvatar, { [m.itemId === "crown" ? "head" : "board"]: m.itemId });
+        }
+        return `<span>${m.icon || "🎁"}</span>`;
+      }
+
       function renderTrophiesTabUI() {
         if (!els.trophyRoadList) return;
         const p = session.profile;
         if (!p) return;
         const curStars = p.totalStars || 0;
         const claimedSet = new Set(p.trophyClaimed || []);
+        if (els.roadStarsCount) els.roadStarsCount.textContent = String(curStars);
         els.trophyRoadList.innerHTML = "";
 
-        TROPHY_ROAD.forEach(m => {
+        // Start Flag Station (0 Stars)
+        const startStop = document.createElement("div");
+        startStop.className = "road-stop pos-center";
+        startStop.dataset.roadStars = "0";
+        startStop.innerHTML = `
+          <div class="road-medallion is-start" title="נקודת התחלה">🏁</div>
+          <div class="road-stop-info">
+            <span class="road-stop-name">יציאה לדרך!</span>
+            <span class="road-stop-sub">0 ⭐ • מתחילים לרוץ</span>
+          </div>
+        `;
+        els.trophyRoadList.appendChild(startStop);
+
+        // Winding Wave Pattern: center -> right -> center -> left -> ...
+        const wave = ["pos-right", "pos-center", "pos-left", "pos-center"];
+        TROPHY_ROAD.forEach((m, idx) => {
+          const unlocked = curStars >= m.stars;
           const claimed = claimedSet.has(m.id);
-          const ready = !claimed && curStars >= m.stars;
-          const pct = Math.min(100, Math.round((curStars / Math.max(1, m.stars)) * 100));
-          const card = document.createElement("div");
-          card.className = "trophy-node" + (ready ? " is-ready" : (claimed ? " is-claimed" : "")) + (m.type === "pet" ? " is-pet-node" : "");
-          const visualHtml = m.type === "pet" ? renderPetVisual(m.petId, 0, m.icon) : `<span>${m.icon || "🎁"}</span>`;
-          card.innerHTML = `
-            <span class="trophy-star-chip">⭐ ${m.stars}</span>
-            <div class="trophy-node-visual">${visualHtml}</div>
-            <div class="trophy-node-title">${m.label}</div>
-            <div class="trophy-bar"><div class="trophy-fill" style="width:${pct}%"></div></div>
-            <div class="trophy-node-action" style="width:100%;display:flex;justify-content:center;"></div>
+          const ready = unlocked && !claimed;
+          const isPet = m.type === "pet";
+          const isItem = m.type === "item";
+          const shopItem = isItem ? SHOP_ITEMS.find(it => it.id === m.itemId) : null;
+          const isApplied = (isPet && p.selectedPet === m.petId) || (shopItem && p.equippedAccessories && p.equippedAccessories[shopItem.slot] === shopItem.id);
+
+          const stop = document.createElement("div");
+          stop.className = `road-stop ${wave[idx % wave.length]}` + (ready ? " is-ready" : (claimed ? " is-claimed" : " is-locked"));
+          stop.dataset.roadStars = String(m.stars);
+          stop.dataset.milestoneId = m.id;
+
+          const medBtn = document.createElement("button");
+          medBtn.type = "button";
+          medBtn.className = "road-medallion"
+            + (ready ? " is-ready" : (claimed ? " is-claimed" : " is-locked"))
+            + (isPet ? " is-pet-stop" : "");
+          medBtn.setAttribute("aria-label", unlocked ? `${m.shortTitle} (${m.stars} כוכבים)` : `תחנה נעולה (${m.stars} כוכבים)`);
+
+          const cornerChip = !unlocked
+            ? `<span class="road-lock-chip">🔒</span>`
+            : (ready
+              ? `<span class="road-check-chip" style="background:#F59E0B;">✨</span>`
+              : `<span class="road-check-chip">${isApplied ? "⭐" : "✔"}</span>`);
+
+          medBtn.innerHTML = `
+            <span class="road-star-chip">⭐ ${m.stars}</span>
+            <div class="road-medallion-inner">${getStopRewardVisualHtml(m, unlocked)}</div>
+            ${cornerChip}
           `;
-          const actWrap = card.querySelector(".trophy-node-action");
-          if (ready) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "btn btn-3d btn-green btn-shop-buy";
-            btn.textContent = "🎉 קח מתנה!";
-            btn.addEventListener("click", () => claimTrophyMilestone(m.id));
-            actWrap.appendChild(btn);
-          } else if (claimed) {
-            if (m.type === "pet") {
-              const goBtn = document.createElement("button");
-              goBtn.type = "button";
-              goBtn.className = "btn btn-blue btn-tool";
-              goBtn.style.cssText = "min-height:28px;font-size:0.74rem;padding:2px 10px;";
-              goBtn.textContent = "✔ נפתח! עבור למלווים 🐾";
-              goBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
-              actWrap.appendChild(goBtn);
-            } else {
-              const doneTag = document.createElement("span");
-              doneTag.style.cssText = "color:#059669;font-size:0.8rem;font-weight:900;";
-              doneTag.textContent = "✔ נאסף!";
-              actWrap.appendChild(doneTag);
+          medBtn.addEventListener("click", () => {
+            if (!unlocked) {
+              playSFX("wrong");
+              showToast(`🔒 תחנה זו תיפתח ב־${m.stars} ⭐! חסרים עוד ${m.stars - curStars} כוכבים 🌟`, 2600);
+              return;
             }
+            openMilestoneShowcase(m.id);
+          });
+
+          const info = document.createElement("div");
+          info.className = "road-stop-info";
+          if (ready) {
+            info.innerHTML = `
+              <span class="road-stop-name">🎁 נפתח: ${m.shortTitle}!</span>
+              <span class="road-stop-sub">לחצו לחשיפה ב־3D! ✨</span>
+            `;
+          } else if (claimed) {
+            info.innerHTML = `
+              <span class="road-stop-name">${m.icon} ${m.shortTitle}</span>
+              <span class="road-stop-sub">${isApplied ? "✔ פעיל עכשיו!" : "לחצו לצפייה / הפעלה ✨"}</span>
+            `;
           } else {
-            const remTag = document.createElement("span");
-            remTag.style.cssText = "color:#64748B;font-size:0.76rem;font-weight:800;";
-            remTag.textContent = `🔒 עוד ${Math.max(1, m.stars - curStars)} ⭐`;
-            actWrap.appendChild(remTag);
+            info.innerHTML = `
+              <span class="road-stop-name">🔒 ${m.mysteryHint || "הפתעה!"}</span>
+              <span class="road-stop-sub">עוד ${Math.max(1, m.stars - curStars)} ⭐</span>
+            `;
           }
-          els.trophyRoadList.appendChild(card);
+
+          stop.appendChild(medBtn);
+          stop.appendChild(info);
+          els.trophyRoadList.appendChild(stop);
         });
+
+        if (els.roadTraveler) {
+          const heroThumb = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
+          els.roadTraveler.innerHTML = `${heroThumb}<span class="road-traveler-tag">אני כאן! ${curStars}⭐</span>`;
+        }
+        requestAnimationFrame(() => updateTrophyRoadGeometry(false));
+      }
+
+      let roadAnimRaf = null;
+      function updateTrophyRoadGeometry(allowAnimate = false) {
+        if (!els.trophyRoadMap || !els.trophyRoadSvg || !els.trophyRoadList || !els.roadPathBase) return;
+        if (session.activeScreen !== "menu" || session.menuTab !== "trophies") return;
+        const mapRect = els.trophyRoadMap.getBoundingClientRect();
+        if (mapRect.width < 40 || mapRect.height < 40) return;
+
+        const medallions = Array.from(els.trophyRoadList.querySelectorAll(".road-stop .road-medallion"));
+        if (medallions.length < 2) return;
+
+        const pts = medallions.map(el => {
+          const r = el.getBoundingClientRect();
+          const stop = el.closest(".road-stop");
+          return {
+            x: (r.left + r.right) * 0.5 - mapRect.left,
+            y: (r.top + r.bottom) * 0.5 - mapRect.top,
+            stars: Number(stop ? stop.dataset.roadStars : 0) || 0
+          };
+        });
+
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i];
+          const p1 = pts[i + 1];
+          const midY = (p0.y + p1.y) * 0.5;
+          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+
+        els.trophyRoadSvg.setAttribute("viewBox", `0 0 ${mapRect.width.toFixed(1)} ${mapRect.height.toFixed(1)}`);
+        [els.roadPathEdge, els.roadPathBase, els.roadPathFill, els.roadPathDash].forEach(pathEl => {
+          if (pathEl) pathEl.setAttribute("d", d);
+        });
+
+        const totalLen = els.roadPathBase.getTotalLength();
+        if (!totalLen || !Number.isFinite(totalLen)) return;
+
+        // Find cumulative arc length for each station point by closest sample along the path
+        const SAMPLES = 240;
+        const samplePts = [];
+        for (let i = 0; i <= SAMPLES; i++) {
+          const len = (i / SAMPLES) * totalLen;
+          const pt = els.roadPathBase.getPointAtLength(len);
+          samplePts.push({ len, x: pt.x, y: pt.y });
+        }
+        const stationLens = pts.map((p, idx) => {
+          if (idx === 0) return 0;
+          if (idx === pts.length - 1) return totalLen;
+          let bestLen = 0;
+          let bestDist = Infinity;
+          for (const sp of samplePts) {
+            const dist = Math.hypot(sp.x - p.x, sp.y - p.y);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestLen = sp.len;
+            }
+          }
+          return bestLen;
+        });
+
+        function lenForStars(starVal) {
+          if (starVal <= 0) return 0;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const sA = pts[i].stars;
+            const sB = pts[i + 1].stars;
+            if (starVal <= sB) {
+              const frac = (starVal - sA) / Math.max(1, sB - sA);
+              return stationLens[i] + frac * (stationLens[i + 1] - stationLens[i]);
+            }
+          }
+          return totalLen;
+        }
+
+        function applyLen(len) {
+          if (els.roadPathFill) {
+            els.roadPathFill.style.strokeDasharray = `${totalLen.toFixed(1)}`;
+            els.roadPathFill.style.strokeDashoffset = `${Math.max(0, totalLen - len).toFixed(1)}`;
+          }
+          if (els.roadTraveler) {
+            const pos = els.roadPathBase.getPointAtLength(Math.max(0, Math.min(totalLen, len)));
+            const inwardOffset = pos.x < mapRect.width * 0.5 ? 58 : -58;
+            els.roadTraveler.style.left = `${(pos.x + inwardOffset).toFixed(1)}px`;
+            els.roadTraveler.style.top = `${pos.y.toFixed(1)}px`;
+          }
+        }
+
+        const curStars = (session.profile && session.profile.totalStars) || 0;
+        const fromStars = allowAnimate ? Math.min(curStars, Math.max(0, session.lastSeenRoadStars || 0)) : curStars;
+        const startLen = lenForStars(fromStars);
+        const endLen = lenForStars(curStars);
+        session.lastSeenRoadStars = curStars;
+
+        if (roadAnimRaf) {
+          cancelAnimationFrame(roadAnimRaf);
+          roadAnimRaf = null;
+        }
+        if (allowAnimate && endLen - startLen > 4) {
+          const t0 = performance.now();
+          const DUR = 920;
+          const tick = now => {
+            const t = Math.min(1, (now - t0) / DUR);
+            const ease = 1 - Math.pow(1 - t, 3);
+            applyLen(startLen + (endLen - startLen) * ease);
+            if (t < 1) {
+              roadAnimRaf = requestAnimationFrame(tick);
+            } else {
+              roadAnimRaf = null;
+            }
+          };
+          applyLen(startLen);
+          roadAnimRaf = requestAnimationFrame(tick);
+        } else {
+          applyLen(endLen);
+        }
+
+        if (allowAnimate && els.crTabViewport && els.roadTraveler) {
+          setTimeout(() => {
+            if (session.menuTab === "trophies" && els.roadTraveler) {
+              els.roadTraveler.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          }, 90);
+        }
+      }
+
+      function closeRewardRevealModal() {
+        if (els.rewardRevealModal) els.rewardRevealModal.classList.remove("open");
+        session.activeRewardShowcase = null;
+      }
+
+      function openMilestoneShowcase(milestoneId) {
+        const p = session.profile;
+        if (!p) return;
+        const m = TROPHY_ROAD.find(it => it.id === milestoneId);
+        if (!m) return;
+        const curStars = p.totalStars || 0;
+        if (curStars < m.stars) {
+          playSFX("wrong");
+          showToast(`🔒 תחנה זו תיפתח ב־${m.stars} ⭐!`, 2400);
+          return;
+        }
+
+        const claimedSet = new Set(p.trophyClaimed || []);
+        const isFirstUnlock = !claimedSet.has(m.id);
+        if (isFirstUnlock) {
+          claimedSet.add(m.id);
+          p.trophyClaimed = Array.from(claimedSet);
+          if (m.type === "coins") {
+            p.coins += m.amount;
+            p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + m.amount;
+          } else if (m.type === "chest") {
+            p.chestsAvailable = (p.chestsAvailable || 0) + m.amount;
+          } else if (m.type === "pet") {
+            if (m.bonusCoins) {
+              p.coins += m.bonusCoins;
+              p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + m.bonusCoins;
+            }
+            if (m.bonusChest) {
+              p.chestsAvailable = (p.chestsAvailable || 0) + m.bonusChest;
+            }
+          } else if (m.type === "item") {
+            if (m.bonusCoins) {
+              p.coins += m.bonusCoins;
+              p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + m.bonusCoins;
+            }
+            if (m.itemId && !p.ownedAccessories.includes(m.itemId)) {
+              p.ownedAccessories.push(m.itemId);
+            }
+          }
+          playSFX("milestone");
+          syncStickers(false);
+          saveActiveProfile();
+          updateHeaderUI(true);
+          renderEngagementUI();
+          renderTrophiesTabUI();
+          renderPetsTabUI();
+          renderHeroMasteryUI();
+          if (els.shopGrid) renderShopUI();
+        } else {
+          playSFX("click");
+        }
+
+        const petInfo = getPetInfo(p);
+        if (m.type === "pet") {
+          session.activeRewardShowcase = {
+            showcaseMode: "pet",
+            petId: m.petId,
+            petStage: m.petId === "dragon" ? petInfo.stage : 0
+          };
+        } else if (m.type === "item") {
+          const shopItem = SHOP_ITEMS.find(i => i.id === m.itemId);
+          const previewEq = { ...(p.equippedAccessories || {}) };
+          if (shopItem) previewEq[shopItem.slot] = shopItem.id;
+          session.activeRewardShowcase = {
+            showcaseMode: "item",
+            previewAvatarId: p.selectedAvatar,
+            previewEq
+          };
+        } else {
+          session.activeRewardShowcase = {
+            showcaseMode: "prop",
+            propType: m.propType || (m.type === "chest" ? "chest" : "coins")
+          };
+        }
+
+        Turntable360.autoSpin = true;
+        Turntable360.yaw = 0.25;
+        Turntable360.pitch = 0.14;
+
+        if (els.rewardStarBadge) {
+          els.rewardStarBadge.textContent = isFirstUnlock ? `🎉 תחנת ${m.stars} ⭐ נפתחה!` : `🏆 תחנת ${m.stars} ⭐`;
+        }
+        if (els.rewardTitle) {
+          els.rewardTitle.textContent = `${m.icon} ${m.shortTitle}`;
+        }
+        if (els.rewardWhatIsIt) {
+          els.rewardWhatIsIt.textContent = m.whatIsIt || m.label;
+        }
+        if (els.rewardPerkBanner) {
+          els.rewardPerkBanner.textContent = m.perkSummary || m.label;
+        }
+
+        if (els.rewardApplyBtn && els.rewardConfirmBtn) {
+          els.rewardApplyBtn.onclick = null;
+          els.rewardConfirmBtn.onclick = () => { playSFX("click"); closeRewardRevealModal(); };
+          els.rewardApplyBtn.className = "btn btn-3d btn-green";
+          els.rewardApplyBtn.classList.add("hidden");
+          els.rewardConfirmBtn.textContent = "אישור 👍";
+
+          if (m.type === "pet") {
+            const comp = COMPANIONS.find(c => c.id === m.petId);
+            const alreadyActive = p.selectedPet === m.petId;
+            els.rewardApplyBtn.classList.remove("hidden");
+            if (alreadyActive) {
+              els.rewardApplyBtn.className = "btn btn-3d btn-blue";
+              els.rewardApplyBtn.textContent = `✔ ${comp ? comp.name : "המלווה"} כבר פעיל לצדך!`;
+              els.rewardApplyBtn.onclick = () => { playSFX("click"); closeRewardRevealModal(); };
+            } else {
+              els.rewardApplyBtn.textContent = `✨ הוסף והפעל את ${comp ? comp.name : "המלווה"}!`;
+              els.rewardApplyBtn.onclick = () => {
+                selectCompanion(m.petId, true);
+                closeRewardRevealModal();
+              };
+            }
+          } else if (m.type === "item") {
+            const shopItem = SHOP_ITEMS.find(i => i.id === m.itemId);
+            const alreadyEquipped = shopItem && p.equippedAccessories && p.equippedAccessories[shopItem.slot] === shopItem.id;
+            els.rewardApplyBtn.classList.remove("hidden");
+            if (alreadyEquipped) {
+              els.rewardApplyBtn.className = "btn btn-3d btn-blue";
+              els.rewardApplyBtn.textContent = `✔ ${shopItem.name} כבר לבוש!`;
+              els.rewardApplyBtn.onclick = () => { playSFX("click"); closeRewardRevealModal(); };
+            } else if (shopItem) {
+              els.rewardApplyBtn.textContent = `✨ הלבש את ${shopItem.name} עכשיו!`;
+              els.rewardApplyBtn.onclick = () => {
+                p.equippedAccessories[shopItem.slot] = shopItem.id;
+                playSFX("buy");
+                syncStickers(false);
+                saveActiveProfile();
+                renderMenuUI();
+                renderShopUI();
+                showToast(`👑 איזה סטייל! הלבשת את ${shopItem.name}!`, 2600, true);
+                closeRewardRevealModal();
+              };
+            }
+          } else if (m.type === "chest" && (p.chestsAvailable || 0) > 0) {
+            els.rewardApplyBtn.classList.remove("hidden");
+            els.rewardApplyBtn.className = "btn btn-3d btn-amber";
+            els.rewardApplyBtn.textContent = `🎁 פתח תיבת הפתעה עכשיו! (${p.chestsAvailable})`;
+            els.rewardApplyBtn.onclick = () => {
+              playSFX("click");
+              closeRewardRevealModal();
+              openChestModal();
+            };
+          } else {
+            els.rewardConfirmBtn.textContent = "איזה כיף! אישור 🎉";
+          }
+        }
+
+        if (els.rewardRevealModal) {
+          els.rewardRevealModal.classList.add("open");
+          requestAnimationFrame(() => Turntable360.startLoop());
+        }
       }
 
       function renderPetsTabUI() {
@@ -7862,36 +8652,7 @@
           ? TROPHY_ROAD.find(m => m.id === milestoneId && !claimedSet.has(m.id))
           : TROPHY_ROAD.find(m => !claimedSet.has(m.id));
         if (!target || (p.totalStars || 0) < target.stars) return;
-        claimedSet.add(target.id);
-        p.trophyClaimed = Array.from(claimedSet);
-        if (target.type === "coins") {
-          p.coins += target.amount;
-          p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + target.amount;
-          playSFX("milestone");
-          showToast(`🏆 דרך הגביעים! קיבלת ${target.label}`, 3200, true);
-        } else if (target.type === "pet") {
-          if (target.bonusCoins) {
-            p.coins += target.bonusCoins;
-            p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + target.bonusCoins;
-          }
-          if (target.bonusChest) {
-            p.chestsAvailable = (p.chestsAvailable || 0) + target.bonusChest;
-          }
-          p.selectedPet = target.petId;
-          playSFX("milestone");
-          showToast(`🎉 מלווה חדש נפתח והצטרף אליך! ${target.label}`, 3600, true);
-        } else {
-          p.chestsAvailable = (p.chestsAvailable || 0) + target.amount;
-          playSFX("milestone");
-          showToast(`🏆 דרך הגביעים! קיבלת ${target.label}`, 3200, true);
-        }
-        syncStickers(false);
-        saveActiveProfile();
-        updateHeaderUI(true);
-        renderEngagementUI();
-        renderTrophiesTabUI();
-        renderPetsTabUI();
-        renderHeroMasteryUI();
+        openMilestoneShowcase(target.id);
       }
 
       let chestModalOpenedResult = false;
@@ -10615,6 +11376,33 @@
             ? `${av.name}: עברת ${this.gatesPassed} שערים בריצה הזו! (במצב אורח הנתונים לא נשמרים)`
             : `${av.name}: עברת ${this.gatesPassed} שערים! כל המטבעות, הכוכבים והשיאים שלך נשמרו 🌟`;
 
+          if (els.summaryRoadCard) {
+            const p = session.profile;
+            const claimedSet = new Set(p.trophyClaimed || []);
+            const curStars = p.totalStars || 0;
+            const readyList = TROPHY_ROAD.filter(m => !claimedSet.has(m.id) && curStars >= m.stars);
+            const nextM = TROPHY_ROAD.find(m => curStars < m.stars) || TROPHY_ROAD[TROPHY_ROAD.length - 1];
+            const prevM = [...TROPHY_ROAD].reverse().find(m => m.stars < nextM.stars);
+            const floorS = prevM ? prevM.stars : 0;
+            const roadPct = curStars >= nextM.stars ? 100 : Math.min(100, Math.round(((curStars - floorS) / Math.max(1, nextM.stars - floorS)) * 100));
+            els.summaryRoadCard.classList.toggle("has-new-reward", readyList.length > 0);
+            els.summaryRoadCard.innerHTML = readyList.length > 0
+              ? `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;color:#065F46;font-size:0.95rem;">
+                  <span>🎉 הגעתם לתחנה חדשה בדרך הגביעים! (${readyList[0].icon} ${readyList[0].shortTitle})</span>
+                  <span style="background:#10B981;color:#FFF;padding:2px 9px;border-radius:999px;font-size:0.78rem;">לחצו לחשיפה! 🗺️</span>
+                </div>
+                <div class="trophy-bar"><div class="trophy-fill" style="width:100%;background:linear-gradient(90deg,#10B981,#F59E0B);"></div></div>
+              `
+              : `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900;color:#1E3A8A;font-size:0.88rem;">
+                  <span>🗺️ ההתקדמות בדרך הגביעים (+${this.runStars} ⭐ בריצה הזו!)</span>
+                  <span style="font-size:0.78rem;color:#4338CA;">${curStars} / ${nextM.stars} ⭐ ← ${nextM.icon}</span>
+                </div>
+                <div class="trophy-bar"><div class="trophy-fill" style="width:${roadPct}%"></div></div>
+              `;
+          }
+
           showScreen("summary");
           MusicEngine.startTrack("menu");
           playSFX("gameover");
@@ -12077,6 +12865,25 @@
       if (els.homeQuickTrophiesBtn) {
         els.homeQuickTrophiesBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("trophies"); });
       }
+      if (els.roadScrollMeBtn) {
+        els.roadScrollMeBtn.addEventListener("click", () => {
+          playSFX("click");
+          updateTrophyRoadGeometry(true);
+        });
+      }
+      if (els.rewardCloseX) {
+        els.rewardCloseX.addEventListener("click", () => { playSFX("click"); closeRewardRevealModal(); });
+      }
+      if (els.rewardRevealModal) {
+        els.rewardRevealModal.addEventListener("click", e => {
+          if (e.target === els.rewardRevealModal) closeRewardRevealModal();
+        });
+      }
+      window.addEventListener("resize", () => {
+        if (session.activeScreen === "menu" && session.menuTab === "trophies") {
+          updateTrophyRoadGeometry(false);
+        }
+      });
       if (els.homeQuickPetsBtn) {
         els.homeQuickPetsBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
       }
@@ -12140,6 +12947,12 @@
 
       els.summaryShopBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("shop"); });
       els.summaryAlbumBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("cards"); });
+      if (els.summaryTrophiesBtn) {
+        els.summaryTrophiesBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("trophies"); });
+      }
+      if (els.summaryRoadCard) {
+        els.summaryRoadCard.addEventListener("click", () => { playSFX("click"); enterMainMenu("trophies"); });
+      }
       if (els.summaryLeaderboardBtn) {
         els.summaryLeaderboardBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("social"); });
       }
@@ -12231,6 +13044,7 @@
       Turntable360.bindCanvas(els.char360Canvas);
       Turntable360.bindCanvas(els.pet360Canvas);
       Turntable360.bindCanvas(els.shop360Canvas);
+      Turntable360.bindCanvas(els.reward360Canvas);
 
       function syncAutoSpinButtons() {
         if (els.btn360Auto) els.btn360Auto.classList.toggle("active-spin", Turntable360.autoSpin);
@@ -12544,6 +13358,11 @@
         }
         if (els.howToModal && els.howToModal.classList.contains("open")) {
           closeHowToModal(false);
+          e.preventDefault();
+          return;
+        }
+        if (els.rewardRevealModal && els.rewardRevealModal.classList.contains("open")) {
+          closeRewardRevealModal();
           e.preventDefault();
           return;
         }

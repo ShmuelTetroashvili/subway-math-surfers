@@ -3963,6 +3963,125 @@
     return g;
   }
 
+  function createRewardProp3D(propType = "coins") {
+    const g = new THREE.Group();
+    g.userData.excludeFromBounds = false;
+    const goldMat = matHero("#FACC15", 0.14, 0.84, { emissive: "#F59E0B", emissiveIntensity: 0.35 });
+    const goldRimMat = matHero("#D97706", 0.22, 0.72);
+
+    if (propType === "coins") {
+      // Cheerful Golden Star-Coin Pile + Centerpiece Spinning Star Emblem Coin!
+      const coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.036, 20);
+      const baseStacks = [
+        [-0.22, 0.02, 0.08], [-0.22, 0.056, 0.08], [-0.22, 0.092, 0.08],
+        [0.20, 0.02, -0.06], [0.20, 0.056, -0.06],
+        [-0.08, 0.02, -0.18], [0.06, 0.02, 0.18]
+      ];
+      baseStacks.forEach(([x, y, z]) => {
+        const c = new THREE.Mesh(coinGeo, goldMat);
+        c.position.set(x, y, z);
+        c.castShadow = true;
+        g.add(c);
+      });
+
+      const spinCoin = new THREE.Group();
+      spinCoin.position.set(0, 0.38, 0);
+      const mainDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.075, 28), goldMat);
+      mainDisc.rotation.x = Math.PI * 0.5;
+      mainDisc.castShadow = true;
+      const rimTorus = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.028, 10, 28), goldRimMat);
+      const starGem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.125, 0),
+        matHero("#FEF08A", 0.1, 0.5, { emissive: "#FACC15", emissiveIntensity: 0.75 })
+      );
+      starGem.scale.set(1.0, 1.0, 0.55);
+      spinCoin.add(mainDisc, rimTorus, starGem);
+      g.add(spinCoin);
+      g.userData.spinCoin = spinCoin;
+    } else {
+      // Cute Rounded Treasure Chest ("chest" or "champion_chest")!
+      const isChamp = propType === "champion_chest";
+      const woodMat = matHero(isChamp ? "#7C3AED" : "#1D4ED8", 0.24, 0.22, { emissive: isChamp ? "#5B21B6" : "#1E40AF", emissiveIntensity: 0.2 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.30, 0.38), woodMat);
+      base.position.set(0, 0.16, 0);
+      base.castShadow = true;
+      g.add(base);
+
+      [-0.17, 0.17].forEach(bx => {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.315, 0.40), goldMat);
+        band.position.set(bx, 0.16, 0);
+        g.add(band);
+      });
+      const frontPlate = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 0.045), goldMat);
+      frontPlate.position.set(0, 0.26, 0.195);
+      const lockGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), matHero("#38BDF8", 0.1, 0.3, { emissive: "#0EA5E9", emissiveIntensity: 0.75 }));
+      lockGem.position.set(0, 0.26, 0.225);
+      const innerGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.15, 16, 12),
+        new THREE.MeshBasicMaterial({ color: "#FEF08A", transparent: true, opacity: 0.85 })
+      );
+      innerGlow.scale.set(1.3, 0.7, 0.9);
+      innerGlow.position.set(0, 0.31, 0);
+      g.add(frontPlate, lockGem, innerGlow);
+
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(0, 0.31, -0.19);
+      const lidMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.52, 18, 1, false, 0, Math.PI), woodMat);
+      lidMesh.rotation.z = Math.PI * 0.5;
+      lidMesh.rotation.y = Math.PI * 0.5;
+      lidMesh.position.set(0, 0, 0.19);
+      lidMesh.castShadow = true;
+      lidPivot.add(lidMesh);
+      [-0.17, 0.17].forEach(bx => {
+        const lidBand = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.025, 8, 18, Math.PI), goldMat);
+        lidBand.rotation.y = Math.PI * 0.5;
+        lidBand.position.set(bx, 0, 0.19);
+        lidPivot.add(lidBand);
+      });
+      if (isChamp) {
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.11, 6), goldMat);
+        crown.position.set(0, 0.27, 0.19);
+        lidPivot.add(crown);
+      }
+      lidPivot.rotation.x = -0.32;
+      g.add(lidPivot);
+      g.userData.lidPivot = lidPivot;
+    }
+
+    const sparkles = [];
+    const spCols = ["#FDE047", "#38BDF8", "#F472B6"];
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.036, 0), new THREE.MeshBasicMaterial({ color: spCols[i] }));
+      sp.position.set(Math.cos(a) * 0.42, 0.32 + i * 0.11, Math.sin(a) * 0.42);
+      sp.userData = { a, baseY: sp.position.y, r: 0.42 };
+      g.add(sp);
+      sparkles.push(sp);
+    }
+    g.userData.sparkles = sparkles;
+    return g;
+  }
+
+  function animateRewardProp3D(propGroup, animTime, dt) {
+    if (!propGroup) return;
+    if (propGroup.userData.spinCoin) {
+      propGroup.userData.spinCoin.rotation.y += (dt || 0.016) * 1.4;
+      propGroup.userData.spinCoin.position.y = 0.38 + Math.sin(animTime * 3.0) * 0.04;
+    }
+    if (propGroup.userData.lidPivot) {
+      propGroup.userData.lidPivot.rotation.x = -0.34 + Math.sin(animTime * 2.8) * 0.14;
+    }
+    if (propGroup.userData.sparkles) {
+      propGroup.userData.sparkles.forEach((sp, i) => {
+        sp.userData.a += (dt || 0.016) * 2.2;
+        sp.position.x = Math.cos(sp.userData.a) * sp.userData.r;
+        sp.position.z = Math.sin(sp.userData.a) * sp.userData.r;
+        sp.position.y = sp.userData.baseY + Math.sin(animTime * 3 + i * 1.5) * 0.06;
+        sp.rotation.y += (dt || 0.016) * 3.5;
+      });
+    }
+  }
+
   function createStudio360(canvas, opts = {}) {
     let renderer;
     try {
@@ -4077,6 +4196,8 @@
     let charRig = null;
     let studioPetGroup = null;
     let studioPetKey = "";
+    let studioPropGroup = null;
+    let studioPropKey = "";
 
     function syncCharacter(avatarId, eq) {
       if (opts.petOnly) return;
@@ -4100,7 +4221,6 @@
       const aspect = rect.width / rect.height;
       camera.aspect = aspect;
 
-      syncCharacter(avatarId, eq);
       turntableGroup.rotation.y = yaw;
       if (studioMotes && studioMotes.length) {
         for (const mt of studioMotes) {
@@ -4111,6 +4231,84 @@
           mt.rotation.y += dt * 2.5;
         }
       }
+
+      if (opts.rewardShowcase) {
+        const mode = (extraOpts && extraOpts.showcaseMode) || "prop";
+        if (charRig) charRig.root.visible = mode === "item";
+        if (studioPetGroup) studioPetGroup.visible = mode === "pet";
+        if (studioPropGroup) studioPropGroup.visible = mode === "prop";
+
+        if (mode === "pet") {
+          const wantPetId = (extraOpts && extraOpts.petId) || "dragon";
+          const wantPetStage = (extraOpts && typeof extraOpts.petStage === "number") ? extraOpts.petStage : 0;
+          const pk = `pet|${wantPetId}|${wantPetStage}`;
+          if (studioPetKey !== pk) {
+            if (studioPetGroup) turntableGroup.remove(studioPetGroup);
+            studioPetKey = pk;
+            studioPetGroup = createMathPet3D(wantPetId, wantPetStage, { standalone: true });
+            if (studioPetGroup) {
+              studioPetGroup.scale.setScalar(1.95);
+              studioPetGroup.position.set(0, 0.72, 0);
+              turntableGroup.add(studioPetGroup);
+            }
+            fitCache.key = "";
+          }
+          if (studioPetGroup) {
+            studioPetGroup.visible = true;
+            studioPetGroup.position.y = 0.74 + Math.sin(animTime * 2.6) * 0.08;
+            animatePet3D(studioPetGroup, animTime, dt);
+            if (fitCache.key !== pk || Math.abs(fitCache.aspect - aspect) > 0.04) {
+              const fit = computeFitCameraParams(studioPetGroup, camera.fov, aspect, 1.46);
+              fitCache = { centerY: Math.max(0.45, fit.centerY), dist: Math.max(2.9, fit.dist), aspect, key: pk };
+            }
+          }
+        } else if (mode === "item") {
+          syncCharacter(avatarId, eq);
+          if (charRig) {
+            charRig.root.visible = true;
+            animateCharacter3D(charRig, dt, {
+              time: animTime,
+              running: false,
+              cardCelebrateTimer: 1.0,
+              cardCelebrateElapsed: animTime
+            });
+            const ik = `item|${currentKey}`;
+            if (fitCache.key !== ik || Math.abs(fitCache.aspect - aspect) > 0.04) {
+              const fit = computeFitCameraParams(charRig.root, camera.fov, aspect, 1.32);
+              fitCache = { centerY: fit.centerY, dist: fit.dist, aspect, key: ik };
+            }
+          }
+        } else {
+          const pt = (extraOpts && extraOpts.propType) || "coins";
+          const prk = `prop|${pt}`;
+          if (studioPropKey !== prk) {
+            if (studioPropGroup) turntableGroup.remove(studioPropGroup);
+            studioPropKey = prk;
+            studioPropGroup = createRewardProp3D(pt);
+            studioPropGroup.scale.setScalar(1.55);
+            studioPropGroup.position.set(0, 0.42, 0);
+            turntableGroup.add(studioPropGroup);
+            fitCache.key = "";
+          }
+          if (studioPropGroup) {
+            studioPropGroup.visible = true;
+            studioPropGroup.position.y = 0.42 + Math.sin(animTime * 2.4) * 0.06;
+            animateRewardProp3D(studioPropGroup, animTime, dt);
+            if (fitCache.key !== prk || Math.abs(fitCache.aspect - aspect) > 0.04) {
+              const fit = computeFitCameraParams(studioPropGroup, camera.fov, aspect, 1.48);
+              fitCache = { centerY: Math.max(0.42, fit.centerY), dist: Math.max(2.8, fit.dist), aspect, key: prk };
+            }
+          }
+        }
+        const camY = fitCache.centerY + 0.16 + pitch * 0.85;
+        camera.position.set(0, camY, fitCache.dist);
+        camera.lookAt(0, fitCache.centerY - 0.02, 0);
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+        return;
+      }
+
+      syncCharacter(avatarId, eq);
 
       const wantPetId = extraOpts && extraOpts.petId !== undefined ? extraOpts.petId : (opts.petOnly ? null : "dragon");
       const wantPetStage = extraOpts && typeof extraOpts.petStage === "number" ? extraOpts.petStage : 0;
