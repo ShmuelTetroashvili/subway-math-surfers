@@ -3558,8 +3558,104 @@
   }
 
   /* ==========================================================================
-     3. GPU-ACCELERATED 360° CHARACTER TURNTABLE STUDIO (MENU & SHOP)
+     3. GPU-ACCELERATED 360° CHARACTER TURNTABLE STUDIO & COMPANION PET 3D
   ========================================================================== */
+  function createMathPet3D(stage = 0) {
+    const g = new THREE.Group();
+    g.userData.excludeFromBounds = true;
+    const s = Math.max(0, Math.min(3, Math.floor(Number(stage) || 0)));
+
+    if (s === 0) {
+      // Stage 0: Magical glowing spotted sky-blue & gold egg!
+      const egg = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 22, 18),
+        matHero("#FDE68A", 0.24, 0.08, { emissive: "#F59E0B", emissiveIntensity: 0.14 })
+      );
+      egg.scale.set(0.88, 1.18, 0.88);
+      egg.castShadow = true;
+      g.add(egg);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.032, 10, 24), matHero("#38BDF8", 0.22, 0.25));
+      band.rotation.x = Math.PI * 0.5;
+      band.position.y = -0.02;
+      g.add(band);
+      [[0.13, 0.10, 0.16], [-0.14, 0.04, 0.15], [0.02, 0.18, -0.15]].forEach(([sx, sy, sz], i) => {
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), matHero(i % 2 === 0 ? "#EC4899" : "#38BDF8", 0.28));
+        sp.position.set(sx, sy, sz);
+        g.add(sp);
+      });
+    } else if (s === 1) {
+      // Stage 1: Cute Baby Star-Pixie hatchling with tiny flapping wings!
+      const body = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.24, 1),
+        matHero("#FACC15", 0.18, 0.25, { emissive: "#F59E0B", emissiveIntensity: 0.35 })
+      );
+      body.scale.set(1.0, 0.95, 0.82);
+      body.castShadow = true;
+      g.add(body);
+      [-0.08, 0.08].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), matStd("#0F172A", 0.1));
+        eye.position.set(ex, 0.03, 0.18);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.013, 6, 6), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+        glint.position.set(ex - 0.01, 0.045, 0.21);
+        g.add(eye, glint);
+      });
+      const wL = new THREE.Mesh(makeExtrudedBevel([[0, 0], [0.16, 0.14], [0.22, 0.02], [0.10, -0.08]], 0.02, 0.008), matHero("#E0F2FE", 0.2, 0.1));
+      wL.position.set(-0.24, 0.04, -0.04); wL.scale.x = -1;
+      const wR = wL.clone();
+      wR.position.set(0.24, 0.04, -0.04); wR.scale.x = 1;
+      g.add(wL, wR);
+      g.userData.wings = [wL, wR];
+    } else if (s === 2) {
+      // Stage 2: Floating luminous Spirit Fox-Sprite!
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), matHero("#FB923C", 0.28, 0.08, { emissive: "#EA580C", emissiveIntensity: 0.22 }));
+      body.scale.set(1.04, 0.94, 0.98);
+      body.castShadow = true;
+      const chest = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), matHero("#FFF7ED", 0.36));
+      chest.position.set(0, -0.08, 0.11);
+      g.add(body, chest);
+      [-0.13, 0.13].forEach((ex, i) => {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.20, 12), matHero("#F97316", 0.3));
+        ear.position.set(ex, 0.22, 0); ear.rotation.z = i === 0 ? 0.32 : -0.32;
+        g.add(ear);
+      });
+      [-0.075, 0.075].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), matStd("#1E293B", 0.1));
+        eye.position.set(ex, 0.04, 0.19);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+        glint.position.set(ex - 0.01, 0.055, 0.22);
+        g.add(eye, glint);
+      });
+      const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.18, 6, 10), matHero("#FEF3C7", 0.3));
+      tail.position.set(0, -0.06, -0.22); tail.rotation.x = 0.7;
+      g.add(tail);
+    } else {
+      // Stage 3: Golden Cosmic Dragonet with crystalline wings & halo!
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 22, 18), matHero("#10B981", 0.24, 0.22, { emissive: "#059669", emissiveIntensity: 0.28 }));
+      body.scale.set(1.0, 0.96, 1.15);
+      body.castShadow = true;
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.022, 8, 24), matHero("#FACC15", 0.14, 0.75, { emissive: "#FDE047", emissiveIntensity: 0.7 }));
+      halo.rotation.x = Math.PI * 0.5; halo.position.y = 0.33;
+      g.add(body, halo);
+      [-0.12, 0.12].forEach((hx, i) => {
+        const horn = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 10), matHero("#FACC15", 0.18, 0.75));
+        horn.position.set(hx, 0.22, -0.02); horn.rotation.z = i === 0 ? 0.28 : -0.28;
+        g.add(horn);
+      });
+      [-0.08, 0.08].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), matStd("#FEF08A", 0.1, 0.2, { emissive: "#FDE047", emissiveIntensity: 0.6 }));
+        eye.position.set(ex, 0.04, 0.22);
+        g.add(eye);
+      });
+      const wL = new THREE.Mesh(makeExtrudedBevel([[0, 0], [0.18, 0.20], [0.30, 0.04], [0.14, -0.10]], 0.022, 0.008), matHero("#A855F7", 0.24, 0.2, { emissive: "#7C3AED", emissiveIntensity: 0.35 }));
+      wL.position.set(-0.24, 0.04, -0.06); wL.scale.x = -1;
+      const wR = wL.clone();
+      wR.position.set(0.24, 0.04, -0.06); wR.scale.x = 1;
+      g.add(wL, wR);
+      g.userData.wings = [wL, wR];
+    }
+    return g;
+  }
+
   function createStudio360(canvas, opts = {}) {
     let renderer;
     try {
@@ -3672,6 +3768,8 @@
 
     let currentKey = "";
     let charRig = null;
+    let studioPetGroup = null;
+    let studioPetStage = -1;
 
     function syncCharacter(avatarId, eq) {
       const key = avatarId + "|" + ModelForge.getKeyTag(avatarId) + "|" + JSON.stringify(eq || {});
@@ -3703,6 +3801,23 @@
           mt.position.z = Math.sin(mt.userData.a) * mt.userData.r;
           mt.position.y = mt.userData.baseY + Math.sin(animTime * 2.1 + mt.userData.phase) * 0.14;
           mt.rotation.y += dt * 2.5;
+        }
+      }
+      if (!opts.miniStage && extraOpts && typeof extraOpts.petStage === "number") {
+        if (studioPetStage !== extraOpts.petStage || !studioPetGroup) {
+          if (studioPetGroup) scene.remove(studioPetGroup);
+          studioPetStage = extraOpts.petStage;
+          studioPetGroup = createMathPet3D(studioPetStage);
+          scene.add(studioPetGroup);
+        }
+        if (studioPetGroup) {
+          studioPetGroup.position.set(1.05, 1.38 + Math.sin(animTime * 2.8) * 0.12, 0.25);
+          studioPetGroup.rotation.y = Math.sin(animTime * 1.4) * 0.35;
+          if (studioPetGroup.userData.wings) {
+            const wf = Math.sin(animTime * 9) * 0.45;
+            studioPetGroup.userData.wings[0].rotation.y = wf;
+            studioPetGroup.userData.wings[1].rotation.y = -wf;
+          }
         }
       }
       if (charRig) {
@@ -4351,11 +4466,61 @@
       }
     }
 
-    // --- 3D GLOWING HOLOGRAPHIC MATH GATES (INSTANT LEGIBLE SIGNS!) ---
+    // --- 3D GLOWING HOLOGRAPHIC MATH GATES + CARTOON MATH BOSS ENCOUNTER ---
     const gateGroup = new THREE.Group();
     scene.add(gateGroup);
     let activeGateObj = null;
     const gateSlots = [];
+
+    // Hovering Stylized Cartoon Math Boss above Boss Gates!
+    const bossGroup = new THREE.Group();
+    bossGroup.position.set(0, 6.25, -1.2);
+    const bossBody = new THREE.Mesh(
+      new THREE.OctahedronGeometry(1.18, 1),
+      matHero("#6D28D9", 0.24, 0.35, { emissive: "#4C1D95", emissiveIntensity: 0.42 })
+    );
+    bossBody.scale.set(1.25, 0.92, 0.95);
+    bossBody.castShadow = true;
+    const bossCrown = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.11, 10, 28),
+      matHero("#FACC15", 0.18, 0.78, { emissive: "#F59E0B", emissiveIntensity: 0.45 })
+    );
+    bossCrown.rotation.x = Math.PI * 0.42;
+    bossCrown.position.set(0, 0.85, 0.05);
+    bossGroup.add(bossBody, bossCrown);
+    [-0.78, 0.78].forEach((hx, i) => {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.82, 12), matHero("#EF4444", 0.26, 0.25, { emissive: "#B91C1C", emissiveIntensity: 0.35 }));
+      horn.position.set(hx, 0.88, 0.10); horn.rotation.z = i === 0 ? 0.36 : -0.36;
+      bossGroup.add(horn);
+    });
+    const bossEyeMat = new THREE.MeshBasicMaterial({ color: "#FEF08A" });
+    [-0.42, 0.42].forEach(ex => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), bossEyeMat);
+      eye.scale.set(1.2, 0.78, 0.55); eye.position.set(ex, 0.14, 0.98);
+      bossGroup.add(eye);
+    });
+    const bossHpOrbs = [];
+    for (let o = 0; o < 3; o++) {
+      const orbMat = new THREE.MeshBasicMaterial({ color: "#EF4444" });
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), orbMat);
+      orb.position.set((o - 1) * 0.85, 1.55, 0.35);
+      bossGroup.add(orb);
+      bossHpOrbs.push({ orb, mat: orbMat });
+    }
+    bossGroup.visible = false;
+    gateGroup.add(bossGroup);
+
+    // Hero-to-Boss Energy Strike Beam (flashes on boss hit!)
+    const bossLaserMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.88, fog: false });
+    const bossLaser = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 1, 10), bossLaserMat);
+    bossLaser.visible = false;
+    scene.add(bossLaser);
+
+    // Floating Companion Math Pet Holder beside the runner!
+    const petHolder = new THREE.Group();
+    scene.add(petHolder);
+    let petStageLoaded = -1;
+    let activePetMesh = null;
 
     for (let i = 0; i < 3; i++) {
       const sg = new THREE.Group();
@@ -4661,16 +4826,31 @@
     function syncGateTextures(gate, selectedLane) {
       if (!gate) {
         gateGroup.visible = false;
+        bossGroup.visible = false;
         return;
       }
       gateGroup.visible = true;
+      const isBoss = gate.gateType === "boss";
+      const isBonus = gate.gateType === "bonus";
+      const isRevenge = gate.gateType === "revenge";
+      bossGroup.visible = isBoss && !(gate.resolved && gate.outcome === "correct" && (gate.bossHp || 0) <= 0);
+      if (isBoss) {
+        const hpLeft = Math.max(0, gate.bossHp || 0);
+        bossHpOrbs.forEach((entry, idx) => {
+          const alive = idx < hpLeft;
+          entry.orb.visible = true;
+          entry.mat.color.set(alive ? "#EF4444" : "#334155");
+          entry.orb.scale.setScalar(alive ? 1.0 : 0.45);
+        });
+      }
+
       const isNewGate = activeGateObj !== gate;
       activeGateObj = gate;
 
       for (let i = 0; i < 3; i++) {
         const slot = gateSlots[i];
         const isSel = i === selectedLane;
-        const col = gate.colors[i];
+        const col = isBoss ? "#EF4444" : (isBonus ? "#F59E0B" : (isRevenge ? "#9333EA" : gate.colors[i]));
         const outcome = (gate.resolved && gate.passedLane === i) ? (gate.outcome || null) : null;
         if (isNewGate || slot.lastSelected !== isSel || slot.lastOutcome !== outcome) {
           slot.lastSelected = isSel;
@@ -4707,6 +4887,15 @@
             slot.selRing.visible = true;
             signBg = "#0891B2";
             signHighlight = true;
+          } else if (isBoss || isBonus || isRevenge) {
+            const specEmissive = isBoss ? "#DC2626" : (isBonus ? "#F59E0B" : "#7C3AED");
+            slot.pylonMat.emissive.set(specEmissive);
+            slot.pylonMat.emissiveIntensity = isSel ? 0.72 : 0.40;
+            slot.pylonMat.color.set(isSel ? "#FACC15" : col);
+            slot.curtainMat.color.set(isSel ? "#FEF08A" : col);
+            slot.curtainMat.opacity = isSel ? 0.36 : 0.22;
+            slot.selRingMat.color.set("#FDE047");
+            slot.selRing.visible = isSel;
           } else {
             slot.pylonMat.emissive.set("#000000");
             slot.pylonMat.emissiveIntensity = 0;
@@ -4739,10 +4928,16 @@
     }
 
     function renderFrame(state) {
-      const { dt, speed, theme, runner, avatarId, eq, fastMode } = state;
+      const { dt, speed, theme, runner, avatarId, eq, fastMode, petStage = 0, bossHitTimer = 0 } = state;
 
       syncTheme(theme, runner.turboTimer > 0);
       syncRunnerModel(avatarId, eq, runner.turboTimer > 0);
+      if (petStageLoaded !== petStage) {
+        if (activePetMesh) petHolder.remove(activePetMesh);
+        petStageLoaded = petStage;
+        activePetMesh = createMathPet3D(petStage);
+        petHolder.add(activePetMesh);
+      }
 
       // Scroll wooden sleepers & floor textures TOWARD +Z (matching running direction 1:1 with zero slip!)
       const dzWorld = speed * dt * 0.46;
@@ -4844,6 +5039,43 @@
             if (st.position.z > 9) st.position.z -= 114;
           }
         }
+      }
+
+      // Animate Floating Companion Math Pet beside the runner!
+      if (activePetMesh) {
+        petHolder.visible = !runner.ending;
+        const petBob = Math.sin(runner.runCycle * 1.45) * 0.16;
+        const cheerSpin = runner.cheerTimer > 0 ? Math.sin((runner.cheerTimer / 0.58) * Math.PI * 2) : 0;
+        petHolder.position.set(laneWorldX + 1.06, 1.46 + hopY * 0.65 + petBob, 0.12);
+        petHolder.rotation.y = Math.PI + Math.sin(runner.runCycle * 0.8) * 0.35 + cheerSpin;
+        if (activePetMesh.userData.wings) {
+          const wf = Math.sin(runner.runCycle * 2.6) * 0.52;
+          activePetMesh.userData.wings[0].rotation.y = wf;
+          activePetMesh.userData.wings[1].rotation.y = -wf;
+        }
+      }
+
+      // Hovering Math Boss & Hero Energy Strike Laser!
+      if (bossGroup.visible) {
+        bossGroup.position.y = 6.15 + Math.sin(runner.runCycle * 1.1) * 0.25;
+        bossGroup.rotation.y = Math.sin(runner.runCycle * 0.55) * 0.22;
+        bossHpOrbs.forEach((entry, idx) => {
+          entry.orb.rotation.y += dt * 3.0;
+          entry.orb.position.y = 1.55 + Math.sin(runner.runCycle * 1.6 + idx * 1.2) * 0.10;
+        });
+      }
+      if (bossHitTimer > 0 && runner.gate) {
+        bossLaser.visible = true;
+        const startPos = new THREE.Vector3(laneWorldX, 1.45 + hopY, -0.4);
+        const endPos = new THREE.Vector3(0, 6.1, mapZ(runner.gate.z) - 1.2);
+        const mid = startPos.clone().lerp(endPos, 0.5);
+        const len = startPos.distanceTo(endPos);
+        bossLaser.position.copy(mid);
+        bossLaser.scale.set(1.2, Math.max(1, len), 1.2);
+        bossLaser.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), endPos.clone().sub(startPos).normalize());
+        bossLaserMat.opacity = Math.min(0.95, bossHitTimer * 2.2);
+      } else {
+        bossLaser.visible = false;
       }
 
       // Update Camera-Facing Multi-Card 3D Reveal Stage above character's head!

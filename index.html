@@ -2007,10 +2007,218 @@
       border-color: var(--green);
     }
 
+    .shop-item.locked {
+      background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
+      border-color: #94A3B8;
+      opacity: 0.94;
+    }
+
     .shop-icon { font-size: 2rem; line-height: 1.1; }
     .shop-name { font-size: 0.92rem; font-weight: 900; line-height: 1.2; }
     .shop-slot { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
+    .shop-lock-pill {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #9A3412;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      border-radius: 999px;
+      padding: 2px 8px;
+      line-height: 1.25;
+    }
+    .shop-progress-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .shop-progress-bar {
+      width: 100%;
+      height: 7px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .shop-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #FACC15);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .shop-progress-fill.lock-fill {
+      background: linear-gradient(90deg, #6366F1, #38BDF8);
+    }
+    .shop-progress-txt {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #475569;
+    }
     .btn-shop-buy { width: 100%; min-height: 36px; padding: 6px 10px; font-size: 0.84rem; }
+
+    /* Engagement Card (Daily Streak, Chests, Trophy Road, Daily Quests) */
+    .eng-card {
+      background: linear-gradient(180deg, #FFFDF7 0%, #FEF9EB 100%);
+      border: 2.5px solid #E5D4A1;
+      border-radius: 20px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .eng-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .eng-streak-pill {
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      border: 2px solid #D97706;
+      color: #92400E;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .eng-chest-btn {
+      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
+      border: 2px solid #B45309;
+      border-bottom-width: 4px;
+      color: #451A03;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.14s ease;
+    }
+    .eng-chest-btn.has-chest {
+      animation: chestPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes chestPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.5); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
+    }
+    .trophy-banner {
+      background: linear-gradient(90deg, #EFF6FF 0%, #EEF2FF 100%);
+      border: 2px solid #93C5FD;
+      border-radius: 14px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .trophy-meta { flex: 1 1 170px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .trophy-title { font-size: 0.82rem; font-weight: 900; color: #1E3A8A; }
+    .trophy-bar { width: 100%; height: 9px; background: #DBEAFE; border-radius: 999px; overflow: hidden; }
+    .trophy-fill { height: 100%; background: linear-gradient(90deg, #2563EB, #7C3AED); border-radius: 999px; transition: width 0.3s ease; }
+    .quests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .quest-tile {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .quest-tile.ready { border-color: #10B981; background: #ECFDF5; }
+    .quest-tile.claimed { border-color: #CBD5E1; background: #F8FAFC; opacity: 0.78; }
+    .quest-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 900; color: #1E293B; gap: 4px; }
+    .quest-reward { font-size: 0.72rem; font-weight: 900; color: #B45309; background: #FEF3C7; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .quest-bar { width: 100%; height: 7px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .quest-fill { height: 100%; background: linear-gradient(90deg, #38BDF8, #2563EB); border-radius: 999px; transition: width 0.25s ease; }
+    .quest-tile.ready .quest-fill { background: linear-gradient(90deg, #10B981, #34D399); }
+    .quest-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 800; color: #475569; }
+    .hero-mastery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .hero-mastery-box, .pet-status-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #C7D2FE;
+      border-radius: 14px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: right;
+    }
+    .pet-status-box { border-color: #FCD34D; background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%); }
+    .social-community-card {
+      background: linear-gradient(135deg, #ECFDF5 0%, #E0F2FE 100%);
+      border: 2px solid #34D399;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cheer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .btn-cheer {
+      background: #FFFBEB;
+      border: 1.5px solid #F59E0B;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #92400E;
+      cursor: pointer;
+    }
+    .btn-cheer:hover { background: #FEF3C7; }
+    .equation-row.boss-mode {
+      background: linear-gradient(90deg, #991B1B, #DC2626) !important;
+      border-color: #FACC15 !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55) !important;
+    }
+    .equation-row.bonus-mode {
+      background: linear-gradient(90deg, #D97706, #F59E0B) !important;
+      border-color: #FEF08A !important;
+      color: #FFFFFF !important;
+    }
+    .equation-row.revenge-mode {
+      background: linear-gradient(90deg, #6D28D9, #9333EA) !important;
+      border-color: #FACC15 !important;
+      color: #FFFFFF !important;
+    }
+    .hud-chip.streak-fever {
+      background: linear-gradient(90deg, #EC4899, #F59E0B) !important;
+      color: #FFFFFF !important;
+      animation: chestPulse 0.9s ease-in-out infinite;
+    }
+    .chest-hero-emoji {
+      font-size: 4.5rem;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.2s ease;
+    }
+    .chest-hero-emoji:hover { transform: scale(1.1) rotate(-3deg); }
 
     .stickers-grid {
       display: grid;
@@ -3133,6 +3341,25 @@
             </div>
           </div>
 
+          <!-- CONCURRENT REWARD STRUCTURES: DAILY STREAK + MYSTERY CHEST + TROPHY ROAD + 3 DAILY QUESTS -->
+          <div id="homeEngagementCard" class="eng-card">
+            <div class="eng-top-row">
+              <span id="homeStreakPill" class="eng-streak-pill">🔥 רצף יומי: 1 ימים (🛡️ 1)</span>
+              <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות הפתעה: 0</button>
+            </div>
+            <div id="homeTrophyBanner" class="trophy-banner">
+              <div class="trophy-meta">
+                <div id="homeTrophyTitle" class="trophy-title">🏆 מסלול גביעים: 0 / 5 ⭐ ← +60 🪙</div>
+                <div class="trophy-bar"><div id="homeTrophyFill" class="trophy-fill" style="width:0%"></div></div>
+              </div>
+              <button id="homeTrophyClaimBtn" class="btn btn-3d btn-green btn-tool hidden" type="button">אסוף פרס! 🎉</button>
+            </div>
+            <div>
+              <div style="font-size:0.84rem;font-weight:900;color:#475569;margin-bottom:6px;">📋 משימות יומיות (השלמת כל 3 = 🎁 תיבת הפתעה!):</div>
+              <div id="dailyQuestsList" class="quests-grid"></div>
+            </div>
+          </div>
+
           <div id="homeStatsCard" class="home-stats-card">
             <h3 class="home-stats-card-title">📊 השיאים והנתונים שלי</h3>
             <div id="homeStatsGrid" class="home-stats-grid"></div>
@@ -3147,6 +3374,7 @@
               <span id="socialStatusText">☁️ טוען נתונים מכל המכשירים...</span>
               <button id="socialRefreshBtn" class="btn btn-blue btn-tool" type="button">🔄 רענן</button>
             </div>
+            <div id="socialCommunityCard" class="social-community-card"></div>
             <div id="socialOnlineBox" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
               <div style="font-size:0.8rem;font-weight:900;color:#047857;">🟢 חברים מחוברים ופעילים (לחצו לפתיחת פרטים):</div>
               <div id="socialOnlineStrip" class="social-online-strip"></div>
@@ -3190,6 +3418,7 @@
                 <span id="heroEquippedSummary">ללא אביזרים לבושים</span>
                 <button id="heroGoShopBtn" class="btn btn-3d btn-pink btn-tool" type="button">🛍️ הלבש אביזרים בחנות</button>
               </div>
+              <div id="heroMasteryGrid" class="hero-mastery-grid"></div>
             </div>
           </div>
 
@@ -3681,6 +3910,25 @@
     </div>
   </div>
 
+  <!-- =========================================================================
+       MODAL 5: MYSTERY TREASURE CHEST MODAL (VARIABLE EARNED REWARD)
+  ========================================================================= -->
+  <div id="chestModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chestModalTitle">
+    <div class="modal-card" style="max-width:410px;text-align:center;">
+      <div class="modal-header">
+        <h3 id="chestModalTitle" class="modal-title">🎁 תיבת ההפתעה שלך!</h3>
+        <button class="btn btn-close" data-close-modal="chestModal" type="button" aria-label="סגור">✕</button>
+      </div>
+      <div id="chestVisualBtn" class="chest-hero-emoji" title="לחצו לפתיחת התיבה!">🎁</div>
+      <p id="chestModalSubtitle" style="margin:0;font-size:0.92rem;font-weight:800;color:#475569;">לחצו על התיבה כדי לפתוח פרס הפתעה שהרווחתם!</p>
+      <div id="chestResultBox" class="hidden" style="background:#FEF3C7;border:2px solid #F59E0B;border-radius:16px;padding:12px;font-size:0.96rem;font-weight:900;color:#92400E;"></div>
+      <div class="modal-footer">
+        <button id="chestActionBtn" class="btn btn-3d btn-amber btn-menu-mini" type="button">פתח תיבה! ✨</button>
+        <button id="chestCloseBtn" class="btn btn-3d btn-green btn-menu-mini hidden" type="button">אספתי! איזה כיף! 🎉</button>
+      </div>
+    </div>
+  </div>
+
   <script src="libs/three.min.js"></script>
   <script src="libs/engine3d.js"></script>
   <script src="libs/cloud.js"></script>
@@ -3733,6 +3981,146 @@
         { id: "cat", name: "חתול-נינג'ה" }
       ];
 
+      const HERO_PERKS = {
+        fox:       { name: "מגנט שועלי", desc: "+2.5 שנ׳ למגנט מטבעות בריצה" },
+        unicorn:   { name: "ברכת כוכבים", desc: "+1 ⭐ בונוס כל שער 5" },
+        lion:      { name: "זינוק אריה", desc: "+2 שנ׳ לטורבו רצף" },
+        robot:     { name: "סורק חכם", desc: "רמז זמין מהר יותר +15% בונוס נקמה" },
+        panda:     { name: "מזל במבוק", desc: "+2 🪙 בונוס בכל שער נכון" },
+        dragon:    { name: "צייד בוסים", desc: "+20 🪙 בונוס על הבסת בוס" },
+        astronaut: { name: "מגן חלל", desc: "ברמה 2+: מתחיל ריצה עם 🛡️ מגן בועה!" },
+        owl:       { name: "תלמיד חכם", desc: "+25% XP לדמות בכל שער" },
+        penguin:   { name: "שומר קרח", desc: "סיכוי מוגבר ל-🛡️ מגן בועה במסלול" },
+        cat:       { name: "רפלקס נינג׳ה", desc: "+3 🪙 בכל תשובה מרצף 3+" }
+      };
+
+      const PET_STAGES = [
+        { stage: 0, minGates: 0,   icon: "🥚",  name: "ביצת קסם מסתורית", nextAt: 10 },
+        { stage: 1, minGates: 10,  icon: "🐣✨", name: "פיקסי כוכב (שלב 2)", nextAt: 40 },
+        { stage: 2, minGates: 40,  icon: "🦊🌟", name: "שועלון אור (שלב 3)", nextAt: 100 },
+        { stage: 3, minGates: 100, icon: "🐉👑", name: "דרקונית קוסמית (מאסטר)", nextAt: null }
+      ];
+
+      const TROPHY_ROAD = [
+        { id: "tr_5",   stars: 5,   type: "coins", amount: 60,  label: "+60 🪙" },
+        { id: "tr_15",  stars: 15,  type: "chest", amount: 1,   label: "🎁 תיבת הפתעה!" },
+        { id: "tr_30",  stars: 30,  type: "coins", amount: 110, label: "+110 🪙" },
+        { id: "tr_50",  stars: 50,  type: "chest", amount: 1,   label: "🎁 תיבת זהב!" },
+        { id: "tr_80",  stars: 80,  type: "coins", amount: 180, label: "+180 🪙" },
+        { id: "tr_120", stars: 120, type: "chest", amount: 1,   label: "🎁 תיבה אפית!" },
+        { id: "tr_175", stars: 175, type: "coins", amount: 260, label: "+260 🪙" },
+        { id: "tr_250", stars: 250, type: "chest", amount: 1,   label: "🎁 תיבת אגדה!" },
+        { id: "tr_350", stars: 350, type: "coins", amount: 400, label: "+400 🪙" },
+        { id: "tr_500", stars: 500, type: "chest", amount: 2,   label: "🎁×2 תיבות אלופים!" }
+      ];
+
+      const DAILY_QUEST_TEMPLATES = [
+        { id: "q_gates_10",  type: "gates",   target: 10, rewardCoins: 45,  title: "עברו 10 שערים נכונים" },
+        { id: "q_gates_20",  type: "gates",   target: 20, rewardCoins: 80,  title: "עברו 20 שערים נכונים" },
+        { id: "q_streak_5",  type: "streak",  target: 5,  rewardCoins: 60,  title: "הגיעו לרצף 5 בריצה" },
+        { id: "q_boss_1",    type: "boss",    target: 1,  rewardCoins: 90,  title: "הביסו בוס חשבון 👾" },
+        { id: "q_revenge_2", type: "revenge", target: 2,  rewardCoins: 75,  title: "פיצחו 2 שערי נקמה 💥" },
+        { id: "q_coins_80",  type: "coins",   target: 80, rewardCoins: 55,  title: "אספו 80 מטבעות במסלול" }
+      ];
+
+      function getHeroXP(p, id) {
+        const stored = (p && p.heroXP && Number(p.heroXP[id])) || 0;
+        const runs = (p && p.analytics && p.analytics.avatarUsage && Number(p.analytics.avatarUsage[id])) || 0;
+        return Math.max(stored, runs * 12);
+      }
+
+      function getHeroLevel(xp) {
+        return Math.min(10, Math.floor(Math.sqrt(Math.max(0, Number(xp) || 0) / 18)) + 1);
+      }
+
+      function getHeroLevelProgress(xp) {
+        const lvl = getHeroLevel(xp);
+        if (lvl >= 10) return { lvl: 10, cur: xp, need: xp, pct: 100, isMax: true };
+        const baseXP = (lvl - 1) * (lvl - 1) * 18;
+        const nextXP = lvl * lvl * 18;
+        const span = Math.max(1, nextXP - baseXP);
+        const cur = Math.max(0, xp - baseXP);
+        return { lvl, cur, need: span, pct: Math.min(100, Math.round((cur / span) * 100)), isMax: false };
+      }
+
+      function getMaxHeroLevel(p) {
+        let best = 1;
+        for (const av of AVATARS) {
+          best = Math.max(best, getHeroLevel(getHeroXP(p, av.id)));
+        }
+        return best;
+      }
+
+      function getPetInfo(p) {
+        const gates = (p && p.analytics && Number(p.analytics.totalGatesPassed)) || (p && p.bestGates) || 0;
+        let active = PET_STAGES[0];
+        for (const st of PET_STAGES) {
+          if (gates >= st.minGates) active = st;
+        }
+        const remaining = active.nextAt !== null ? Math.max(0, active.nextAt - gates) : 0;
+        const prevFloor = active.minGates;
+        const pct = active.nextAt !== null
+          ? Math.min(100, Math.round(((gates - prevFloor) / Math.max(1, active.nextAt - prevFloor)) * 100))
+          : 100;
+        return { ...active, gates, remaining, pct };
+      }
+
+      function getLocalDateStr(ts = Date.now()) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function ensureDailyState(p) {
+        if (!p) return;
+        const today = getLocalDateStr();
+        if (!p.dailyStreak || typeof p.dailyStreak !== "object") {
+          p.dailyStreak = { count: 1, lastDate: today, shields: 1 };
+        } else if (p.dailyStreak.lastDate !== today) {
+          const lastMs = p.dailyStreak.lastDate ? Date.parse(p.dailyStreak.lastDate + "T00:00:00") : 0;
+          const todayMs = Date.parse(today + "T00:00:00");
+          const diffDays = lastMs ? Math.round((todayMs - lastMs) / 86400000) : 99;
+          if (diffDays === 1) {
+            p.dailyStreak.count = (p.dailyStreak.count || 0) + 1;
+            if (p.dailyStreak.count % 7 === 0) p.dailyStreak.shields = Math.min(2, (p.dailyStreak.shields || 0) + 1);
+          } else if (diffDays === 2 && (p.dailyStreak.shields || 0) > 0) {
+            p.dailyStreak.shields--;
+            p.dailyStreak.count = (p.dailyStreak.count || 0) + 1;
+          } else if (diffDays > 1) {
+            p.dailyStreak.count = 1;
+          }
+          p.dailyStreak.lastDate = today;
+        }
+
+        if (!p.dailyQuests || p.dailyQuests.date !== today || !Array.isArray(p.dailyQuests.items) || p.dailyQuests.items.length < 3) {
+          const q1 = DAILY_QUEST_TEMPLATES[Math.random() < 0.5 ? 0 : 1];
+          const q2 = DAILY_QUEST_TEMPLATES[Math.random() < 0.5 ? 2 : 5];
+          const q3 = DAILY_QUEST_TEMPLATES[Math.random() < 0.5 ? 3 : 4];
+          p.dailyQuests = {
+            date: today,
+            bonusChestClaimed: false,
+            items: [q1, q2, q3].map(t => ({
+              id: t.id, type: t.type, target: t.target, rewardCoins: t.rewardCoins, title: t.title, progress: 0, claimed: false
+            }))
+          };
+        }
+      }
+
+      function bumpQuestProgress(type, val, isMax = false) {
+        const p = session.profile;
+        if (!p) return;
+        ensureDailyState(p);
+        let newlyReady = 0;
+        for (const q of p.dailyQuests.items) {
+          if (q.type !== type || q.claimed) continue;
+          const prevDone = q.progress >= q.target;
+          q.progress = isMax ? Math.min(q.target, Math.max(q.progress, val)) : Math.min(q.target, q.progress + val);
+          if (!prevDone && q.progress >= q.target) newlyReady++;
+        }
+        if (newlyReady > 0 && Runner.running) {
+          Runner.addSkyPopup("📋 משימה יומית הושלמה! אספו פרס בבית! 🎉", "#0284C7", true);
+        }
+      }
+
       const SHOP_SLOTS = [
         { id: "all", label: "הכל" },
         { id: "eyes", label: "🕶️ עיניים" },
@@ -3743,39 +4131,39 @@
       ];
 
       const SHOP_ITEMS = [
-        // Eyes (5)
-        { id: "sunglasses", name: "משקפי שמש", icon: "🕶️", price: 20, slot: "eyes", slotLabel: "עיניים" },
-        { id: "nerd_glasses", name: "משקפי גאון", icon: "🤓", price: 25, slot: "eyes", slotLabel: "עיניים" },
-        { id: "star_glasses", name: "משקפי כוכבים", icon: "⭐", price: 30, slot: "eyes", slotLabel: "עיניים" },
-        { id: "heart_glasses", name: "משקפי לבבות", icon: "😍", price: 40, slot: "eyes", slotLabel: "עיניים" },
-        { id: "cyber_visor", name: "משקף סייבר", icon: "🥽", price: 50, slot: "eyes", slotLabel: "עיניים" },
+        // Eyes (5) — Rebalanced prices + progression unlocks
+        { id: "sunglasses",    name: "משקפי שמש",     icon: "🕶️", price: 120,  slot: "eyes",  slotLabel: "עיניים" },
+        { id: "nerd_glasses",  name: "משקפי גאון",     icon: "🤓", price: 150,  slot: "eyes",  slotLabel: "עיניים" },
+        { id: "star_glasses",  name: "משקפי כוכבים",   icon: "⭐", price: 240,  slot: "eyes",  slotLabel: "עיניים" },
+        { id: "heart_glasses", name: "משקפי לבבות",    icon: "😍", price: 290,  slot: "eyes",  slotLabel: "עיניים", unlock: { label: "שיא רצף 5", progress: p => [p.bestStreak || 0, 5], check: p => (p.bestStreak || 0) >= 5 } },
+        { id: "cyber_visor",   name: "משקף סייבר",     icon: "🥽", price: 650,  slot: "eyes",  slotLabel: "עיניים", unlock: { label: "רמה 3 בדמות", progress: p => [getMaxHeroLevel(p), 3], check: p => getMaxHeroLevel(p) >= 3 } },
         // Head (8)
-        { id: "party_hat", name: "כובע מסיבה", icon: "🥳", price: 30, slot: "head", slotLabel: "ראש" },
-        { id: "cap", name: "כובע קול", icon: "🧢", price: 35, slot: "head", slotLabel: "ראש" },
-        { id: "headphones", name: "אוזניות גיימר", icon: "🎧", price: 45, slot: "head", slotLabel: "ראש" },
-        { id: "crown", name: "כתר אלופים", icon: "👑", price: 55, slot: "head", slotLabel: "ראש" },
-        { id: "wizard_hat", name: "כובע קוסמים", icon: "🧙", price: 60, slot: "head", slotLabel: "ראש" },
-        { id: "pirate_hat", name: "כובע פיראט", icon: "🏴‍☠️", price: 70, slot: "head", slotLabel: "ראש" },
-        { id: "halo", name: "הילת מלאך", icon: "😇", price: 85, slot: "head", slotLabel: "ראש" },
-        { id: "viking_helm", name: "קסדת ויקינג", icon: "⚔️", price: 90, slot: "head", slotLabel: "ראש" },
+        { id: "party_hat",     name: "כובע מסיבה",     icon: "🥳", price: 160,  slot: "head",  slotLabel: "ראש" },
+        { id: "cap",           name: "כובע קול",       icon: "🧢", price: 180,  slot: "head",  slotLabel: "ראש" },
+        { id: "headphones",    name: "אוזניות גיימר",  icon: "🎧", price: 320,  slot: "head",  slotLabel: "ראש" },
+        { id: "crown",         name: "כתר אלופים",     icon: "👑", price: 480,  slot: "head",  slotLabel: "ראש", unlock: { label: "שיא 10 שערים", progress: p => [p.bestGates || 0, 10], check: p => (p.bestGates || 0) >= 10 } },
+        { id: "wizard_hat",    name: "כובע קוסמים",    icon: "🧙", price: 520,  slot: "head",  slotLabel: "ראש", unlock: { label: "30 כוכבים", progress: p => [p.totalStars || 0, 30], check: p => (p.totalStars || 0) >= 30 } },
+        { id: "pirate_hat",    name: "כובע פיראט",     icon: "🏴‍☠️", price: 560, slot: "head", slotLabel: "ראש", unlock: { label: "2 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 2], check: p => (p.bossesDefeated || 0) >= 2 } },
+        { id: "halo",          name: "הילת מלאך",      icon: "😇", price: 750,  slot: "head",  slotLabel: "ראש", unlock: { label: "שיא רצף 10", progress: p => [p.bestStreak || 0, 10], check: p => (p.bestStreak || 0) >= 10 } },
+        { id: "viking_helm",   name: "קסדת ויקינג",    icon: "⚔️", price: 880,  slot: "head",  slotLabel: "ראש", unlock: { label: "4 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 4], check: p => (p.bossesDefeated || 0) >= 4 } },
         // Back (6)
-        { id: "rocket_pack", name: "תרמיל טורבו", icon: "🎒", price: 65, slot: "back", slotLabel: "גב" },
-        { id: "cape", name: "גלימת גיבור", icon: "🦸", price: 75, slot: "back", slotLabel: "גב" },
-        { id: "royal_cape", name: "גלימה מלכותית", icon: "🟣", price: 80, slot: "back", slotLabel: "גב" },
-        { id: "butterfly_wings", name: "כנפי פרפר", icon: "🦋", price: 95, slot: "back", slotLabel: "גב" },
-        { id: "wings", name: "כנפי קסם", icon: "🪽", price: 100, slot: "back", slotLabel: "גב" },
-        { id: "jetpack", name: "תיק סילון", icon: "🚀", price: 115, slot: "back", slotLabel: "גב" },
+        { id: "rocket_pack",     name: "תרמיל טורבו",   icon: "🎒", price: 360,  slot: "back",  slotLabel: "גב", unlock: { label: "15 שערים במצטבר", progress: p => [(p.analytics && p.analytics.totalGatesPassed) || 0, 15], check: p => ((p.analytics && p.analytics.totalGatesPassed) || 0) >= 15 } },
+        { id: "cape",            name: "גלימת גיבור",   icon: "🦸", price: 420,  slot: "back",  slotLabel: "גב" },
+        { id: "royal_cape",      name: "גלימה מלכותית", icon: "🟣", price: 700,  slot: "back",  slotLabel: "גב", unlock: { label: "50 כוכבים", progress: p => [p.totalStars || 0, 50], check: p => (p.totalStars || 0) >= 50 } },
+        { id: "butterfly_wings", name: "כנפי פרפר",     icon: "🦋", price: 820,  slot: "back",  slotLabel: "גב", unlock: { label: "10 קלפים", progress: p => [(p.unlockedStickers || []).length, 10], check: p => (p.unlockedStickers || []).length >= 10 } },
+        { id: "wings",           name: "כנפי קסם",      icon: "🪽", price: 1050, slot: "back",  slotLabel: "גב", unlock: { label: "80 כוכבים", progress: p => [p.totalStars || 0, 80], check: p => (p.totalStars || 0) >= 80 } },
+        { id: "jetpack",         name: "תיק סילון",     icon: "🚀", price: 1250, slot: "back",  slotLabel: "גב", unlock: { label: "6 בוסים מובסים", progress: p => [p.bossesDefeated || 0, 6], check: p => (p.bossesDefeated || 0) >= 6 } },
         // Board (5)
-        { id: "skate_gold", name: "סקייטבורד זהב", icon: "🛹", price: 110, slot: "board", slotLabel: "גלשן" },
-        { id: "hoverboard", name: "הוברבורד קשת", icon: "🌈", price: 130, slot: "board", slotLabel: "גלשן" },
-        { id: "cloud_board", name: "ענן מעופף", icon: "☁️", price: 145, slot: "board", slotLabel: "גלשן" },
-        { id: "fire_board", name: "גלשן להבה", icon: "🔥", price: 160, slot: "board", slotLabel: "גלשן" },
-        { id: "galaxy_board", name: "גלשן גלקסיה", icon: "🌌", price: 185, slot: "board", slotLabel: "גלשן" },
+        { id: "skate_gold",   name: "סקייטבורד זהב",  icon: "🛹", price: 1100, slot: "board", slotLabel: "גלשן", unlock: { label: "60 שערים במצטבר", progress: p => [(p.analytics && p.analytics.totalGatesPassed) || 0, 60], check: p => ((p.analytics && p.analytics.totalGatesPassed) || 0) >= 60 } },
+        { id: "hoverboard",   name: "הוברבורד קשת",  icon: "🌈", price: 1350, slot: "board", slotLabel: "גלשן", unlock: { label: "120 כוכבים", progress: p => [p.totalStars || 0, 120], check: p => (p.totalStars || 0) >= 120 } },
+        { id: "cloud_board",  name: "ענן מעופף",      icon: "☁️", price: 1450, slot: "board", slotLabel: "גלשן", unlock: { label: "שיא 20 שערים", progress: p => [p.bestGates || 0, 20], check: p => (p.bestGates || 0) >= 20 } },
+        { id: "fire_board",   name: "גלשן להבה",     icon: "🔥", price: 1600, slot: "board", slotLabel: "גלשן", unlock: { label: "18 קלפים", progress: p => [(p.unlockedStickers || []).length, 18], check: p => (p.unlockedStickers || []).length >= 18 } },
+        { id: "galaxy_board", name: "גלשן גלקסיה",   icon: "🌌", price: 2000, slot: "board", slotLabel: "גלשן", unlock: { label: "שיא 30 שערים", progress: p => [p.bestGates || 0, 30], check: p => (p.bestGates || 0) >= 30 } },
         // Aura (4)
-        { id: "sparkle_aura", name: "הילת ניצוצות", icon: "✨", price: 70, slot: "aura", slotLabel: "הילה" },
-        { id: "ice_aura", name: "הילת קרח", icon: "❄️", price: 105, slot: "aura", slotLabel: "הילה" },
-        { id: "fire_aura", name: "הילת אש", icon: "🔥", price: 120, slot: "aura", slotLabel: "הילה" },
-        { id: "rainbow_aura", name: "הילת קשת", icon: "🌈", price: 175, slot: "aura", slotLabel: "הילה" }
+        { id: "sparkle_aura", name: "הילת ניצוצות",   icon: "✨", price: 220,  slot: "aura",  slotLabel: "הילה" },
+        { id: "ice_aura",     name: "הילת קרח",       icon: "❄️", price: 580,  slot: "aura",  slotLabel: "הילה" },
+        { id: "fire_aura",    name: "הילת אש",        icon: "🔥", price: 920,  slot: "aura",  slotLabel: "הילה", unlock: { label: "שיא 15 שערים", progress: p => [p.bestGates || 0, 15], check: p => (p.bestGates || 0) >= 15 } },
+        { id: "rainbow_aura", name: "הילת קשת",       icon: "🌈", price: 1700, slot: "aura",  slotLabel: "הילה", unlock: { label: "180 כוכבים", progress: p => [p.totalStars || 0, 180], check: p => (p.totalStars || 0) >= 180 } }
       ];
 
       const CARD_RARITIES = {
@@ -3997,6 +4385,15 @@
           musicEnabled: true,
           hasSeenHowTo: false,
           gamesPlayed: 0,
+          dailyStreak: { count: 1, lastDate: getLocalDateStr(now), shields: 1 },
+          dailyQuests: null,
+          trophyClaimed: [],
+          chestsAvailable: 1,
+          heroXP: {},
+          bossesDefeated: 0,
+          revengeSolved: 0,
+          cheersSent: 0,
+          communityClaimed: 0,
           lastPlayedAt: now,
           analytics: createDefaultAnalytics(now)
         };
@@ -4207,6 +4604,40 @@
         base.hasSeenHowTo = raw.hasSeenHowTo !== undefined
           ? Boolean(raw.hasSeenHowTo)
           : (base.gamesPlayed > 0 || base.bestGates > 0 || base.analytics.totalGatesPassed > 0);
+        // Sanitize engagement, mastery & progression state
+        if (raw.dailyStreak && typeof raw.dailyStreak === "object") {
+          base.dailyStreak = {
+            count: Math.max(1, Number(raw.dailyStreak.count) || 1),
+            lastDate: typeof raw.dailyStreak.lastDate === "string" ? raw.dailyStreak.lastDate : getLocalDateStr(),
+            shields: Math.max(0, Math.min(3, Number(raw.dailyStreak.shields) || 0))
+          };
+        }
+        if (raw.dailyQuests && typeof raw.dailyQuests === "object" && Array.isArray(raw.dailyQuests.items)) {
+          base.dailyQuests = {
+            date: String(raw.dailyQuests.date || ""),
+            bonusChestClaimed: Boolean(raw.dailyQuests.bonusChestClaimed),
+            items: raw.dailyQuests.items.slice(0, 3).map(q => ({
+              id: String(q.id || ""),
+              type: String(q.type || "gates"),
+              target: Math.max(1, Number(q.target) || 10),
+              rewardCoins: Math.max(10, Number(q.rewardCoins) || 40),
+              title: String(q.title || ""),
+              progress: Math.max(0, Number(q.progress) || 0),
+              claimed: Boolean(q.claimed)
+            }))
+          };
+        }
+        base.trophyClaimed = Array.isArray(raw.trophyClaimed) ? [...new Set(raw.trophyClaimed.map(String))] : [];
+        base.chestsAvailable = raw.chestsAvailable !== undefined ? Math.max(0, Math.min(20, Number(raw.chestsAvailable) || 0)) : (base.gamesPlayed === 0 ? 1 : 0);
+        if (raw.heroXP && typeof raw.heroXP === "object") {
+          for (const [hk, hv] of Object.entries(raw.heroXP)) {
+            if (AVATARS.some(a => a.id === hk)) base.heroXP[hk] = Math.max(0, Number(hv) || 0);
+          }
+        }
+        base.bossesDefeated = Math.max(0, Number(raw.bossesDefeated) || 0);
+        base.revengeSolved = Math.max(0, Number(raw.revengeSolved) || 0);
+        base.cheersSent = Math.max(0, Number(raw.cheersSent) || 0);
+        base.communityClaimed = Math.max(0, Number(raw.communityClaimed) || 0);
         // Backfill cumulative coins/gates if migrating an older profile
         if (base.analytics.totalCoinsEarned < base.coins) base.analytics.totalCoinsEarned = base.coins;
         if (base.analytics.totalGatesPassed < base.bestGates) base.analytics.totalGatesPassed = base.bestGates;
@@ -4471,6 +4902,7 @@
           }
 
           session.profile = loadedProfile;
+          ensureDailyState(session.profile);
           all[key] = session.profile;
           writeAllProfiles(all);
 
@@ -4521,6 +4953,7 @@
         session.isAdmin = false;
         session.userKey = null;
         session.profile = createDefaultProfile("אורח");
+        ensureDailyState(session.profile);
         bumpGuestTelemetry({ sessions: 1 });
         enterMainMenu();
         showToast("נכנסת כאורח 👤 — שים לב שההתקדמות אינה נשמרת.");
@@ -5983,7 +6416,8 @@
                 this.pitch,
                 this.animTime,
                 session.profile.selectedAvatar,
-                session.profile.equippedAccessories
+                session.profile.equippedAccessories,
+                showHudInfo ? { petStage: getPetInfo(session.profile).stage } : null
               );
               if (showHudInfo && els.char360Angle) {
                 const deg = ((Math.round((this.yaw * 180) / Math.PI) % 360) + 360) % 360;
@@ -6140,6 +6574,12 @@
         menuBuddyPreview: document.getElementById("menuBuddyPreview"),
         menuWelcomeName: document.getElementById("menuWelcomeName"),
         homeCurrentHeroLine: document.getElementById("homeCurrentHeroLine"),
+        homeStreakPill: document.getElementById("homeStreakPill"),
+        homeChestBtn: document.getElementById("homeChestBtn"),
+        homeTrophyTitle: document.getElementById("homeTrophyTitle"),
+        homeTrophyFill: document.getElementById("homeTrophyFill"),
+        homeTrophyClaimBtn: document.getElementById("homeTrophyClaimBtn"),
+        dailyQuestsList: document.getElementById("dailyQuestsList"),
         homeStatsGrid: document.getElementById("homeStatsGrid"),
         menuGuestNote: document.getElementById("menuGuestNote"),
         openPlayerPassBtn: document.getElementById("openPlayerPassBtn"),
@@ -6147,6 +6587,7 @@
         char360Name: document.getElementById("char360Name"),
         char360Angle: document.getElementById("char360Angle"),
         heroEquippedSummary: document.getElementById("heroEquippedSummary"),
+        heroMasteryGrid: document.getElementById("heroMasteryGrid"),
         heroGoShopBtn: document.getElementById("heroGoShopBtn"),
         btn360Left: document.getElementById("btn360Left"),
         btn360Auto: document.getElementById("btn360Auto"),
@@ -6156,6 +6597,7 @@
         modeActionBtn: document.getElementById("modeActionBtn"),
         modeRelaxedBtn: document.getElementById("modeRelaxedBtn"),
         socialStatusText: document.getElementById("socialStatusText"),
+        socialCommunityCard: document.getElementById("socialCommunityCard"),
         socialRefreshBtn: document.getElementById("socialRefreshBtn"),
         socialOnlineBox: document.getElementById("socialOnlineBox"),
         socialOnlineStrip: document.getElementById("socialOnlineStrip"),
@@ -6264,6 +6706,7 @@
         cancelResetBtn: document.getElementById("cancelResetBtn"),
 
         howToModal: document.getElementById("howToModal"),
+        chestModal: document.getElementById("chestModal"),
         howToModalTitle: document.getElementById("howToModalTitle"),
         howToCloseX: document.getElementById("howToCloseX"),
         howToConfirmBtn: document.getElementById("howToConfirmBtn"),
@@ -6380,7 +6823,8 @@
           els.playerPassSetupModal,
           els.playerPassLoginModal,
           els.hintModal,
-          els.tableModal
+          els.tableModal,
+          els.chestModal
         ].forEach(m => { if (m) m.classList.remove("open"); });
         session.pendingFirstRunMaxNum = null;
         session.howToPausedRunner = false;
@@ -6585,6 +7029,9 @@
         els.menuWelcomeName.textContent = session.isGuest
           ? "שלום, אורח! 👋"
           : `שלום, ${p.displayName}! 👋`;
+        ensureDailyState(p);
+        renderEngagementUI();
+        renderHeroMasteryUI();
 
         if (els.homeCurrentHeroLine) {
           els.homeCurrentHeroLine.innerHTML = "";
@@ -6649,10 +7096,12 @@
         els.avatarsGrid.innerHTML = "";
         AVATARS.forEach(av => {
           const isSel = av.id === p.selectedAvatar;
+          const xpInfo = getHeroLevelProgress(getHeroXP(p, av.id));
           const card = document.createElement("button");
           card.type = "button";
           card.className = "avatar-card" + (isSel ? " selected" : "");
           card.innerHTML = `
+            <span class="avatar-hd-badge" style="left:auto;right:4px;background:linear-gradient(135deg,#F59E0B,#D97706);">רמה ${xpInfo.lvl}</span>
             <div class="avatar-svg-box">${renderAvatarVisual(av.id, isSel ? p.equippedAccessories : {})}</div>
             <span class="avatar-label">${av.name}</span>
           `;
@@ -6664,6 +7113,215 @@
           });
           els.avatarsGrid.appendChild(card);
         });
+      }
+
+      function renderEngagementUI() {
+        const p = session.profile;
+        if (!p) return;
+        ensureDailyState(p);
+        if (els.homeStreakPill) {
+          const st = p.dailyStreak || { count: 1, shields: 1 };
+          els.homeStreakPill.textContent = `🔥 רצף יומי: ${st.count} ימים (🛡️ ${st.shields || 0} הגנות)`;
+        }
+        if (els.homeChestBtn) {
+          const chCount = Math.max(0, Number(p.chestsAvailable) || 0);
+          els.homeChestBtn.textContent = chCount > 0 ? `🎁 פתח תיבת הפתעה! (${chCount})` : `🎁 תיבות הפתעה: 0`;
+          els.homeChestBtn.classList.toggle("has-chest", chCount > 0);
+        }
+
+        const claimedSet = new Set(p.trophyClaimed || []);
+        const nextMilestone = TROPHY_ROAD.find(m => !claimedSet.has(m.id)) || TROPHY_ROAD[TROPHY_ROAD.length - 1];
+        const allDone = claimedSet.has(nextMilestone.id);
+        const curStars = p.totalStars || 0;
+        const canClaim = !allDone && curStars >= nextMilestone.stars;
+        const pct = allDone ? 100 : Math.min(100, Math.round((curStars / Math.max(1, nextMilestone.stars)) * 100));
+        if (els.homeTrophyTitle) {
+          els.homeTrophyTitle.textContent = allDone
+            ? `👑 השלמת את כל מסלול הגביעים! (${curStars} ⭐)`
+            : `🏆 מסלול גביעים: ${Math.min(curStars, nextMilestone.stars)} / ${nextMilestone.stars} ⭐ ← ${nextMilestone.label}`;
+        }
+        if (els.homeTrophyFill) els.homeTrophyFill.style.width = `${pct}%`;
+        if (els.homeTrophyClaimBtn) {
+          els.homeTrophyClaimBtn.classList.toggle("hidden", !canClaim);
+          els.homeTrophyClaimBtn.dataset.milestoneId = nextMilestone.id;
+        }
+
+        if (els.dailyQuestsList) {
+          els.dailyQuestsList.innerHTML = "";
+          (p.dailyQuests.items || []).forEach(q => {
+            const done = q.progress >= q.target;
+            const tile = document.createElement("div");
+            tile.className = "quest-tile" + (q.claimed ? " claimed" : (done ? " ready" : ""));
+            const qPct = Math.min(100, Math.round((q.progress / Math.max(1, q.target)) * 100));
+            tile.innerHTML = `
+              <div class="quest-head">
+                <span>${q.title}</span>
+                <span class="quest-reward">+${q.rewardCoins} 🪙</span>
+              </div>
+              <div class="quest-bar"><div class="quest-fill" style="width:${qPct}%"></div></div>
+              <div class="quest-foot">
+                <span>${Math.min(q.progress, q.target)} / ${q.target}</span>
+              </div>
+            `;
+            const foot = tile.querySelector(".quest-foot");
+            if (q.claimed) {
+              const tag = document.createElement("span");
+              tag.style.color = "#059669";
+              tag.textContent = "נאסף ✔";
+              foot.appendChild(tag);
+            } else if (done) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "btn btn-3d btn-green btn-tool";
+              btn.style.cssText = "min-height:24px;padding:2px 9px;font-size:0.74rem;";
+              btn.textContent = "אסוף! 🪙";
+              btn.addEventListener("click", () => claimQuestReward(q.id));
+              foot.appendChild(btn);
+            }
+            els.dailyQuestsList.appendChild(tile);
+          });
+        }
+      }
+
+      function claimQuestReward(qId) {
+        const p = session.profile;
+        if (!p || !p.dailyQuests) return;
+        const q = (p.dailyQuests.items || []).find(it => it.id === qId);
+        if (!q || q.claimed || q.progress < q.target) return;
+        q.claimed = true;
+        p.coins += q.rewardCoins;
+        p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + q.rewardCoins;
+        playSFX("buy");
+        let bonusMsg = `📋 משימה הושלמה! קיבלת +${q.rewardCoins} 🪙`;
+        if (!p.dailyQuests.bonusChestClaimed && p.dailyQuests.items.every(it => it.claimed)) {
+          p.dailyQuests.bonusChestClaimed = true;
+          p.chestsAvailable = (p.chestsAvailable || 0) + 1;
+          bonusMsg += " + 🎁 תיבת הפתעה יומית!";
+        }
+        syncStickers(false);
+        saveActiveProfile();
+        updateHeaderUI(true);
+        renderEngagementUI();
+        showToast(bonusMsg, 3400, true);
+      }
+
+      function claimTrophyMilestone() {
+        const p = session.profile;
+        const claimedSet = new Set(p.trophyClaimed || []);
+        const next = TROPHY_ROAD.find(m => !claimedSet.has(m.id));
+        if (!next || (p.totalStars || 0) < next.stars) return;
+        claimedSet.add(next.id);
+        p.trophyClaimed = Array.from(claimedSet);
+        if (next.type === "coins") {
+          p.coins += next.amount;
+          p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + next.amount;
+          playSFX("milestone");
+          showToast(`🏆 מסלול גביעים! קיבלת ${next.label}!`, 3200, true);
+        } else {
+          p.chestsAvailable = (p.chestsAvailable || 0) + next.amount;
+          playSFX("milestone");
+          showToast(`🏆 מסלול גביעים! קיבלת ${next.label}!`, 3200, true);
+        }
+        syncStickers(false);
+        saveActiveProfile();
+        updateHeaderUI(true);
+        renderEngagementUI();
+      }
+
+      let chestModalOpenedResult = false;
+      function openChestModal() {
+        const p = session.profile;
+        const modal = document.getElementById("chestModal");
+        const vBtn = document.getElementById("chestVisualBtn");
+        const sub = document.getElementById("chestModalSubtitle");
+        const resBox = document.getElementById("chestResultBox");
+        const actBtn = document.getElementById("chestActionBtn");
+        const clsBtn = document.getElementById("chestCloseBtn");
+        if (!modal) return;
+        chestModalOpenedResult = false;
+        vBtn.textContent = "🎁";
+        resBox.classList.add("hidden");
+        clsBtn.classList.add("hidden");
+        const count = Math.max(0, Number(p.chestsAvailable) || 0);
+        if (count > 0) {
+          sub.textContent = `יש לך ${count} תיבות הפתעה שהרווחת! לחצו לפתיחת התיבה ✨`;
+          actBtn.classList.remove("hidden");
+          actBtn.disabled = false;
+        } else {
+          sub.textContent = "אין תיבות פתוחות כרגע — השלימו 3 משימות יומיות או הביסו בוסים (כל 3 בוסים) כדי לזכות בתיבה!";
+          actBtn.classList.add("hidden");
+          clsBtn.textContent = "הבנתי 👍";
+          clsBtn.classList.remove("hidden");
+        }
+        modal.classList.add("open");
+      }
+
+      function crackMysteryChest() {
+        if (chestModalOpenedResult) return;
+        const p = session.profile;
+        if ((p.chestsAvailable || 0) <= 0) return;
+        chestModalOpenedResult = true;
+        p.chestsAvailable = Math.max(0, p.chestsAvailable - 1);
+
+        const coinsWon = 75 + Math.floor(Math.random() * 116);
+        const xpWon = 22 + Math.floor(Math.random() * 20);
+        const bonusStars = Math.random() < 0.45 ? 4 : 0;
+        p.coins += coinsWon;
+        p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + coinsWon;
+        p.totalStars += bonusStars;
+        if (!p.heroXP) p.heroXP = {};
+        p.heroXP[p.selectedAvatar] = getHeroXP(p, p.selectedAvatar) + xpWon;
+
+        const vBtn = document.getElementById("chestVisualBtn");
+        const sub = document.getElementById("chestModalSubtitle");
+        const resBox = document.getElementById("chestResultBox");
+        const actBtn = document.getElementById("chestActionBtn");
+        const clsBtn = document.getElementById("chestCloseBtn");
+        vBtn.textContent = "🎉🪙✨";
+        sub.textContent = "וואו! תיבת ההפתעה נפתחה!";
+        const avName = currentAvatarObj().name;
+        resBox.innerHTML = `🪙 +${coinsWon} מטבעות! &nbsp;|&nbsp; ⚡ +${xpWon} XP ל${avName}` + (bonusStars > 0 ? ` &nbsp;|&nbsp; ⭐ +${bonusStars} כוכבי בונוס!` : "");
+        resBox.classList.remove("hidden");
+        actBtn.classList.add("hidden");
+        clsBtn.textContent = "איזה כיף! סגור 🎉";
+        clsBtn.classList.remove("hidden");
+
+        playSFX("milestone");
+        syncStickers(false);
+        saveActiveProfile();
+        updateHeaderUI(true);
+        renderMenuUI();
+      }
+
+      function renderHeroMasteryUI() {
+        if (!els.heroMasteryGrid) return;
+        const p = session.profile;
+        const av = currentAvatarObj();
+        const xp = getHeroXP(p, av.id);
+        const prog = getHeroLevelProgress(xp);
+        const perk = HERO_PERKS[av.id] || { name: "יכולת גיבור", desc: "בונוס מיוחד בריצה" };
+        const pet = getPetInfo(p);
+
+        els.heroMasteryGrid.innerHTML = `
+          <div class="hero-mastery-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#1E3A8A;">
+              <span>⚡ ${av.name} — רמה ${prog.lvl}/10</span>
+              <span style="font-size:0.74rem;color:#4338CA;">${prog.isMax ? "מקסימום! 👑" : `${prog.cur} / ${prog.need} XP`}</span>
+            </div>
+            <div class="quest-bar"><div class="quest-fill" style="width:${prog.pct}%"></div></div>
+            <div style="font-size:0.76rem;font-weight:800;color:#475569;">✨ יכולת: <strong>${perk.name}</strong> — ${perk.desc}</div>
+          </div>
+          <div class="pet-status-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#92400E;">
+              <span>${pet.icon} חיית מחמד: ${pet.name}</span>
+              <span style="font-size:0.74rem;color:#B45309;">שלב ${pet.stage + 1}/4</span>
+            </div>
+            <div class="quest-bar"><div class="quest-fill" style="width:${pet.pct}%;background:linear-gradient(90deg,#F59E0B,#EC4899);"></div></div>
+            <div style="font-size:0.76rem;font-weight:800;color:#78350F;">
+              ${pet.remaining > 0 ? `🐾 עוד ${pet.remaining} שערים להתפתחות הבאה! (מופיעה לצדך ב-3D!)` : "🌟 חיית המחמד שלך הגיעה לשלב המאסטר הקוסמי!"}
+            </div>
+          </div>
+        `;
       }
 
       /* =======================================================================
@@ -6872,16 +7530,39 @@
         visibleItems.forEach(item => {
           const owned = p.ownedAccessories.includes(item.id);
           const equipped = p.equippedAccessories[item.slot] === item.id;
+          const isUnlocked = owned || !item.unlock || item.unlock.check(p);
+          const lockInfo = (!owned && !isUnlocked && item.unlock) ? item.unlock : null;
           const card = document.createElement("div");
-          card.className = "shop-item" + (equipped ? " equipped" : "");
+          card.className = "shop-item" + (equipped ? " equipped" : (lockInfo ? " locked" : ""));
+          let extraHtml = "";
+          if (lockInfo) {
+            const [cur, tgt] = lockInfo.progress(p);
+            const pct = Math.min(100, Math.round((cur / Math.max(1, tgt)) * 100));
+            extraHtml = `
+              <div class="shop-lock-pill">🔒 דרוש: ${lockInfo.label}</div>
+              <div class="shop-progress-wrap">
+                <div class="shop-progress-bar"><div class="shop-progress-fill lock-fill" style="width:${pct}%"></div></div>
+                <div class="shop-progress-txt">התקדמות לפתיחה: ${Math.min(cur, tgt)} / ${tgt} • מחיר: ${item.price} 🪙</div>
+              </div>
+            `;
+          } else if (!owned) {
+            const coinPct = Math.min(100, Math.round((p.coins / Math.max(1, item.price)) * 100));
+            extraHtml = `
+              <div class="shop-progress-wrap">
+                <div class="shop-progress-bar"><div class="shop-progress-fill" style="width:${coinPct}%"></div></div>
+                <div class="shop-progress-txt">🪙 ${Math.min(p.coins, item.price)} / ${item.price} מטבעות</div>
+              </div>
+            `;
+          }
           card.innerHTML = `
             <div class="shop-icon">${item.icon}</div>
             <div class="shop-name">${item.name}</div>
             <div class="shop-slot">${item.slotLabel}</div>
+            ${extraHtml}
           `;
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "btn btn-3d btn-shop-buy " + (equipped ? "btn-green" : (owned ? "btn-blue" : "btn-amber"));
+          btn.className = "btn btn-3d btn-shop-buy " + (equipped ? "btn-green" : (owned ? "btn-blue" : (lockInfo ? "btn-neutral" : "btn-amber")));
 
           if (equipped) {
             btn.textContent = "לבוש ✔ (הסר)";
@@ -6903,6 +7584,9 @@
               if (session.activeScreen === "menu") renderMenuUI();
               if (session.activeScreen === "summary" && !Turntable360.ensureMiniStage(els.summaryBuddy)) els.summaryBuddy.innerHTML = renderAvatarVisual(p.selectedAvatar, p.equippedAccessories);
             });
+          } else if (lockInfo) {
+            btn.textContent = `🔒 נעול (${lockInfo.label})`;
+            btn.disabled = true;
           } else {
             btn.textContent = `קנה ב-${item.price} 🪙`;
             btn.disabled = p.coins < item.price;
@@ -7077,6 +7761,42 @@
           prof,
           cards: (prof.unlockedStickers || []).length
         }));
+        session.cachedLeaderboard = allRows;
+
+        if (isSocialTab && els.socialCommunityCard) {
+          const totalCommGates = allRows.reduce((acc, r) => acc + ((r.prof.analytics && r.prof.analytics.totalGatesPassed) || r.prof.bestGates || 0), 0);
+          const myContrib = (session.profile && session.profile.analytics && session.profile.analytics.totalGatesPassed) || 0;
+          const tierSize = 500;
+          const tierNum = Math.floor(totalCommGates / tierSize);
+          const nextGoal = (tierNum + 1) * tierSize;
+          const tierPct = Math.min(100, Math.round(((totalCommGates % tierSize) / tierSize) * 100));
+          const alreadyClaimed = (session.profile && session.profile.communityClaimed) || 0;
+          const canClaimComm = tierNum > alreadyClaimed && tierNum > 0;
+          els.socialCommunityCard.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-weight:900;font-size:0.86rem;color:#065F46;">
+              <span>🤝 יעד קבוצתי כיתתי: ${totalCommGates} / ${nextGoal} שערים יחד!</span>
+              <span style="font-size:0.76rem;color:#0369A1;">תרמת ${myContrib} שערים 🌟</span>
+            </div>
+            <div class="quest-bar"><div class="quest-fill" style="width:${canClaimComm ? 100 : tierPct}%;background:linear-gradient(90deg,#10B981,#0EA5E9);"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.76rem;font-weight:800;color:#047857;">
+              <span>🎁 כל הגעה ל־500 שערים קבוצתיים מעניקה +75 🪙 לכולם!</span>
+              ${canClaimComm ? `<button id="claimCommGoalBtn" class="btn btn-3d btn-green btn-tool" type="button" style="min-height:26px;padding:2px 10px;font-size:0.76rem;">אסוף +75 🪙! 🎉</button>` : ""}
+            </div>
+          `;
+          const commBtn = document.getElementById("claimCommGoalBtn");
+          if (commBtn) {
+            commBtn.addEventListener("click", () => {
+              session.profile.communityClaimed = tierNum;
+              session.profile.coins += 75;
+              session.profile.analytics.totalCoinsEarned = (session.profile.analytics.totalCoinsEarned || 0) + 75;
+              playSFX("milestone");
+              saveActiveProfile();
+              updateHeaderUI(true);
+              renderSocialLeaderboardUI();
+              showToast("🤝 יעד כיתתי! קיבלת +75 🪙!", 2800, true);
+            });
+          }
+        }
 
         if (els.navSocialBadge) {
           if (data.onlineCount > 0) {
@@ -7176,10 +7896,26 @@
                 <span>🎯 אחוז דיוק: ${accPct}</span>
                 <span>🛍️ אביזרים: ${(prof.ownedAccessories || []).length}/${SHOP_ITEMS.length}</span>
                 <span>🃏 קלפים: ${cards}/${STICKER_BADGES.length}</span>
+                ${!isMe ? `
+                  <div class="cheer-row">
+                    <button class="btn-cheer" data-cheer="🔥 אלוף!" type="button">שלח עידוד: 🔥 אלוף!</button>
+                    <button class="btn-cheer" data-cheer="👏 כל הכבוד!" type="button">👏 כל הכבוד!</button>
+                    <button class="btn-cheer" data-cheer="⭐ מדהים!" type="button">⭐ מדהים!</button>
+                  </div>
+                ` : ""}
               </div>
             ` : ""}
           `;
           row.querySelector(".lb-name-txt").textContent = prof.displayName;
+          row.querySelectorAll(".btn-cheer").forEach(cb => {
+            cb.addEventListener("click", ev => {
+              ev.stopPropagation();
+              playSFX("powerup");
+              session.profile.cheersSent = (session.profile.cheersSent || 0) + 1;
+              saveActiveProfile();
+              showToast(`שלחת ל${prof.displayName}: ${cb.dataset.cheer} 💌`, 2400, true);
+            });
+          });
           if (isSocialTab) {
             row.addEventListener("click", () => {
               playSFX("click");
@@ -8057,6 +8793,12 @@
         streak: 0,
         bestRunStreak: 0,
         prevBestGates: 0,
+        consecutiveWrong: 0,
+        bossActive: false,
+        bossHp: 0,
+        bossHitTimer: 0,
+        rivalTarget: null,
+        rivalPassed: false,
 
         baseSpeed: 15,
         maxSpeed: 24,
@@ -8155,6 +8897,9 @@
           this.stumbleTimer = 0;
           this.bonkTimer = 0;
           this.cheerTimer = 0;
+          this.bossHitTimer = 0;
+          this.bossActive = false;
+          this.bossHp = 0;
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
           this.cardCelebrateElapsed = 0;
@@ -8182,6 +8927,21 @@
           this.streak = 0;
           this.bestRunStreak = 0;
           this.prevBestGates = session.profile.bestGates;
+          this.consecutiveWrong = 0;
+          this.bossActive = false;
+          this.bossHp = 0;
+          this.bossHitTimer = 0;
+          this.rivalPassed = false;
+          this.rivalTarget = null;
+          if (Array.isArray(session.cachedLeaderboard) && session.cachedLeaderboard.length > 0) {
+            const myBest = session.profile.bestGates || 0;
+            const cands = session.cachedLeaderboard
+              .filter(r => r.key !== session.userKey && (r.prof.bestGates || 0) > myBest)
+              .sort((a, b) => (a.prof.bestGates || 0) - (b.prof.bestGates || 0));
+            if (cands.length > 0) {
+              this.rivalTarget = { name: cands[0].prof.displayName, bestGates: cands[0].prof.bestGates };
+            }
+          }
 
           // Record run start in analytics
           if (session.isGuest) {
@@ -8216,7 +8976,8 @@
 
           this.turboTimer = 0;
           this.magnetTimer = 0;
-          this.hasShield = false;
+          const heroLvl = getHeroLevel(getHeroXP(session.profile, this.runAvatar));
+          this.hasShield = this.runAvatar === "astronaut" && heroLvl >= 2;
 
           this.coins = [];
           this.powerups = [];
@@ -8293,6 +9054,9 @@
           this.ending = false;
           this.bonkTimer = 0;
           this.cheerTimer = 0;
+          this.bossHitTimer = 0;
+          this.bossActive = false;
+          this.bossHp = 0;
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
           this.cardCelebrateElapsed = 0;
@@ -8324,7 +9088,24 @@
           setRichLtrText(els.companionBubbleText, text);
         },
 
-        generateQuestion() {
+        findRevengeFact(maxN, opKind) {
+          const stats = (session.profile.analytics && session.profile.analytics.factStats) || {};
+          const missed = [];
+          for (const [k, v] of Object.entries(stats)) {
+            if (!v || (v.fail || 0) <= (v.ok || 0)) continue;
+            if (opKind === "mult" && k.includes("x")) {
+              const [a, b] = k.split("x").map(Number);
+              if (a >= 1 && b >= 1 && a <= maxN && b <= maxN) missed.push({ n1: a, n2: b, factKey: k });
+            } else if (opKind === "div" && k.includes("÷")) {
+              const [a, b] = k.split("÷").map(Number);
+              if (b >= 1 && b <= maxN && a / b <= maxN && Number.isInteger(a / b)) missed.push({ n1: a, n2: b, factKey: k });
+            }
+          }
+          if (missed.length === 0) return null;
+          return missed[Math.floor(Math.random() * missed.length)];
+        },
+
+        generateQuestion(opts = {}) {
           const maxN = session.selectedMaxNum;
           const topic = session.profile.preferredTopic || "mult";
           let opKind = topic;
@@ -8335,27 +9116,35 @@
             opKind = Math.random() < 0.5 ? "add" : "sub";
           }
 
+          // Adaptive Dynamic Flow (DDA): ease range gently after 2 misses, boost upper challenge during Fever!
+          const effMax = this.consecutiveWrong >= 2
+            ? Math.max(2, Math.ceil(maxN * 0.6))
+            : maxN;
+          const feverBias = this.streak >= 5 && this.consecutiveWrong === 0;
+
           let n1, n2, ans, op, factKey, distractors;
+          const revHit = opts.preferRevenge ? this.findRevengeFact(maxN, opKind) : null;
 
           if (opKind === "div") {
-            const divisor = Math.floor(Math.random() * maxN) + 1;
-            const quotient = Math.floor(Math.random() * maxN) + 1;
+            const divisor = revHit ? revHit.n2 : (Math.floor(Math.random() * effMax) + 1);
+            const quotient = revHit ? Math.round(revHit.n1 / revHit.n2) : (Math.floor(Math.random() * effMax) + 1);
             n1 = divisor * quotient;
             n2 = divisor;
             ans = quotient;
             op = "÷";
-            factKey = `${n1}÷${n2}`;
+            factKey = revHit ? revHit.factKey : `${n1}÷${n2}`;
             distractors = [ans + 1, Math.max(1, ans - 1), ans + 2, Math.max(1, ans - 2), divisor + 1, ans + 3];
           } else if (opKind === "add") {
-            const cap = maxN <= 5 ? 12 : (maxN <= 10 ? 28 : 55);
-            n1 = Math.floor(Math.random() * cap) + 2;
+            const cap = effMax <= 5 ? 12 : (effMax <= 10 ? 28 : 55);
+            const floor = feverBias ? Math.floor(cap * 0.35) : 2;
+            n1 = Math.floor(Math.random() * Math.max(2, cap - floor + 1)) + floor;
             n2 = Math.floor(Math.random() * cap) + 1;
             ans = n1 + n2;
             op = "+";
             factKey = `${Math.min(n1, n2)}+${Math.max(n1, n2)}`;
             distractors = [ans + 1, Math.max(1, ans - 1), ans + 2, Math.max(1, ans - 2), ans + 10, Math.max(1, ans - 10)];
           } else if (opKind === "sub") {
-            const cap = maxN <= 5 ? 18 : (maxN <= 10 ? 45 : 90);
+            const cap = effMax <= 5 ? 18 : (effMax <= 10 ? 45 : 90);
             const a = Math.floor(Math.random() * cap) + 4;
             const b = Math.floor(Math.random() * (a - 1)) + 1;
             n1 = a;
@@ -8365,11 +9154,12 @@
             factKey = `${n1}-${n2}`;
             distractors = [ans + 1, Math.max(0, ans - 1), ans + 2, Math.max(0, ans - 2), ans + 5, ans + 10];
           } else {
-            n1 = Math.floor(Math.random() * maxN) + 1;
-            n2 = Math.floor(Math.random() * maxN) + 1;
+            const minM = feverBias ? Math.max(1, Math.floor(effMax * 0.35)) : 1;
+            n1 = revHit ? revHit.n1 : (Math.floor(Math.random() * (effMax - minM + 1)) + minM);
+            n2 = revHit ? revHit.n2 : (Math.floor(Math.random() * effMax) + 1);
             ans = n1 * n2;
             op = "×";
-            factKey = `${Math.min(n1, n2)}x${Math.max(n1, n2)}`;
+            factKey = revHit ? revHit.factKey : `${Math.min(n1, n2)}x${Math.max(n1, n2)}`;
             distractors = [
               n1 * (n2 + 1),
               n1 * Math.max(1, n2 - 1),
@@ -8393,14 +9183,30 @@
           }
           const choices = Array.from(set).sort(() => Math.random() - 0.5);
           const expr = `${n1} ${op} ${n2}`;
-          return { n1, n2, op, ans, choices, expr, factKey };
+          return { n1, n2, op, ans, choices, expr, factKey, isRevengeHit: Boolean(revHit) };
         },
 
-        // TRUE ENDLESS SPAWNER: Spawns infinitely until hearts === 0!
+        // TRUE ENDLESS SPAWNER: Spawns infinitely with Boss Encounters, Revenge Gates & Golden Bonus Gates!
         spawnNextGate(isFirst = false) {
           if (this.ending || this.hearts <= 0) return;
 
-          const q = this.generateQuestion();
+          let gateType = "normal";
+          if (!isFirst && this.bossActive && this.bossHp > 0) {
+            gateType = "boss";
+          } else if (!isFirst && this.gatesPassed > 0 && (this.gatesPassed + 1) % 10 === 0) {
+            this.bossActive = true;
+            this.bossHp = 3;
+            gateType = "boss";
+            this.addSkyPopup("👾 קרב בוס! פגעו בבוס 3 פעמים לתיבת אוצר!", "#DC2626", true);
+          } else if (!isFirst && this.gatesPassed >= 1 && Math.random() < 0.24) {
+            gateType = "revenge";
+          } else if (!isFirst && this.gatesPassed >= 2 && Math.random() < 0.20) {
+            gateType = "bonus";
+          }
+
+          const q = this.generateQuestion({ preferRevenge: gateType === "revenge" });
+          if (gateType === "revenge" && !q.isRevengeHit) gateType = "normal";
+
           this.currentQ = q;
           this.questionStartTs = performance.now();
           this.hintOffered = false;
@@ -8408,7 +9214,7 @@
           this.laneSwitchesThisGate = 0;
           els.relaxedBar.classList.remove("visible");
 
-          const gateZ = isFirst ? 132 : 146;
+          const gateZ = isFirst ? 132 : (gateType === "boss" ? 122 : 146);
           const theme = this.currentTheme();
           const colors = [...(theme.gateColors || ["#2563EB", "#7C3AED", "#DB2777"])].sort(() => Math.random() - 0.5);
           this.gate = {
@@ -8421,16 +9227,43 @@
             ans: q.ans,
             choices: q.choices,
             colors,
+            gateType,
+            bossHp: this.bossHp,
             resolved: false,
             releasedFromCalm: false
           };
 
-          els.equationText.textContent = `${q.expr} = ?`;
+          els.equationRow.classList.remove("boss-mode", "bonus-mode", "revenge-mode");
+          if (gateType === "boss") {
+            els.equationRow.classList.add("boss-mode");
+            els.equationText.textContent = `👾 בוס (${"❤️".repeat(Math.max(1, this.bossHp))}): ${q.expr} = ?`;
+          } else if (gateType === "bonus") {
+            els.equationRow.classList.add("bonus-mode");
+            els.equationText.textContent = `✨ בונוס +20🪙: ${q.expr} = ?`;
+          } else if (gateType === "revenge") {
+            els.equationRow.classList.add("revenge-mode");
+            els.equationText.textContent = `💥 שער נקמה +20🪙: ${q.expr} = ?`;
+          } else {
+            els.equationText.textContent = `${q.expr} = ?`;
+          }
           els.equationRow.classList.add("pop");
           setTimeout(() => els.equationRow.classList.remove("pop"), 220);
 
           const av = currentAvatarObj();
-          this.setCompanionBubble(`${av.name}: מה התשובה של ${ltr(q.expr)}?`);
+          if (gateType === "boss") {
+            this.setCompanionBubble(`${av.name}: בוס חשבון! פתרו ${ltr(q.expr)} כדי לתקוף את הבוס! ⚡`);
+          } else if (gateType === "revenge") {
+            this.setCompanionBubble(`${av.name}: תרגיל שטעינו בו בעבר! פצחו את ${ltr(q.expr)} לבונוס! 💥`);
+          } else if (gateType === "bonus") {
+            this.setCompanionBubble(`${av.name}: שער זהב! ענו נכון על ${ltr(q.expr)} ל־+20🪙 ו־+2⭐!`);
+          } else {
+            this.setCompanionBubble(`${av.name}: מה התשובה של ${ltr(q.expr)}?`);
+          }
+
+          if (this.rivalTarget && !this.rivalPassed && (this.rivalTarget.bestGates - this.gatesPassed) <= 2 && (this.rivalTarget.bestGates - this.gatesPassed) >= 1) {
+            const rem = this.rivalTarget.bestGates - this.gatesPassed;
+            this.addSkyPopup(`🏁 עוד ${rem} שערים ואתה עוקף את ${this.rivalTarget.name}!`, "#2563EB", false);
+          }
 
           // Infinite coin trails spaced comfortably along the longer runway
           const coinLane = Math.floor(Math.random() * 3);
@@ -8439,11 +9272,12 @@
             if (cz > 18) this.coins.push({ lane: coinLane, z: cz, pullX: null, pullY: null, collected: false });
           }
 
-          // Infinite power-ups (Magnet or Bubble Shield)
-          if (!isFirst && Math.random() < 0.42) {
+          // Infinite power-ups (Penguin gets +15% higher bubble-shield chance!)
+          const shieldBoost = this.runAvatar === "penguin" ? 0.65 : 0.50;
+          if (!isFirst && Math.random() < 0.44) {
             const other = [0, 1, 2].filter(l => l !== coinLane);
             const pLane = other[Math.floor(Math.random() * other.length)];
-            const pType = this.hasShield ? "magnet" : (Math.random() < 0.5 ? "magnet" : "shield");
+            const pType = this.hasShield ? "magnet" : (Math.random() < shieldBoost ? "shield" : "magnet");
             this.powerups.push({ lane: pLane, z: gateZ - 54, type: pType, collected: false });
           }
 
@@ -8551,8 +9385,9 @@
         updateHUD() {
           els.hudHearts.textContent = "❤️".repeat(Math.max(0, this.hearts)) + "🤍".repeat(Math.max(0, 3 - this.hearts));
           els.hudGates.textContent = `שערים: ${this.gatesPassed}`;
-          els.hudStreak.textContent = `🔥 רצף: ${this.streak}`;
-          els.hudStreak.classList.toggle("streak-hot", this.streak >= 3);
+          els.hudStreak.textContent = this.streak >= 5 ? `🔥 סופר־זרימה: ${this.streak}!` : `🔥 רצף: ${this.streak}`;
+          els.hudStreak.classList.toggle("streak-hot", this.streak >= 3 && this.streak < 5);
+          els.hudStreak.classList.toggle("streak-fever", this.streak >= 5);
           if (els.hudWorld) els.hudWorld.textContent = this.currentTheme().name;
           els.equationRow.classList.toggle("turbo-mode", this.turboTimer > 0);
 
@@ -8569,9 +9404,10 @@
           const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
           this.lastTs = ts;
 
-          // Proactive companion hint offer ONLY after 60 full seconds on the current gate
+          // Proactive companion hint offer (Robot unlocks faster hint at 40s!)
+          const hintWait = this.runAvatar === "robot" ? 40000 : HINT_OFFER_MS;
           if (!this.paused && !this.ending && !this.hintOffered && this.gate && !this.gate.resolved) {
-            if (performance.now() - this.questionStartTs >= HINT_OFFER_MS) {
+            if (performance.now() - this.questionStartTs >= hintWait) {
               this.hintOffered = true;
               const av = currentAvatarObj();
               playSFX("hint");
@@ -8684,6 +9520,7 @@
           if (this.stumbleTimer > 0) this.stumbleTimer = Math.max(0, this.stumbleTimer - dt);
           if (this.bonkTimer > 0) this.bonkTimer = Math.max(0, this.bonkTimer - dt);
           if (this.cheerTimer > 0) this.cheerTimer = Math.max(0, this.cheerTimer - dt);
+          if (this.bossHitTimer > 0) this.bossHitTimer = Math.max(0, this.bossHitTimer - dt);
           if (this.ending && this.fallTimer > 0) this.fallTimer += dt;
           if (this.cardCelebrateTimer > 0) {
             this.cardCelebrateElapsed += dt;
@@ -8768,7 +9605,7 @@
             if (pu.z < 7 && pu.z > -5 && Math.abs(pu.lane - this.visualLane) < 0.52) {
               pu.collected = true;
               if (pu.type === "magnet") {
-                this.magnetTimer = 8;
+                this.magnetTimer = this.runAvatar === "fox" ? 10.5 : 8;
                 trackFeature("magnetsCollected", 1);
                 playSFX("powerup");
                 this.addSkyPopup("🧲 מגנט מטבעות!", "#D97706");
@@ -8835,6 +9672,7 @@
           this.runCoins += amount;
           session.profile.coins += amount;
           session.profile.analytics.totalCoinsEarned = (session.profile.analytics.totalCoinsEarned || 0) + amount;
+          bumpQuestProgress("coins", amount);
           playSFX("coin");
           syncStickers(true);
           saveActiveProfile();
@@ -8852,6 +9690,7 @@
           if (!a.factStats[factKey]) a.factStats[factKey] = { ok: 0, fail: 0 };
 
           if (chosen === gate.ans) {
+            this.consecutiveWrong = 0;
             gate.passedLane = this.lane;
             gate.outcome = "correct";
             this.gatesPassed++;
@@ -8866,9 +9705,66 @@
             if (a.byDifficulty[lvlKey]) a.byDifficulty[lvlKey].correct++;
             if (session.isGuest) bumpGuestTelemetry({ gatesPassed: 1 });
 
+            // Award Hero Mastery XP (+Owl 25% XP perk!)
+            if (!session.profile.heroXP) session.profile.heroXP = {};
+            const prevXP = getHeroXP(session.profile, this.runAvatar);
+            const prevLvl = getHeroLevel(prevXP);
+            const xpGain = Math.round(6 * (this.runAvatar === "owl" ? 1.25 : 1));
+            session.profile.heroXP[this.runAvatar] = prevXP + xpGain;
+            const nextLvl = getHeroLevel(session.profile.heroXP[this.runAvatar]);
+            if (nextLvl > prevLvl) {
+              this.addSkyPopup(`⚡ ${av.name} עלה לרמה ${nextLvl}!`, "#2563EB", true);
+            }
+
+            // Base rewards + Signature Hero Perks!
             const turboActive = this.turboTimer > 0 || this.streak >= 3;
-            const starsWon = turboActive ? 2 : 1;
-            const bonusCoins = turboActive ? 10 : 5;
+            let starsWon = turboActive ? 2 : 1;
+            let bonusCoins = turboActive ? 10 : 5;
+            if (this.runAvatar === "panda") bonusCoins += 2;
+            if (this.runAvatar === "cat" && this.streak >= 3) bonusCoins += 3;
+            if (this.runAvatar === "unicorn" && this.gatesPassed % 5 === 0) starsWon += 1;
+
+            // Boss Encounter / Revenge Gate / Golden Bonus Gate resolution!
+            let specBanner = "";
+            if (gate.gateType === "boss") {
+              this.bossHitTimer = 0.58;
+              this.bossHp = Math.max(0, this.bossHp - 1);
+              gate.bossHp = this.bossHp;
+              if (this.bossHp === 0) {
+                this.bossActive = false;
+                session.profile.bossesDefeated = (session.profile.bossesDefeated || 0) + 1;
+                const bossCoins = 45 + (this.runAvatar === "dragon" ? 20 : 0);
+                bonusCoins += bossCoins;
+                starsWon += 3;
+                session.profile.heroXP[this.runAvatar] += 20;
+                bumpQuestProgress("boss", 1);
+                if (session.profile.bossesDefeated % 3 === 0) {
+                  session.profile.chestsAvailable = (session.profile.chestsAvailable || 0) + 1;
+                  specBanner = `👾 הבסת את הבוס! +${bossCoins}🪙 +3⭐ + 🎁 תיבת הפתעה!`;
+                } else {
+                  specBanner = `👾 הבסת את הבוס! +${bossCoins}🪙 +3⭐!`;
+                }
+              } else {
+                specBanner = `⚡ פגעת בבוס! נותרו ${this.bossHp} ❤️!`;
+              }
+            } else if (gate.gateType === "revenge") {
+              const revCoins = 20 + (this.runAvatar === "robot" ? 5 : 0);
+              bonusCoins += revCoins;
+              session.profile.revengeSolved = (session.profile.revengeSolved || 0) + 1;
+              bumpQuestProgress("revenge", 1);
+              specBanner = `💥 פיצחת שער נקמה! +${revCoins}🪙!`;
+            } else if (gate.gateType === "bonus") {
+              bonusCoins += 20;
+              starsWon += 2;
+              specBanner = "✨ שער בונוס זהב! +20🪙 +2⭐!";
+            }
+
+            // Ghost Rival milestone check
+            if (this.rivalTarget && !this.rivalPassed && this.gatesPassed > this.rivalTarget.bestGates) {
+              this.rivalPassed = true;
+              bonusCoins += 15;
+              this.addSkyPopup(`🏆 עקפת את ${this.rivalTarget.name}! +15🪙!`, "#059669", true);
+            }
 
             this.runStars += starsWon;
             this.runCoins += bonusCoins;
@@ -8876,11 +9772,19 @@
             session.profile.coins += bonusCoins;
             a.totalCoinsEarned = (a.totalCoinsEarned || 0) + bonusCoins;
 
+            bumpQuestProgress("gates", 1);
+            bumpQuestProgress("streak", this.streak, true);
+            bumpQuestProgress("coins", bonusCoins);
+
             playSFX("correct");
             this.cheerTimer = 0.58;
             this.shakeTime = 0.2;
             this.shakeAmp = 5;
             this.spawnBurst(p.x, p.y - 54, 38);
+
+            if (specBanner) {
+              this.addSkyPopup(specBanner, gate.gateType === "boss" ? "#DC2626" : "#6D28D9", true);
+            }
 
             // Every 20 correct gates: evolve into a brand-new 3D world + slight speed boost!
             const nextStage = Math.floor(this.gatesPassed / 20);
@@ -8912,16 +9816,16 @@
             }
 
             if (this.streak >= 3 && this.streak % 3 === 0) {
-              this.turboTimer = 6;
+              this.turboTimer = this.runAvatar === "lion" ? 8 : 6;
               trackFeature("turbosTriggered", 1);
               playSFX("turbo");
-              if (!hitMilestone && !hitNewWorld) this.addSkyPopup(`🚀 טורבו! ${ltr("+10")} 🪙`, "#DB2777", false);
+              if (!hitMilestone && !hitNewWorld && !specBanner) this.addSkyPopup(`🚀 טורבו! ${ltr("+10")} 🪙`, "#DB2777", false);
               this.setCompanionBubble(
                 `${av.name}: רצף ${this.streak}! ${eqStr} (${ltr(`+${starsWon}`)} ⭐)`,
                 "success"
               );
             } else {
-              if (!hitMilestone && !hitNewWorld) this.addSkyPopup(`בול! ${ltr(`+${bonusCoins}`)} 🪙`, "#059669", false);
+              if (!hitMilestone && !hitNewWorld && !specBanner) this.addSkyPopup(`בול! ${ltr(`+${bonusCoins}`)} 🪙`, "#059669", false);
               this.setCompanionBubble(
                 `${av.name}: מעולה! ${eqStr} (${ltr(`+${starsWon}`)} ⭐)`,
                 "success"
@@ -8933,6 +9837,7 @@
             updateHeaderUI(true);
             this.updateHUD();
           } else {
+            this.consecutiveWrong++;
             this.runWrong++;
             a.totalWrong++;
             a.factStats[factKey].fail++;
@@ -9065,7 +9970,9 @@
               runner: this,
               avatarId: session.profile.selectedAvatar,
               eq: session.profile.equippedAccessories,
-              fastMode: (session.profile.preferredSpeed || "normal") === "fast"
+              fastMode: (session.profile.preferredSpeed || "normal") === "fast",
+              petStage: getPetInfo(session.profile).stage,
+              bossHitTimer: this.bossHitTimer || 0
             });
             return;
           }
@@ -10472,6 +11379,18 @@
       if (els.helpHowToBtn) {
         els.helpHowToBtn.addEventListener("click", () => openHowToModal(null));
       }
+      if (els.homeChestBtn) {
+        els.homeChestBtn.addEventListener("click", () => { playSFX("click"); openChestModal(); });
+      }
+      if (els.homeTrophyClaimBtn) {
+        els.homeTrophyClaimBtn.addEventListener("click", claimTrophyMilestone);
+      }
+      const _chestVisualBtn = document.getElementById("chestVisualBtn");
+      const _chestActionBtn = document.getElementById("chestActionBtn");
+      const _chestCloseBtn = document.getElementById("chestCloseBtn");
+      if (_chestVisualBtn) _chestVisualBtn.addEventListener("click", crackMysteryChest);
+      if (_chestActionBtn) _chestActionBtn.addEventListener("click", crackMysteryChest);
+      if (_chestCloseBtn) _chestCloseBtn.addEventListener("click", () => closeAllModals());
       document.querySelectorAll("[data-speed-level]").forEach(btn => {
         btn.addEventListener("click", () => {
           const lvl = btn.dataset.speedLevel;
