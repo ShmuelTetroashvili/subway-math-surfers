@@ -2292,18 +2292,18 @@
     .trophy-road-map {
       position: relative;
       border-radius: 26px;
-      border: 3px solid #FDE68A;
+      border: 3px solid #F59E0B;
       background: linear-gradient(180deg,
-        #DCFCE7 0%,
-        #D1FAE5 18%,
-        #E0F2FE 42%,
-        #EDE9FE 68%,
-        #FCE7F3 86%,
-        #FEF3C7 100%
+        #BBF7D0 0%,
+        #A7F3D0 18%,
+        #BAE6FD 42%,
+        #DDD6FE 68%,
+        #FBCFE8 86%,
+        #FDE68A 100%
       );
-      padding: 22px 14px 32px;
+      padding: 24px 12px 34px;
       overflow: hidden;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 2px 14px rgba(15, 23, 42, 0.08), 0 10px 28px rgba(15, 23, 42, 0.1);
     }
     .trophy-road-svg {
       position: absolute;
@@ -2316,20 +2316,32 @@
     .road-deco {
       position: absolute;
       font-size: 1.55rem;
-      opacity: 0.65;
+      opacity: 0.72;
       pointer-events: none;
       user-select: none;
       z-index: 1;
-      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.1));
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.12));
     }
     .trophy-road-stops {
       position: relative;
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 44px;
-      max-width: 680px;
+      gap: 46px;
+      max-width: 600px;
       margin: 0 auto;
+    }
+    .road-biome-sign {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+      z-index: 3;
     }
     .road-stop {
       display: flex;
@@ -2338,12 +2350,12 @@
       text-align: center;
       gap: 6px;
       width: fit-content;
-      min-width: 126px;
+      min-width: 122px;
       position: relative;
     }
     .road-stop.pos-center { align-self: center; }
-    .road-stop.pos-right  { align-self: flex-start; margin-inline-start: clamp(8px, 8%, 72px); }
-    .road-stop.pos-left   { align-self: flex-end; margin-inline-end: clamp(8px, 8%, 72px); }
+    .road-stop.pos-right  { align-self: flex-start; margin-inline-start: clamp(4px, 4%, 36px); }
+    .road-stop.pos-left   { align-self: flex-end; margin-inline-end: clamp(4px, 4%, 36px); }
 
     .road-medallion {
       position: relative;
@@ -3908,14 +3920,15 @@
                 <defs>
                   <linearGradient id="roadDoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#10B981" />
-                    <stop offset="55%" stop-color="#38BDF8" />
-                    <stop offset="100%" stop-color="#F59E0B" />
+                    <stop offset="55%" stop-color="#06B6D4" />
+                    <stop offset="100%" stop-color="#2563EB" />
                   </linearGradient>
                 </defs>
-                <path id="roadPathEdge" fill="none" stroke="rgba(148, 163, 184, 0.42)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
-                <path id="roadPathBase" fill="none" stroke="#FFFBEB" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
-                <path id="roadPathFill" fill="none" stroke="url(#roadDoneGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
-                <path id="roadPathDash" fill="none" stroke="rgba(255, 255, 255, 0.85)" stroke-width="3.2" stroke-dasharray="10 12" stroke-linecap="round" />
+                <path id="roadPathShadow" fill="none" stroke="rgba(15, 23, 42, 0.18)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathEdge" fill="none" stroke="#92400E" stroke-width="50" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathBase" fill="none" stroke="#FBBF24" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathFill" fill="none" stroke="url(#roadDoneGrad)" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" />
+                <path id="roadPathDash" fill="none" stroke="#FFFBEB" stroke-opacity="0.92" stroke-width="4.2" stroke-dasharray="11 13" stroke-linecap="round" />
               </svg>
 
               <div id="roadTraveler" class="road-traveler" aria-hidden="true">
@@ -4589,9 +4602,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js"></script>
-  <script src="libs/engine3d.js"></script>
-  <script src="libs/cloud.js"></script>
+  <script src="libs/three.min.js?v=4.2.1"></script>
+  <script src="libs/engine3d.js?v=4.2.1"></script>
+  <script src="libs/cloud.js?v=4.2.1"></script>
   <script>
     (() => {
       "use strict";
@@ -7427,6 +7440,7 @@
         roadScrollMeBtn: document.getElementById("roadScrollMeBtn"),
         trophyRoadMap: document.getElementById("trophyRoadMap"),
         trophyRoadSvg: document.getElementById("trophyRoadSvg"),
+        roadPathShadow: document.getElementById("roadPathShadow"),
         roadPathEdge: document.getElementById("roadPathEdge"),
         roadPathBase: document.getElementById("roadPathBase"),
         roadPathFill: document.getElementById("roadPathFill"),
@@ -7883,6 +7897,7 @@
           renderEngagementUI();
           renderTrophiesTabUI();
           requestAnimationFrame(() => updateTrophyRoadGeometry(true));
+          setTimeout(() => updateTrophyRoadGeometry(false), 140);
         } else if (target === "heroes") {
           renderMenuUI();
           requestAnimationFrame(() => Turntable360.startLoop());
@@ -8189,7 +8204,19 @@
 
         // Winding Wave Pattern: center -> right -> center -> left -> ...
         const wave = ["pos-right", "pos-center", "pos-left", "pos-center"];
+        const chapterSigns = {
+          0: "🌱 שביל האחו הירוק",
+          3: "🧚 גבעת הפיות והרחפנים",
+          7: "🪐 עמק הכוכבים",
+          11: "🏰 פסגת טירת האלופים"
+        };
         TROPHY_ROAD.forEach((m, idx) => {
+          if (chapterSigns[idx]) {
+            const sign = document.createElement("div");
+            sign.className = "road-biome-sign";
+            sign.textContent = chapterSigns[idx];
+            els.trophyRoadList.appendChild(sign);
+          }
           const unlocked = curStars >= m.stars;
           const claimed = claimedSet.has(m.id);
           const ready = unlocked && !claimed;
@@ -8290,7 +8317,7 @@
         }
 
         els.trophyRoadSvg.setAttribute("viewBox", `0 0 ${mapRect.width.toFixed(1)} ${mapRect.height.toFixed(1)}`);
-        [els.roadPathEdge, els.roadPathBase, els.roadPathFill, els.roadPathDash].forEach(pathEl => {
+        [els.roadPathShadow, els.roadPathEdge, els.roadPathBase, els.roadPathFill, els.roadPathDash].forEach(pathEl => {
           if (pathEl) pathEl.setAttribute("d", d);
         });
 
@@ -8334,12 +8361,14 @@
         }
 
         function applyLen(len) {
+          const clampedLen = Math.max(0, Math.min(totalLen, len));
           if (els.roadPathFill) {
-            els.roadPathFill.style.strokeDasharray = `${totalLen.toFixed(1)}`;
-            els.roadPathFill.style.strokeDashoffset = `${Math.max(0, totalLen - len).toFixed(1)}`;
+            els.roadPathFill.style.opacity = clampedLen > 2 ? "1" : "0";
+            els.roadPathFill.style.strokeDasharray = `${clampedLen.toFixed(1)} ${(totalLen + 120).toFixed(1)}`;
+            els.roadPathFill.style.strokeDashoffset = "0";
           }
           if (els.roadTraveler) {
-            const pos = els.roadPathBase.getPointAtLength(Math.max(0, Math.min(totalLen, len)));
+            const pos = els.roadPathBase.getPointAtLength(clampedLen);
             const inwardOffset = pos.x < mapRect.width * 0.5 ? 58 : -58;
             els.roadTraveler.style.left = `${(pos.x + inwardOffset).toFixed(1)}px`;
             els.roadTraveler.style.top = `${pos.y.toFixed(1)}px`;
@@ -12884,6 +12913,15 @@
           updateTrophyRoadGeometry(false);
         }
       });
+      if (typeof ResizeObserver !== "undefined" && els.trophyRoadMap) {
+        const roadRO = new ResizeObserver(() => {
+          if (session.activeScreen === "menu" && session.menuTab === "trophies") {
+            updateTrophyRoadGeometry(false);
+          }
+        });
+        roadRO.observe(els.trophyRoadMap);
+        if (els.trophyRoadList) roadRO.observe(els.trophyRoadList);
+      }
       if (els.homeQuickPetsBtn) {
         els.homeQuickPetsBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
       }
