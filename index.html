@@ -2293,7 +2293,7 @@
       position: relative;
       border-radius: 26px;
       border: 3px solid #F59E0B;
-      background: linear-gradient(180deg,
+      background: linear-gradient(0deg,
         #BBF7D0 0%,
         #A7F3D0 18%,
         #BAE6FD 42%,
@@ -2301,7 +2301,7 @@
         #FBCFE8 86%,
         #FDE68A 100%
       );
-      padding: 24px 12px 34px;
+      padding: 28px 12px 26px;
       overflow: hidden;
       box-shadow: inset 0 2px 14px rgba(15, 23, 42, 0.08), 0 10px 28px rgba(15, 23, 42, 0.1);
     }
@@ -2326,7 +2326,7 @@
       position: relative;
       z-index: 2;
       display: flex;
-      flex-direction: column;
+      flex-direction: column-reverse;
       gap: 46px;
       max-width: 600px;
       margin: 0 auto;
@@ -3900,25 +3900,25 @@
           </div>
 
           <div class="panel-card" style="padding:12px;">
-            <h2 class="panel-title">🗺️ דרך הגביעים — מתקדמים בשביל ופותחים פרסים ב־3D!</h2>
+            <h2 class="panel-title">🗺️ דרך הגביעים — מטפסים למעלה בשביל ופותחים פרסים ב־3D!</h2>
             <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
-              ✨ בכל ריצה אוספים ⭐ כוכבים ומתקדמים במפה! הגעתם לתחנה? לחצו על העיגול הזוהר כדי לפתוח את הפרס במסך מלא!
+              ✨ בכל ריצה אוספים ⭐ כוכבים ומטפסים למעלה לפסגה! הגעתם לתחנה? לחצו על העיגול הזוהר כדי לפתוח את הפרס במסך מלא!
             </div>
 
             <div id="trophyRoadMap" class="trophy-road-map">
-              <span class="road-deco" style="top:24px;right:16px;">🌳</span>
-              <span class="road-deco" style="top:130px;left:18px;">🦋</span>
-              <span class="road-deco" style="top:290px;right:20px;">🌸</span>
-              <span class="road-deco" style="top:480px;left:22px;">☁️</span>
-              <span class="road-deco" style="top:690px;right:18px;">🌈</span>
-              <span class="road-deco" style="top:920px;left:20px;">🎈</span>
-              <span class="road-deco" style="top:1160px;right:18px;">🪐</span>
-              <span class="road-deco" style="top:1420px;left:20px;">✨</span>
-              <span class="road-deco" style="bottom:28px;right:18px;">🏰</span>
+              <span class="road-deco" style="bottom:28px;right:16px;">🌳</span>
+              <span class="road-deco" style="bottom:140px;left:18px;">🦋</span>
+              <span class="road-deco" style="bottom:310px;right:20px;">🌸</span>
+              <span class="road-deco" style="bottom:520px;left:22px;">☁️</span>
+              <span class="road-deco" style="bottom:760px;right:18px;">🌈</span>
+              <span class="road-deco" style="bottom:1020px;left:20px;">🎈</span>
+              <span class="road-deco" style="bottom:1280px;right:18px;">🪐</span>
+              <span class="road-deco" style="bottom:1540px;left:20px;">✨</span>
+              <span class="road-deco" style="top:24px;right:18px;">🏰</span>
 
               <svg id="trophyRoadSvg" class="trophy-road-svg" aria-hidden="true">
                 <defs>
-                  <linearGradient id="roadDoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <linearGradient id="roadDoneGrad" x1="0%" y1="100%" x2="0%" y2="0%">
                     <stop offset="0%" stop-color="#10B981" />
                     <stop offset="55%" stop-color="#06B6D4" />
                     <stop offset="100%" stop-color="#2563EB" />
@@ -4602,9 +4602,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=4.2.1"></script>
-  <script src="libs/engine3d.js?v=4.2.1"></script>
-  <script src="libs/cloud.js?v=4.2.1"></script>
+  <script src="libs/three.min.js?v=4.2.2"></script>
+  <script src="libs/engine3d.js?v=4.2.2"></script>
+  <script src="libs/cloud.js?v=4.2.2"></script>
   <script>
     (() => {
       "use strict";
@@ -8405,11 +8405,7 @@
         }
 
         if (allowAnimate && els.crTabViewport && els.roadTraveler) {
-          setTimeout(() => {
-            if (session.menuTab === "trophies" && els.roadTraveler) {
-              els.roadTraveler.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-          }, 90);
+          els.roadTraveler.scrollIntoView({ behavior: "auto", block: "center" });
         }
       }
 
@@ -12897,7 +12893,10 @@
       if (els.roadScrollMeBtn) {
         els.roadScrollMeBtn.addEventListener("click", () => {
           playSFX("click");
-          updateTrophyRoadGeometry(true);
+          updateTrophyRoadGeometry(false);
+          if (els.roadTraveler) {
+            els.roadTraveler.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
         });
       }
       if (els.rewardCloseX) {
