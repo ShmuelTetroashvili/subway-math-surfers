@@ -750,19 +750,19 @@
     }
 
     .cr-bottom-nav-inner {
-      max-width: 780px;
+      max-width: 920px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
       align-items: end;
     }
 
     .cr-nav-btn {
       position: relative;
       min-height: 54px;
-      padding: 6px 4px;
-      border-radius: 14px;
+      padding: 5px 2px;
+      border-radius: 13px;
       border: 2px solid #3B6299;
       border-bottom-width: 4px;
       background: linear-gradient(180deg, #2A4B7C 0%, #1B3358 100%);
@@ -774,6 +774,7 @@
       gap: 2px;
       cursor: pointer;
       font-family: inherit;
+      min-width: 0;
       transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
@@ -963,12 +964,14 @@
       overflow-y: visible;
     }
 
-    @media (max-width: 480px) {
-      .cr-nav-btn { min-height: 50px; padding: 4px 2px; }
-      .cr-nav-btn.is-home-tab { min-height: 53px; }
-      .cr-nav-icon { font-size: 1.18rem; }
-      .cr-nav-label { font-size: 0.64rem; }
-      .cr-nav-badge { font-size: 0.56rem; padding: 1px 4px; left: 2px; }
+    @media (max-width: 520px) {
+      .cr-bottom-nav { padding: 5px 4px max(7px, env(safe-area-inset-bottom)); }
+      .cr-bottom-nav-inner { gap: 3px; }
+      .cr-nav-btn { min-height: 48px; padding: 4px 1px; border-radius: 11px; border-bottom-width: 3px; }
+      .cr-nav-btn.is-home-tab { min-height: 52px; }
+      .cr-nav-icon { font-size: 1.05rem; }
+      .cr-nav-label { font-size: clamp(0.56rem, 2.25vw, 0.66rem); letter-spacing: -0.2px; }
+      .cr-nav-badge { font-size: 0.52rem; padding: 1px 3px; left: 1px; top: -4px; }
     }
 
     .home-greeting-bar {
@@ -2214,11 +2217,203 @@
     .chest-hero-emoji {
       font-size: 4.5rem;
       line-height: 1;
+      text-align: center;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.2s ease;
+      transition: transform 0.18s ease;
     }
-    .chest-hero-emoji:hover { transform: scale(1.1) rotate(-3deg); }
+    .chest-hero-emoji:hover { transform: scale(1.1) rotate(-4deg); }
+
+    /* Kid-Intuitive Home Quick Bar + 1-2-3 Step Badges + Trophy Road + Companions Studio */
+    .home-quick-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .home-quick-btn {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFFBEB 100%);
+      border: 2px solid #E2CE83;
+      border-bottom-width: 4px;
+      border-radius: 16px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .home-quick-btn:hover { transform: translateY(-2px); border-color: #D97706; }
+    .home-quick-btn.is-ready {
+      background: linear-gradient(180deg, #ECFDF5 0%, #D1FAE5 100%);
+      border-color: #10B981;
+      animation: chestPulse 1.4s ease-in-out infinite;
+    }
+    .home-quick-title { font-size: 0.88rem; font-weight: 900; color: #1E293B; }
+    .home-quick-sub { font-size: 0.74rem; font-weight: 800; color: #64748B; }
+    .home-quick-btn.is-ready .home-quick-sub { color: #047857; }
+    .home-step-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #1E3A8A;
+      margin-top: 2px;
+    }
+    .trophy-road-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .trophy-node {
+      background: #FFFFFF;
+      border: 2.5px solid #CBD5E1;
+      border-radius: 18px;
+      padding: 11px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+    .trophy-node.is-ready {
+      border-color: #10B981;
+      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
+    }
+    .trophy-node.is-claimed {
+      border-color: #93C5FD;
+      background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%);
+    }
+    .trophy-node.is-pet-node {
+      border-color: #C084FC;
+    }
+    .trophy-star-chip {
+      background: #1E3A8A;
+      color: #FDE047;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+    .trophy-node-visual {
+      width: 66px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.35rem;
+    }
+    .trophy-node-title {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #1E293B;
+      line-height: 1.25;
+    }
+    .char360-stage.pet-stage-big {
+      height: clamp(220px, 34vh, 290px);
+    }
+    .pet-empty-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 18px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.56);
+      color: #F8FAFC;
+      font-size: 0.96rem;
+      font-weight: 900;
+      pointer-events: none;
+    }
+    .pet-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .pets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .pet-card {
+      background: #FFFFFF;
+      border: 2.5px solid #DDD6C3;
+      border-bottom-width: 5px;
+      border-radius: 18px;
+      padding: 11px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .pet-card.active {
+      background: linear-gradient(180deg, #FEF3C7 0%, #FFFFFF 100%);
+      border-color: #D97706;
+    }
+    .pet-card.locked {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .pet-card-thumb {
+      width: 86px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 55%, rgba(56, 189, 248, 0.18), transparent 72%);
+      border-radius: 14px;
+    }
+    .pet-card-name { font-size: 0.96rem; font-weight: 900; color: #1E293B; }
+    .pet-card-tag { font-size: 0.74rem; font-weight: 700; color: #475569; line-height: 1.3; }
+    .pet-perk-pill {
+      background: #EEF2FF;
+      border: 1.5px solid #C7D2FE;
+      color: #3730A3;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      width: 100%;
+    }
+    .howto-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .howto-pill-demo {
+      background: #FFFFFF;
+      border: 2px solid #93C5FD;
+      border-radius: 10px;
+      padding: 3px 9px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #1E3A8A;
+      direction: ltr;
+    }
+    .howto-pill-demo.ok {
+      background: #DCFCE7;
+      border-color: #16A34A;
+      color: #14532D;
+    }
 
     .stickers-grid {
       display: grid;
@@ -3293,7 +3488,7 @@
     <section id="menuScreen" class="screen">
       <div id="crTabViewport" class="cr-tab-viewport">
 
-        <!-- CENTER TAB: MAIN HOME SCREEN (GREETING -> PRIMARY PLAY -> QUIET STATS BELOW) -->
+        <!-- CENTER TAB: MAIN HOME SCREEN (GREETING -> 1-TAP GOALS -> NUMBERED 1-2-3 PLAY -> STATS) -->
         <div id="tabHome" class="cr-tab-pane active" data-tab-pane="home">
           <div class="home-greeting-bar">
             <div class="menu-user-left">
@@ -3306,63 +3501,89 @@
             </div>
           </div>
 
+          <!-- KID-INTUITIVE 1-TAP JUMP BAR TO TROPHIES & COMPANIONS -->
+          <div class="home-quick-bar">
+            <button id="homeQuickTrophiesBtn" class="home-quick-btn" type="button">
+              <span class="home-quick-title">🏆 גביעים ומתנות</span>
+              <span id="homeQuickTrophiesSub" class="home-quick-sub">⭐ 0 / 5 לפרס הבא</span>
+            </button>
+            <button id="homeQuickPetsBtn" class="home-quick-btn" type="button">
+              <span id="homeQuickPetsTitle" class="home-quick-title">🐾 מלווה: 🐉 דרקוני הקסם</span>
+              <span class="home-quick-sub">החלפה / הוספה / הסרה 🐾</span>
+            </button>
+          </div>
+
           <div class="panel-card">
-            <h2 class="panel-title">🎮 בואו נשחק! בחרו נושא לימודי, סגנון ורמת קושי:</h2>
+            <h2 class="panel-title">🎮 בואו לשחק! רק 3 בחירות קלות:</h2>
+            <div class="home-step-lbl"><span>1️⃣ בחרו סוג תרגילים:</span></div>
             <div id="topicSelector" class="topic-selector" role="group" aria-label="בחירת נושא לימודי">
               <button class="topic-chip active" data-topic="mult" type="button">✖️ לוח הכפל</button>
               <button class="topic-chip" data-topic="div" type="button">➗ חילוק</button>
               <button class="topic-chip" data-topic="addsub" type="button">➕➖ חיבור וחיסור</button>
               <button class="topic-chip" data-topic="mix" type="button">🎲 מיקס הכל</button>
             </div>
+            <div class="home-step-lbl"><span>2️⃣ בחרו קצב ריצה:</span></div>
             <div class="mode-selector">
               <button id="modeActionBtn" class="mode-card active" type="button">
                 <span class="mode-title">🏃 מצב אקשן</span>
-                <span class="mode-desc">ריצה רציפה שמאיצה בעדינות</span>
+                <span class="mode-desc">רצים ברצף ועוברים שערים מהר!</span>
               </button>
               <button id="modeRelaxedBtn" class="mode-card" type="button">
                 <span class="mode-title">🐢 מצב רגוע</span>
-                <span class="mode-desc">השער עוצר ומחכה שתחשב בנחת</span>
+                <span class="mode-desc">עוצרים לפני השער לחשוב בשקט</span>
               </button>
             </div>
 
+            <div class="home-step-lbl"><span>3️⃣ לחצו על מסלול והתחילו! ▶</span></div>
             <div class="levels-list">
               <button class="btn btn-3d btn-green btn-level" data-level="5" type="button">
                 <span>🌱 קל (מספרים 1–5)</span>
-                <span class="level-meta-badge">🌳 עמק הקשת • עולמות עליזים 🎵</span>
+                <span class="level-meta-badge">🌳 עמק הקשת • מומלץ למתחילים</span>
               </button>
               <button class="btn btn-3d btn-blue btn-level" data-level="10" type="button">
                 <span>🚀 בינוני (מספרים 1–10)</span>
-                <span class="level-meta-badge">🏜️ קניון ההרפתקאות • מסע מאתגר 🎵</span>
+                <span class="level-meta-badge">🏜️ קניון ההרפתקאות • מאתגר יותר</span>
               </button>
               <button class="btn btn-3d btn-purple btn-level" data-level="12" type="button">
                 <span>👑 מאתגר (מספרים 1–12)</span>
-                <span class="level-meta-badge">🌋 עמק הדרקונים • עולמות אפיים 🎵</span>
+                <span class="level-meta-badge">🌋 עמק הדרקונים • לאלופים!</span>
               </button>
-            </div>
-          </div>
-
-          <!-- CONCURRENT REWARD STRUCTURES: DAILY STREAK + MYSTERY CHEST + TROPHY ROAD + 3 DAILY QUESTS -->
-          <div id="homeEngagementCard" class="eng-card">
-            <div class="eng-top-row">
-              <span id="homeStreakPill" class="eng-streak-pill">🔥 רצף יומי: 1 ימים (🛡️ 1)</span>
-              <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות הפתעה: 0</button>
-            </div>
-            <div id="homeTrophyBanner" class="trophy-banner">
-              <div class="trophy-meta">
-                <div id="homeTrophyTitle" class="trophy-title">🏆 מסלול גביעים: 0 / 5 ⭐ ← +60 🪙</div>
-                <div class="trophy-bar"><div id="homeTrophyFill" class="trophy-fill" style="width:0%"></div></div>
-              </div>
-              <button id="homeTrophyClaimBtn" class="btn btn-3d btn-green btn-tool hidden" type="button">אסוף פרס! 🎉</button>
-            </div>
-            <div>
-              <div style="font-size:0.84rem;font-weight:900;color:#475569;margin-bottom:6px;">📋 משימות יומיות (השלמת כל 3 = 🎁 תיבת הפתעה!):</div>
-              <div id="dailyQuestsList" class="quests-grid"></div>
             </div>
           </div>
 
           <div id="homeStatsCard" class="home-stats-card">
             <h3 class="home-stats-card-title">📊 השיאים והנתונים שלי</h3>
             <div id="homeStatsGrid" class="home-stats-grid"></div>
+          </div>
+        </div>
+
+        <!-- DEDICATED TROPHY ROAD, DAILY QUESTS & MYSTERY CHESTS TAB -->
+        <div id="tabTrophies" class="cr-tab-pane" data-tab-pane="trophies">
+          <div class="eng-card">
+            <div class="eng-top-row">
+              <span id="homeStreakPill" class="eng-streak-pill">🔥 רצף יומי: 1 ימים (🛡️ 1 הגנות)</span>
+              <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות הפתעה: 0</button>
+            </div>
+            <div id="homeTrophyBanner" class="trophy-banner">
+              <div class="trophy-meta">
+                <div id="homeTrophyTitle" class="trophy-title">🏆 דרך הגביעים: 0 / 5 ⭐ ← +60 🪙</div>
+                <div class="trophy-bar"><div id="homeTrophyFill" class="trophy-fill" style="width:0%"></div></div>
+              </div>
+              <button id="homeTrophyClaimBtn" class="btn btn-3d btn-green btn-tool hidden" type="button">קח פרס! 🎉</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="panel-title">📋 3 משימות להיום (מסיימים את כולן = 🎁 תיבת הפתעה!)</h2>
+            <div id="dailyQuestsList" class="quests-grid"></div>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="panel-title">🏆 דרך הגביעים — אוספים ⭐ כוכבים בריצה ופותחים מתנות ומלווים!</h2>
+            <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
+              💡 כל שער שתעברו בריצה נותן ⭐ כוכבים! הגיעו למספר הכוכבים ולחצו על הכפתור הירוק כדי לקבל מטבעות, תיבות וחברים מלווים חדשים!
+            </div>
+            <div id="trophyRoadList" class="trophy-road-grid"></div>
           </div>
         </div>
 
@@ -3428,6 +3649,46 @@
           </div>
         </div>
 
+        <!-- DEDICATED COMPANIONS / PETS CONTROL & 360° STUDIO TAB -->
+        <div id="tabPets" class="cr-tab-pane" data-tab-pane="pets">
+          <div class="panel-card">
+            <h2 class="panel-title">🐾 החברים המלווים שלך (הוספה, החלפה והסרה ב-360°!)</h2>
+            <div class="char360-card">
+              <div class="char360-topbar">
+                <span id="pet360Name" class="char360-name-badge">🐉 דרקוני הקסם</span>
+                <span id="pet360Angle" class="char360-angle-badge">360° • 0°</span>
+              </div>
+              <div class="char360-stage pet-stage-big">
+                <canvas id="pet360Canvas" class="char360-canvas" aria-label="תצוגת תלת-ממד ב-360 מעלות של המלווה"></canvas>
+                <div id="petEmptyOverlay" class="pet-empty-overlay hidden">
+                  <span style="font-size:2.3rem;">🚫</span>
+                  <span>הסרתם את המלווה — עכשיו משחקים בלי מלווה!</span>
+                  <span style="font-size:0.8rem;font-weight:700;color:#CBD5E1;">לחצו למטה על כל מלווה פתוח כדי להוסיף אותו מחדש</span>
+                </div>
+              </div>
+              <div class="char360-controls">
+                <button id="btnPet360Left" class="btn btn-360" type="button">⟲ שמאלה</button>
+                <button id="btnPet360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב אוטומטי</button>
+                <button id="btnPet360Right" class="btn btn-360" type="button">⟳ ימינה</button>
+                <button id="btnPet360Reset" class="btn btn-360" type="button">↺ חזית</button>
+              </div>
+              <div id="petActiveDetailBox" class="hero-equipped-bar"></div>
+              <div class="pet-actions-bar">
+                <button id="btnRemovePet" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚫 הסר מלווה (שחק בלי מלווה)</button>
+                <button id="btnQuickAddDragon" class="btn btn-3d btn-green btn-menu-mini hidden" type="button">➕ הוסף את דרקוני הקסם</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h2 class="panel-title">🌟 בחרו, הוסיפו או החליפו מלווה (5 מלווים ייחודיים!):</h2>
+            <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
+              💡 כל מלווה רץ ועף לצדכם בתלת־ממד ונותן כוח מיוחד! אפשר להחליף או להסיר מתי שרוצים.
+            </div>
+            <div id="petsGrid" class="pets-grid"></div>
+          </div>
+        </div>
+
         <!-- FAR-RIGHT TAB: DEDICATED ACCESSORIES SHOP SCREEN -->
         <div id="tabShop" class="cr-tab-pane" data-tab-pane="shop">
           <div class="panel-card">
@@ -3481,17 +3742,22 @@
 
       </div>
 
-      <!-- CLASH ROYALE-STYLE PINNED 5-CATEGORY BOTTOM NAVIGATION BAR (RTL: Far Right -> Far Left) -->
+      <!-- CLASH ROYALE-STYLE PINNED 7-CATEGORY BOTTOM NAVIGATION BAR (RTL: Far Right -> Far Left) -->
       <nav id="crBottomNav" class="cr-bottom-nav" role="tablist" aria-label="ניווט קטגוריות ראשי">
         <div class="cr-bottom-nav-inner">
           <button class="cr-nav-btn" data-menu-tab="shop" role="tab" type="button">
             <span class="cr-nav-icon">🛍️</span>
             <span class="cr-nav-label">חנות</span>
           </button>
+          <button class="cr-nav-btn" data-menu-tab="trophies" role="tab" type="button">
+            <span id="navTrophiesBadge" class="cr-nav-badge hidden"></span>
+            <span class="cr-nav-icon">🏆</span>
+            <span class="cr-nav-label">גביעים</span>
+          </button>
           <button class="cr-nav-btn" data-menu-tab="social" role="tab" type="button">
             <span id="navSocialBadge" class="cr-nav-badge hidden"></span>
-            <span class="cr-nav-icon">🏆</span>
-            <span class="cr-nav-label">חברים וניקוד</span>
+            <span class="cr-nav-icon">👥</span>
+            <span class="cr-nav-label">חברים</span>
           </button>
           <button class="cr-nav-btn is-home-tab active" data-menu-tab="home" role="tab" type="button">
             <span class="cr-nav-icon">🎮</span>
@@ -3501,10 +3767,15 @@
             <span class="cr-nav-icon">🎭</span>
             <span class="cr-nav-label">דמויות</span>
           </button>
+          <button class="cr-nav-btn" data-menu-tab="pets" role="tab" type="button">
+            <span id="navPetsBadge" class="cr-nav-badge">1/5</span>
+            <span class="cr-nav-icon">🐾</span>
+            <span class="cr-nav-label">מלווים</span>
+          </button>
           <button class="cr-nav-btn" data-menu-tab="cards" role="tab" type="button">
             <span id="navCardsBadge" class="cr-nav-badge">0/55</span>
             <span class="cr-nav-icon">🃏</span>
-            <span class="cr-nav-label">אוסף וקלפים</span>
+            <span class="cr-nav-label">קלפים</span>
           </button>
         </div>
       </nav>
@@ -3853,17 +4124,36 @@
         <button class="btn btn-close" id="howToCloseX" type="button" aria-label="סגור">✕</button>
       </div>
       <div class="howto-modal-steps">
-        <div class="howto-modal-step">
-          <span class="howto-modal-icon">1️⃣</span>
-          <span>קוראים את התרגיל המתמטי שמופיע ממש מעל השערים</span>
+        <div class="howto-modal-step" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="howto-modal-icon">1️⃣</span>
+            <span>מסתכלים למעלה ורואים את התרגיל!</span>
+          </div>
+          <div class="howto-diagram">
+            <span class="howto-pill-demo">2 × 3 = ?</span>
+          </div>
         </div>
-        <div class="howto-modal-step">
-          <span class="howto-modal-icon">2️⃣</span>
-          <span>זזים לנתיב של התשובה הנכונה בעזרת החצים ◀ ▶, מקשי המקלדת או החלקה על המסך</span>
+        <div class="howto-modal-step" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="howto-modal-icon">2️⃣</span>
+            <span>לוחצים ◀ או ▶ (או מחליקים באצבע) ועוברים לשער עם התשובה הנכונה!</span>
+          </div>
+          <div class="howto-diagram">
+            <span class="howto-pill-demo">4</span>
+            <span class="howto-pill-demo ok">6 ✅</span>
+            <span class="howto-pill-demo">9</span>
+          </div>
         </div>
-        <div class="howto-modal-step">
-          <span class="howto-modal-icon">3️⃣</span>
-          <span>עוברים בשער הנכון ואוספים מטבעות, קלפים נדירים, אביזרים ועולמות חדשים!</span>
+        <div class="howto-modal-step" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="howto-modal-icon">3️⃣</span>
+            <span>מרוויחים ⭐ כוכבים ו🪙 מטבעות ופותחים מתנות, חברים מלווים ואביזרים!</span>
+          </div>
+          <div class="howto-diagram">
+            <span class="howto-pill-demo">⭐ ➔ 🏆 גביעים</span>
+            <span class="howto-pill-demo">🐾 מלווים</span>
+            <span class="howto-pill-demo">🛍️ חנות</span>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -3994,6 +4284,59 @@
         cat:       { name: "רפלקס נינג׳ה", desc: "+3 🪙 בכל תשובה מרצף 3+" }
       };
 
+      const COMPANIONS = [
+        {
+          id: "dragon",
+          name: "דרקוני הקסם",
+          emoji: "🐉",
+          minStars: 0,
+          tagline: "מתפתח מביצת קסם לדרקון אגדי ככל שעוברים שערים!",
+          perkName: "אוצר דרקון",
+          perkDesc: "+2 🪙 מטבעות בכל שער נכון",
+          evolves: true
+        },
+        {
+          id: "fairy",
+          name: "טינקי הפיה",
+          emoji: "🧚‍♀️",
+          minStars: 15,
+          tagline: "פיית כוכבים קסומה עם כנפי פרפר ושרביט נוצץ!",
+          perkName: "אבקת פיות",
+          perkDesc: "+1 ⭐ כוכב בונוס כל שער רביעי",
+          evolves: false
+        },
+        {
+          id: "drone",
+          name: "ביט הרחפן",
+          emoji: "🛸",
+          minStars: 40,
+          tagline: "רחפן חכם וחמוד עם 4 מדחפים מסתובבים ועיניים מאירות!",
+          perkName: "רדאר מגנטי",
+          perkDesc: "+3 שניות לכל מגנט מטבעות 🧲",
+          evolves: false
+        },
+        {
+          id: "puppy",
+          name: "פלאפי גור־הענן",
+          emoji: "🐶",
+          minStars: 85,
+          tagline: "גור עננים רך ושמח שמכשכש בזנב לצדכם בריצה!",
+          perkName: "ענן מגן",
+          perkDesc: "סיכוי מוגבר ל־🛡️ מגן בועה במסלול",
+          evolves: false
+        },
+        {
+          id: "slime",
+          name: "ג׳לי־כוכב",
+          emoji: "⭐",
+          minStars: 140,
+          tagline: "חבר ג׳לי חללי שקוף עם כוכב זוהר וטבעת שבתאי!",
+          perkName: "פיצוץ כוכבים",
+          perkDesc: "+20 🪙 על הבסת בוס ו־+8 🪙 בשער נקמה",
+          evolves: false
+        }
+      ];
+
       const PET_STAGES = [
         { stage: 0, minGates: 0,   icon: "🥚",  name: "ביצת קסם מסתורית", nextAt: 10 },
         { stage: 1, minGates: 10,  icon: "🐣✨", name: "פיקסי כוכב (שלב 2)", nextAt: 40 },
@@ -4002,16 +4345,18 @@
       ];
 
       const TROPHY_ROAD = [
-        { id: "tr_5",   stars: 5,   type: "coins", amount: 60,  label: "+60 🪙" },
-        { id: "tr_15",  stars: 15,  type: "chest", amount: 1,   label: "🎁 תיבת הפתעה!" },
-        { id: "tr_30",  stars: 30,  type: "coins", amount: 110, label: "+110 🪙" },
-        { id: "tr_50",  stars: 50,  type: "chest", amount: 1,   label: "🎁 תיבת זהב!" },
-        { id: "tr_80",  stars: 80,  type: "coins", amount: 180, label: "+180 🪙" },
-        { id: "tr_120", stars: 120, type: "chest", amount: 1,   label: "🎁 תיבה אפית!" },
-        { id: "tr_175", stars: 175, type: "coins", amount: 260, label: "+260 🪙" },
-        { id: "tr_250", stars: 250, type: "chest", amount: 1,   label: "🎁 תיבת אגדה!" },
-        { id: "tr_350", stars: 350, type: "coins", amount: 400, label: "+400 🪙" },
-        { id: "tr_500", stars: 500, type: "chest", amount: 2,   label: "🎁×2 תיבות אלופים!" }
+        { id: "tr_5",   stars: 5,   type: "coins", amount: 60,  icon: "🪙", label: "+60 🪙 מטבעות מתנה" },
+        { id: "tr_15",  stars: 15,  type: "pet",   petId: "fairy", bonusChest: 1, icon: "🧚‍♀️", label: "מלווה חדש: טינקי הפיה + 🎁 תיבה!" },
+        { id: "tr_25",  stars: 25,  type: "coins", amount: 100, icon: "🪙", label: "+100 🪙 מטבעות" },
+        { id: "tr_40",  stars: 40,  type: "pet",   petId: "drone", bonusCoins: 80, icon: "🛸", label: "מלווה חדש: ביט הרחפן + 80 🪙" },
+        { id: "tr_60",  stars: 60,  type: "chest", amount: 1,   icon: "🎁", label: "🎁 תיבת זהב!" },
+        { id: "tr_85",  stars: 85,  type: "pet",   petId: "puppy", bonusCoins: 120, icon: "🐶", label: "מלווה חדש: פלאפי גור־הענן + 120 🪙" },
+        { id: "tr_115", stars: 115, type: "chest", amount: 1,   icon: "🎁", label: "🎁 תיבה אפית!" },
+        { id: "tr_140", stars: 140, type: "pet",   petId: "slime", bonusCoins: 150, icon: "⭐", label: "מלווה חדש: ג׳לי־כוכב + 150 🪙" },
+        { id: "tr_190", stars: 190, type: "coins", amount: 240, icon: "🪙", label: "+240 🪙 מטבעות" },
+        { id: "tr_260", stars: 260, type: "chest", amount: 1,   icon: "🎁", label: "🎁 תיבת אגדה!" },
+        { id: "tr_360", stars: 360, type: "coins", amount: 400, icon: "🪙", label: "+400 🪙 מטבעות" },
+        { id: "tr_500", stars: 500, type: "chest", amount: 2,   icon: "👑", label: "👑 🎁×2 תיבות אלופים!" }
       ];
 
       const DAILY_QUEST_TEMPLATES = [
@@ -4051,6 +4396,21 @@
         return best;
       }
 
+      function isCompanionUnlocked(p, petId) {
+        const comp = COMPANIONS.find(c => c.id === petId);
+        if (!comp) return false;
+        return ((p && p.totalStars) || 0) >= comp.minStars;
+      }
+
+      function getActiveCompanion(p) {
+        if (!p || p.selectedPet === null) return null;
+        if (typeof p.selectedPet === "string") {
+          const comp = COMPANIONS.find(c => c.id === p.selectedPet);
+          if (comp && isCompanionUnlocked(p, comp.id)) return comp;
+        }
+        return COMPANIONS[0];
+      }
+
       function getPetInfo(p) {
         const gates = (p && p.analytics && Number(p.analytics.totalGatesPassed)) || (p && p.bestGates) || 0;
         let active = PET_STAGES[0];
@@ -4062,7 +4422,8 @@
         const pct = active.nextAt !== null
           ? Math.min(100, Math.round(((gates - prevFloor) / Math.max(1, active.nextAt - prevFloor)) * 100))
           : 100;
-        return { ...active, gates, remaining, pct };
+        const comp = getActiveCompanion(p);
+        return { ...active, gates, remaining, pct, companion: comp, petId: comp ? comp.id : null };
       }
 
       function getLocalDateStr(ts = Date.now()) {
@@ -4374,6 +4735,7 @@
           bestStreak: 0,
           bestGates: 0,
           selectedAvatar: "fox",
+          selectedPet: "dragon",
           ownedAccessories: [],
           equippedAccessories: { eyes: null, head: null, back: null, board: null, aura: null },
           unlockedStickers: [],
@@ -4628,6 +4990,14 @@
           };
         }
         base.trophyClaimed = Array.isArray(raw.trophyClaimed) ? [...new Set(raw.trophyClaimed.map(String))] : [];
+        if (raw.selectedPet === null || raw.selectedPet === "none") {
+          base.selectedPet = null;
+        } else if (typeof raw.selectedPet === "string" && COMPANIONS.some(c => c.id === raw.selectedPet)) {
+          const comp = COMPANIONS.find(c => c.id === raw.selectedPet);
+          base.selectedPet = base.totalStars >= comp.minStars ? comp.id : "dragon";
+        } else {
+          base.selectedPet = "dragon";
+        }
         base.chestsAvailable = raw.chestsAvailable !== undefined ? Math.max(0, Math.min(20, Number(raw.chestsAvailable) || 0)) : (base.gamesPlayed === 0 ? 1 : 0);
         if (raw.heroXP && typeof raw.heroXP === "object") {
           for (const [hk, hv] of Object.entries(raw.heroXP)) {
@@ -4881,6 +5251,25 @@
             }
             if (res.ok && res.profile) {
               loadedProfile = res.profile;
+              if (localRaw && typeof localRaw === "object") {
+                const localClean = sanitizeProfile(
+                  { ...localRaw, totalStars: Math.max(Number(localRaw.totalStars) || 0, res.profile.totalStars || 0) },
+                  cleaned
+                );
+                loadedProfile.selectedPet = localClean.selectedPet;
+                loadedProfile.preferredSpeed = localClean.preferredSpeed;
+                loadedProfile.preferredTopic = localClean.preferredTopic;
+                loadedProfile.hasSeenHowTo = localClean.hasSeenHowTo || loadedProfile.hasSeenHowTo;
+                loadedProfile.trophyClaimed = localClean.trophyClaimed;
+                loadedProfile.chestsAvailable = localClean.chestsAvailable;
+                loadedProfile.dailyStreak = localClean.dailyStreak;
+                loadedProfile.dailyQuests = localClean.dailyQuests;
+                loadedProfile.heroXP = localClean.heroXP;
+                loadedProfile.bossesDefeated = localClean.bossesDefeated;
+                loadedProfile.revengeSolved = localClean.revengeSolved;
+                loadedProfile.cheersSent = localClean.cheersSent;
+                loadedProfile.communityClaimed = localClean.communityClaimed;
+              }
               fromCloud = Boolean(res.fromCloud);
               if (res.fromCloud) existed = !res.isNew || existed;
             }
@@ -6372,10 +6761,12 @@
               this.yaw += dt * 0.95;
             }
             const heroesVisible = session.activeScreen === "menu" && session.menuTab === "heroes";
+            const petsVisible = session.activeScreen === "menu" && session.menuTab === "pets";
             const shopVisible = session.activeScreen === "menu" && session.menuTab === "shop";
             const miniTarget = this.getActiveMiniTarget();
-            if (heroesVisible) this.renderCanvas(els.char360Canvas, true);
-            if (shopVisible) this.renderCanvas(els.shop360Canvas, false);
+            if (heroesVisible) this.renderCanvas(els.char360Canvas, "heroes");
+            if (petsVisible) this.renderCanvas(els.pet360Canvas, "pets");
+            if (shopVisible) this.renderCanvas(els.shop360Canvas, "shop");
             if (miniTarget) {
               const ms = this.ensureMiniStage(miniTarget.host);
               if (ms) {
@@ -6384,7 +6775,7 @@
               }
             }
 
-            if (heroesVisible || shopVisible || miniTarget) {
+            if (heroesVisible || petsVisible || shopVisible || miniTarget) {
               this.rafId = requestAnimationFrame(step);
             } else {
               this.rafId = null;
@@ -6393,16 +6784,19 @@
           this.rafId = requestAnimationFrame(step);
         },
 
-        renderCanvas(canvas, showHudInfo) {
+        renderCanvas(canvas, mode = "heroes") {
           if (!canvas) return;
           const rect = canvas.getBoundingClientRect();
           if (rect.width < 10 || rect.height < 10) return;
+          const isPetOnly = mode === "pets";
+          const showHudInfo = mode === "heroes";
+          const petInfo = getPetInfo(session.profile);
 
           // GPU-accelerated WebGL2 / Three.js 360° Studio Viewer (full PBR lighting, soft shadows, organic 3D sculpts!)
           if (window.Engine3D && !this.failedWebGL.has(canvas)) {
             let studio = this.studios.get(canvas);
             if (!studio) {
-              studio = window.Engine3D.createStudio360(canvas, { compact: !showHudInfo });
+              studio = window.Engine3D.createStudio360(canvas, { compact: mode === "shop", petOnly: isPetOnly });
               if (studio) {
                 this.studios.set(canvas, studio);
               } else {
@@ -6417,11 +6811,17 @@
                 this.animTime,
                 session.profile.selectedAvatar,
                 session.profile.equippedAccessories,
-                showHudInfo ? { petStage: getPetInfo(session.profile).stage } : null
+                (showHudInfo || isPetOnly)
+                  ? { petId: petInfo.petId, petStage: petInfo.stage }
+                  : null
               );
               if (showHudInfo && els.char360Angle) {
                 const deg = ((Math.round((this.yaw * 180) / Math.PI) % 360) + 360) % 360;
                 els.char360Angle.textContent = `360° • ${deg}°`;
+              }
+              if (isPetOnly && els.pet360Angle) {
+                const deg = ((Math.round((this.yaw * 180) / Math.PI) % 360) + 360) % 360;
+                els.pet360Angle.textContent = `360° • ${deg}°`;
               }
               return;
             }
@@ -6569,18 +6969,37 @@
         menuScreen: document.getElementById("menuScreen"),
         crTabViewport: document.getElementById("crTabViewport"),
         crBottomNav: document.getElementById("crBottomNav"),
+        navTrophiesBadge: document.getElementById("navTrophiesBadge"),
         navSocialBadge: document.getElementById("navSocialBadge"),
+        navPetsBadge: document.getElementById("navPetsBadge"),
         navCardsBadge: document.getElementById("navCardsBadge"),
         menuBuddyPreview: document.getElementById("menuBuddyPreview"),
         menuWelcomeName: document.getElementById("menuWelcomeName"),
         homeCurrentHeroLine: document.getElementById("homeCurrentHeroLine"),
+        homeQuickTrophiesBtn: document.getElementById("homeQuickTrophiesBtn"),
+        homeQuickTrophiesSub: document.getElementById("homeQuickTrophiesSub"),
+        homeQuickPetsBtn: document.getElementById("homeQuickPetsBtn"),
+        homeQuickPetsTitle: document.getElementById("homeQuickPetsTitle"),
         homeStreakPill: document.getElementById("homeStreakPill"),
         homeChestBtn: document.getElementById("homeChestBtn"),
         homeTrophyTitle: document.getElementById("homeTrophyTitle"),
         homeTrophyFill: document.getElementById("homeTrophyFill"),
         homeTrophyClaimBtn: document.getElementById("homeTrophyClaimBtn"),
         dailyQuestsList: document.getElementById("dailyQuestsList"),
+        trophyRoadList: document.getElementById("trophyRoadList"),
         homeStatsGrid: document.getElementById("homeStatsGrid"),
+        pet360Canvas: document.getElementById("pet360Canvas"),
+        pet360Name: document.getElementById("pet360Name"),
+        pet360Angle: document.getElementById("pet360Angle"),
+        petEmptyOverlay: document.getElementById("petEmptyOverlay"),
+        petActiveDetailBox: document.getElementById("petActiveDetailBox"),
+        btnPet360Left: document.getElementById("btnPet360Left"),
+        btnPet360Auto: document.getElementById("btnPet360Auto"),
+        btnPet360Right: document.getElementById("btnPet360Right"),
+        btnPet360Reset: document.getElementById("btnPet360Reset"),
+        btnRemovePet: document.getElementById("btnRemovePet"),
+        btnQuickAddDragon: document.getElementById("btnQuickAddDragon"),
+        petsGrid: document.getElementById("petsGrid"),
         menuGuestNote: document.getElementById("menuGuestNote"),
         openPlayerPassBtn: document.getElementById("openPlayerPassBtn"),
         char360Canvas: document.getElementById("char360Canvas"),
@@ -6886,15 +7305,36 @@
         return buildCharacterSVG(id, safeEq);
       }
 
+      function renderPetVisual(petId, stage = 0, fallbackEmoji = "🐾") {
+        if (!petId || petId === "none") return `<span style="font-size:2.1rem;">🚫</span>`;
+        if (window.Engine3D && typeof window.Engine3D.getPetPortraitDataURL === "function") {
+          const url = window.Engine3D.getPetPortraitDataURL(petId, stage);
+          if (url) {
+            return `<img class="avatar-3d-img" data-pet-id="${petId}" data-pet-stage="${stage}" src="${url}" alt="" />`;
+          }
+        }
+        return `<span style="font-size:2.2rem;">${fallbackEmoji}</span>`;
+      }
+
       function refreshAll3DPortraits() {
-        if (!window.Engine3D || typeof window.Engine3D.getPortraitDataURL !== "function") return;
-        document.querySelectorAll("img.avatar-3d-img[data-av-id]").forEach(img => {
-          const id = img.dataset.avId;
-          let eq = {};
-          try { eq = JSON.parse(decodeURIComponent(img.dataset.avEq || "%7B%7D")); } catch (_) {}
-          const nextUrl = window.Engine3D.getPortraitDataURL(id, eq);
-          if (nextUrl && img.src !== nextUrl) img.src = nextUrl;
-        });
+        if (!window.Engine3D) return;
+        if (typeof window.Engine3D.getPortraitDataURL === "function") {
+          document.querySelectorAll("img.avatar-3d-img[data-av-id]").forEach(img => {
+            const id = img.dataset.avId;
+            let eq = {};
+            try { eq = JSON.parse(decodeURIComponent(img.dataset.avEq || "%7B%7D")); } catch (_) {}
+            const nextUrl = window.Engine3D.getPortraitDataURL(id, eq);
+            if (nextUrl && img.src !== nextUrl) img.src = nextUrl;
+          });
+        }
+        if (typeof window.Engine3D.getPetPortraitDataURL === "function") {
+          document.querySelectorAll("img.avatar-3d-img[data-pet-id]").forEach(img => {
+            const pid = img.dataset.petId;
+            const st = Number(img.dataset.petStage) || 0;
+            const nextUrl = window.Engine3D.getPetPortraitDataURL(pid, st);
+            if (nextUrl && img.src !== nextUrl) img.src = nextUrl;
+          });
+        }
       }
 
       if (window.Engine3D && typeof window.Engine3D.onAssetsChange === "function") {
@@ -6963,7 +7403,7 @@
       }
 
       function switchMenuTab(tabName, silent = false) {
-        const allowed = ["shop", "social", "home", "heroes", "cards"];
+        const allowed = ["shop", "trophies", "social", "home", "heroes", "pets", "cards"];
         const target = allowed.includes(tabName) ? tabName : "home";
         session.menuTab = target;
 
@@ -6979,8 +7419,15 @@
 
         if (target === "home") {
           renderMenuUI();
+        } else if (target === "trophies") {
+          renderEngagementUI();
+          renderTrophiesTabUI();
         } else if (target === "heroes") {
           renderMenuUI();
+          requestAnimationFrame(() => Turntable360.startLoop());
+        } else if (target === "pets") {
+          renderEngagementUI();
+          renderPetsTabUI();
           requestAnimationFrame(() => Turntable360.startLoop());
         } else if (target === "shop") {
           if (!silent) {
@@ -7031,6 +7478,8 @@
           : `שלום, ${p.displayName}! 👋`;
         ensureDailyState(p);
         renderEngagementUI();
+        renderTrophiesTabUI();
+        renderPetsTabUI();
         renderHeroMasteryUI();
 
         if (els.homeCurrentHeroLine) {
@@ -7115,30 +7564,97 @@
         });
       }
 
+      function selectCompanion(petIdOrNull, announce = true) {
+        const p = session.profile;
+        if (!p) return;
+        if (petIdOrNull === null || petIdOrNull === "none") {
+          p.selectedPet = null;
+          if (announce) {
+            playSFX("click");
+            showToast("🚫 המלווה הוסר — משחקים כרגע ללא מלווה!", 2400);
+          }
+        } else {
+          const comp = COMPANIONS.find(c => c.id === petIdOrNull);
+          if (!comp) return;
+          if (!isCompanionUnlocked(p, comp.id)) {
+            playSFX("wrong");
+            showToast(`🔒 ${comp.name} נפתח ב־${comp.minStars} ⭐ בדרך הגביעים!`, 2800);
+            return;
+          }
+          const wasEmpty = p.selectedPet === null;
+          p.selectedPet = comp.id;
+          if (announce) {
+            playSFX("correct");
+            showToast(
+              wasEmpty
+                ? `➕ ${comp.emoji} ${comp.name} הצטרף אליך!`
+                : `🔄 הוחלף ל־${comp.emoji} ${comp.name}! (${comp.perkDesc})`,
+              2600,
+              true
+            );
+          }
+        }
+        saveActiveProfile();
+        renderEngagementUI();
+        renderPetsTabUI();
+        renderHeroMasteryUI();
+      }
+
       function renderEngagementUI() {
         const p = session.profile;
         if (!p) return;
         ensureDailyState(p);
+        const curStars = p.totalStars || 0;
+        const claimedSet = new Set(p.trophyClaimed || []);
+        const chCount = Math.max(0, Number(p.chestsAvailable) || 0);
+        const readyTrophies = TROPHY_ROAD.filter(m => !claimedSet.has(m.id) && curStars >= m.stars).length;
+        const readyQuests = (p.dailyQuests && p.dailyQuests.items ? p.dailyQuests.items : []).filter(q => !q.claimed && q.progress >= q.target).length;
+        const totalReady = chCount + readyTrophies + readyQuests;
+
+        if (els.navTrophiesBadge) {
+          els.navTrophiesBadge.textContent = totalReady > 0 ? `🎁 ${totalReady}` : "";
+          els.navTrophiesBadge.classList.toggle("hidden", totalReady === 0);
+        }
+        const unlockedPetsCount = COMPANIONS.filter(c => isCompanionUnlocked(p, c.id)).length;
+        if (els.navPetsBadge) {
+          els.navPetsBadge.textContent = `${unlockedPetsCount}/${COMPANIONS.length}`;
+        }
+
+        const nextMilestone = TROPHY_ROAD.find(m => !claimedSet.has(m.id)) || TROPHY_ROAD[TROPHY_ROAD.length - 1];
+        const allDone = claimedSet.has(nextMilestone.id);
+        const canClaim = !allDone && curStars >= nextMilestone.stars;
+        const pct = allDone ? 100 : Math.min(100, Math.round((curStars / Math.max(1, nextMilestone.stars)) * 100));
+
+        if (els.homeQuickTrophiesBtn && els.homeQuickTrophiesSub) {
+          els.homeQuickTrophiesBtn.classList.toggle("is-ready", totalReady > 0);
+          if (totalReady > 0) {
+            els.homeQuickTrophiesSub.textContent = `🎁 יש ${totalReady} מתנות לחכות לך! לחץ כאן!`;
+          } else if (allDone) {
+            els.homeQuickTrophiesSub.textContent = `👑 אספת הכל! (${curStars} ⭐)`;
+          } else {
+            els.homeQuickTrophiesSub.textContent = `⭐ ${curStars} / ${nextMilestone.stars} ← ${nextMilestone.icon}`;
+          }
+        }
+        if (els.homeQuickPetsTitle) {
+          const activeComp = getActiveCompanion(p);
+          els.homeQuickPetsTitle.textContent = activeComp
+            ? `🐾 מלווה: ${activeComp.emoji} ${activeComp.name}`
+            : "🐾 ללא מלווה כרגע";
+        }
+
         if (els.homeStreakPill) {
           const st = p.dailyStreak || { count: 1, shields: 1 };
           els.homeStreakPill.textContent = `🔥 רצף יומי: ${st.count} ימים (🛡️ ${st.shields || 0} הגנות)`;
         }
         if (els.homeChestBtn) {
-          const chCount = Math.max(0, Number(p.chestsAvailable) || 0);
           els.homeChestBtn.textContent = chCount > 0 ? `🎁 פתח תיבת הפתעה! (${chCount})` : `🎁 תיבות הפתעה: 0`;
           els.homeChestBtn.classList.toggle("has-chest", chCount > 0);
         }
 
-        const claimedSet = new Set(p.trophyClaimed || []);
-        const nextMilestone = TROPHY_ROAD.find(m => !claimedSet.has(m.id)) || TROPHY_ROAD[TROPHY_ROAD.length - 1];
-        const allDone = claimedSet.has(nextMilestone.id);
-        const curStars = p.totalStars || 0;
-        const canClaim = !allDone && curStars >= nextMilestone.stars;
-        const pct = allDone ? 100 : Math.min(100, Math.round((curStars / Math.max(1, nextMilestone.stars)) * 100));
         if (els.homeTrophyTitle) {
           els.homeTrophyTitle.textContent = allDone
-            ? `👑 השלמת את כל מסלול הגביעים! (${curStars} ⭐)`
-            : `🏆 מסלול גביעים: ${Math.min(curStars, nextMilestone.stars)} / ${nextMilestone.stars} ⭐ ← ${nextMilestone.label}`;
+            ? `👑 השלמת את כל דרך הגביעים! (${curStars} ⭐)`
+            : `🏆 דרך הגביעים: ${Math.min(curStars, nextMilestone.stars)} / ${nextMilestone.stars} ⭐ ← ${nextMilestone.label}`;
         }
         if (els.homeTrophyFill) els.homeTrophyFill.style.width = `${pct}%`;
         if (els.homeTrophyClaimBtn) {
@@ -7174,13 +7690,146 @@
               btn.type = "button";
               btn.className = "btn btn-3d btn-green btn-tool";
               btn.style.cssText = "min-height:24px;padding:2px 9px;font-size:0.74rem;";
-              btn.textContent = "אסוף! 🪙";
+              btn.textContent = "קח פרס! 🪙";
               btn.addEventListener("click", () => claimQuestReward(q.id));
               foot.appendChild(btn);
             }
             els.dailyQuestsList.appendChild(tile);
           });
         }
+      }
+
+      function renderTrophiesTabUI() {
+        if (!els.trophyRoadList) return;
+        const p = session.profile;
+        if (!p) return;
+        const curStars = p.totalStars || 0;
+        const claimedSet = new Set(p.trophyClaimed || []);
+        els.trophyRoadList.innerHTML = "";
+
+        TROPHY_ROAD.forEach(m => {
+          const claimed = claimedSet.has(m.id);
+          const ready = !claimed && curStars >= m.stars;
+          const pct = Math.min(100, Math.round((curStars / Math.max(1, m.stars)) * 100));
+          const card = document.createElement("div");
+          card.className = "trophy-node" + (ready ? " is-ready" : (claimed ? " is-claimed" : "")) + (m.type === "pet" ? " is-pet-node" : "");
+          const visualHtml = m.type === "pet" ? renderPetVisual(m.petId, 0, m.icon) : `<span>${m.icon || "🎁"}</span>`;
+          card.innerHTML = `
+            <span class="trophy-star-chip">⭐ ${m.stars}</span>
+            <div class="trophy-node-visual">${visualHtml}</div>
+            <div class="trophy-node-title">${m.label}</div>
+            <div class="trophy-bar"><div class="trophy-fill" style="width:${pct}%"></div></div>
+            <div class="trophy-node-action" style="width:100%;display:flex;justify-content:center;"></div>
+          `;
+          const actWrap = card.querySelector(".trophy-node-action");
+          if (ready) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-3d btn-green btn-shop-buy";
+            btn.textContent = "🎉 קח מתנה!";
+            btn.addEventListener("click", () => claimTrophyMilestone(m.id));
+            actWrap.appendChild(btn);
+          } else if (claimed) {
+            if (m.type === "pet") {
+              const goBtn = document.createElement("button");
+              goBtn.type = "button";
+              goBtn.className = "btn btn-blue btn-tool";
+              goBtn.style.cssText = "min-height:28px;font-size:0.74rem;padding:2px 10px;";
+              goBtn.textContent = "✔ נפתח! עבור למלווים 🐾";
+              goBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
+              actWrap.appendChild(goBtn);
+            } else {
+              const doneTag = document.createElement("span");
+              doneTag.style.cssText = "color:#059669;font-size:0.8rem;font-weight:900;";
+              doneTag.textContent = "✔ נאסף!";
+              actWrap.appendChild(doneTag);
+            }
+          } else {
+            const remTag = document.createElement("span");
+            remTag.style.cssText = "color:#64748B;font-size:0.76rem;font-weight:800;";
+            remTag.textContent = `🔒 עוד ${Math.max(1, m.stars - curStars)} ⭐`;
+            actWrap.appendChild(remTag);
+          }
+          els.trophyRoadList.appendChild(card);
+        });
+      }
+
+      function renderPetsTabUI() {
+        const p = session.profile;
+        if (!p) return;
+        const petInfo = getPetInfo(p);
+        const activeComp = petInfo.companion;
+        const curStars = p.totalStars || 0;
+
+        if (els.pet360Name) {
+          els.pet360Name.textContent = activeComp
+            ? `${activeComp.emoji} ${activeComp.name} — מלווה פעיל`
+            : "🚫 ללא מלווה פעיל";
+        }
+        if (els.petEmptyOverlay) {
+          els.petEmptyOverlay.classList.toggle("hidden", Boolean(activeComp));
+        }
+        if (els.petActiveDetailBox) {
+          if (activeComp) {
+            const evoTxt = activeComp.evolves
+              ? ` | שלב ${petInfo.stage + 1}/4 (${petInfo.remaining > 0 ? `עוד ${petInfo.remaining} שערים להתפתחות` : "מאסטר קוסמי!"})`
+              : "";
+            els.petActiveDetailBox.textContent = `✨ כוח מיוחד: ${activeComp.perkName} (${activeComp.perkDesc})${evoTxt}`;
+          } else {
+            els.petActiveDetailBox.textContent = "💡 בחרתם לשחק לבד בלי מלווה — תמיד אפשר להוסיף חבר מלמטה!";
+          }
+        }
+        if (els.btnRemovePet) {
+          els.btnRemovePet.disabled = !activeComp;
+          els.btnRemovePet.textContent = activeComp
+            ? "🚫 הסר מלווה (שחק בלי מלווה)"
+            : "✔ משחקים כרגע ללא מלווה";
+        }
+        if (els.btnQuickAddDragon) {
+          els.btnQuickAddDragon.classList.toggle("hidden", Boolean(activeComp));
+        }
+
+        if (!els.petsGrid) return;
+        els.petsGrid.innerHTML = "";
+        COMPANIONS.forEach(comp => {
+          const unlocked = isCompanionUnlocked(p, comp.id);
+          const isAct = activeComp && activeComp.id === comp.id;
+          const card = document.createElement("div");
+          card.className = "pet-card" + (isAct ? " active" : (!unlocked ? " locked" : ""));
+          const stage = comp.evolves ? petInfo.stage : 0;
+          card.innerHTML = `
+            <span class="avatar-hd-badge" style="left:auto;right:6px;background:${unlocked ? "linear-gradient(135deg,#10B981,#059669)" : "#64748B"};">
+              ${isAct ? "✔ פעיל" : (unlocked ? "פתוח!" : `⭐ ${comp.minStars}`)}
+            </span>
+            <div class="pet-card-thumb">${renderPetVisual(comp.id, stage, comp.emoji)}</div>
+            <div class="pet-card-name">${comp.emoji} ${comp.name}</div>
+            <div class="pet-card-tag">${comp.tagline}</div>
+            <div class="pet-perk-pill">✨ ${comp.perkName}: ${comp.perkDesc}</div>
+            <div class="pet-card-btn-slot" style="width:100%;"></div>
+          `;
+          const slot = card.querySelector(".pet-card-btn-slot");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          if (isAct) {
+            btn.className = "btn btn-3d btn-logout btn-shop-buy";
+            btn.textContent = "🚫 פעיל עכשיו — לחץ להסרה";
+            btn.addEventListener("click", () => selectCompanion(null, true));
+          } else if (unlocked) {
+            btn.className = activeComp ? "btn btn-3d btn-blue btn-shop-buy" : "btn btn-3d btn-green btn-shop-buy";
+            btn.textContent = activeComp ? "🔄 החלף למלווה זה!" : "➕ הוסף מלווה!";
+            btn.addEventListener("click", () => selectCompanion(comp.id, true));
+          } else {
+            btn.className = "btn btn-neutral btn-shop-buy";
+            btn.textContent = `🔒 נפתח ב־${comp.minStars} ⭐ (עוד ${Math.max(1, comp.minStars - curStars)})`;
+            btn.addEventListener("click", () => {
+              playSFX("click");
+              switchMenuTab("trophies");
+              showToast(`⭐ צברו עוד ${Math.max(1, comp.minStars - curStars)} כוכבים בדרך הגביעים כדי לפתוח את ${comp.name}!`, 2800);
+            });
+          }
+          slot.appendChild(btn);
+          els.petsGrid.appendChild(card);
+        });
       }
 
       function claimQuestReward(qId) {
@@ -7202,30 +7851,47 @@
         saveActiveProfile();
         updateHeaderUI(true);
         renderEngagementUI();
+        renderTrophiesTabUI();
         showToast(bonusMsg, 3400, true);
       }
 
-      function claimTrophyMilestone() {
+      function claimTrophyMilestone(milestoneId = null) {
         const p = session.profile;
         const claimedSet = new Set(p.trophyClaimed || []);
-        const next = TROPHY_ROAD.find(m => !claimedSet.has(m.id));
-        if (!next || (p.totalStars || 0) < next.stars) return;
-        claimedSet.add(next.id);
+        const target = milestoneId
+          ? TROPHY_ROAD.find(m => m.id === milestoneId && !claimedSet.has(m.id))
+          : TROPHY_ROAD.find(m => !claimedSet.has(m.id));
+        if (!target || (p.totalStars || 0) < target.stars) return;
+        claimedSet.add(target.id);
         p.trophyClaimed = Array.from(claimedSet);
-        if (next.type === "coins") {
-          p.coins += next.amount;
-          p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + next.amount;
+        if (target.type === "coins") {
+          p.coins += target.amount;
+          p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + target.amount;
           playSFX("milestone");
-          showToast(`🏆 מסלול גביעים! קיבלת ${next.label}!`, 3200, true);
+          showToast(`🏆 דרך הגביעים! קיבלת ${target.label}`, 3200, true);
+        } else if (target.type === "pet") {
+          if (target.bonusCoins) {
+            p.coins += target.bonusCoins;
+            p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + target.bonusCoins;
+          }
+          if (target.bonusChest) {
+            p.chestsAvailable = (p.chestsAvailable || 0) + target.bonusChest;
+          }
+          p.selectedPet = target.petId;
+          playSFX("milestone");
+          showToast(`🎉 מלווה חדש נפתח והצטרף אליך! ${target.label}`, 3600, true);
         } else {
-          p.chestsAvailable = (p.chestsAvailable || 0) + next.amount;
+          p.chestsAvailable = (p.chestsAvailable || 0) + target.amount;
           playSFX("milestone");
-          showToast(`🏆 מסלול גביעים! קיבלת ${next.label}!`, 3200, true);
+          showToast(`🏆 דרך הגביעים! קיבלת ${target.label}`, 3200, true);
         }
         syncStickers(false);
         saveActiveProfile();
         updateHeaderUI(true);
         renderEngagementUI();
+        renderTrophiesTabUI();
+        renderPetsTabUI();
+        renderHeroMasteryUI();
       }
 
       let chestModalOpenedResult = false;
@@ -7301,6 +7967,27 @@
         const prog = getHeroLevelProgress(xp);
         const perk = HERO_PERKS[av.id] || { name: "יכולת גיבור", desc: "בונוס מיוחד בריצה" };
         const pet = getPetInfo(p);
+        const comp = pet.companion;
+
+        const petHtml = comp
+          ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#92400E;">
+              <span>${comp.emoji} מלווה פעיל: ${comp.name}</span>
+              <span style="font-size:0.74rem;color:#B45309;">${comp.evolves ? `שלב ${pet.stage + 1}/4` : comp.perkName}</span>
+            </div>
+            <div class="quest-bar"><div class="quest-fill" style="width:${comp.evolves ? pet.pct : 100}%;background:linear-gradient(90deg,#F59E0B,#EC4899);"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.76rem;font-weight:800;color:#78350F;">
+              <span>✨ ${comp.perkDesc}</span>
+              <button id="heroManagePetsBtn" class="btn btn-blue btn-tool" type="button" style="min-height:24px;padding:2px 9px;font-size:0.72rem;">החלף / הסר מלווה 🐾</button>
+            </div>
+          `
+          : `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#475569;">
+              <span>🚫 ללא מלווה כרגע</span>
+              <button id="heroManagePetsBtn" class="btn btn-3d btn-green btn-tool" type="button" style="min-height:26px;padding:2px 10px;font-size:0.74rem;">➕ הוסף מלווה! 🐾</button>
+            </div>
+            <div style="font-size:0.76rem;font-weight:800;color:#64748B;">אפשר לצרף מלווה 3D בלשונית המלווים מתי שרוצים!</div>
+          `;
 
         els.heroMasteryGrid.innerHTML = `
           <div class="hero-mastery-box">
@@ -7311,17 +7998,12 @@
             <div class="quest-bar"><div class="quest-fill" style="width:${prog.pct}%"></div></div>
             <div style="font-size:0.76rem;font-weight:800;color:#475569;">✨ יכולת: <strong>${perk.name}</strong> — ${perk.desc}</div>
           </div>
-          <div class="pet-status-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#92400E;">
-              <span>${pet.icon} חיית מחמד: ${pet.name}</span>
-              <span style="font-size:0.74rem;color:#B45309;">שלב ${pet.stage + 1}/4</span>
-            </div>
-            <div class="quest-bar"><div class="quest-fill" style="width:${pet.pct}%;background:linear-gradient(90deg,#F59E0B,#EC4899);"></div></div>
-            <div style="font-size:0.76rem;font-weight:800;color:#78350F;">
-              ${pet.remaining > 0 ? `🐾 עוד ${pet.remaining} שערים להתפתחות הבאה! (מופיעה לצדך ב-3D!)` : "🌟 חיית המחמד שלך הגיעה לשלב המאסטר הקוסמי!"}
-            </div>
-          </div>
+          <div class="pet-status-box">${petHtml}</div>
         `;
+        const manageBtn = document.getElementById("heroManagePetsBtn");
+        if (manageBtn) {
+          manageBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
+        }
       }
 
       /* =======================================================================
@@ -9272,8 +9954,9 @@
             if (cz > 18) this.coins.push({ lane: coinLane, z: cz, pullX: null, pullY: null, collected: false });
           }
 
-          // Infinite power-ups (Penguin gets +15% higher bubble-shield chance!)
-          const shieldBoost = this.runAvatar === "penguin" ? 0.65 : 0.50;
+          // Infinite power-ups (Penguin & Cloud Puppy boost bubble-shield chance!)
+          const activePet = getActiveCompanion(session.profile);
+          const shieldBoost = (this.runAvatar === "penguin" ? 0.65 : 0.50) + (activePet && activePet.id === "puppy" ? 0.20 : 0);
           if (!isFirst && Math.random() < 0.44) {
             const other = [0, 1, 2].filter(l => l !== coinLane);
             const pLane = other[Math.floor(Math.random() * other.length)];
@@ -9605,7 +10288,8 @@
             if (pu.z < 7 && pu.z > -5 && Math.abs(pu.lane - this.visualLane) < 0.52) {
               pu.collected = true;
               if (pu.type === "magnet") {
-                this.magnetTimer = this.runAvatar === "fox" ? 10.5 : 8;
+                const activePetMag = getActiveCompanion(session.profile);
+                this.magnetTimer = (this.runAvatar === "fox" ? 10.5 : 8) + (activePetMag && activePetMag.id === "drone" ? 3 : 0);
                 trackFeature("magnetsCollected", 1);
                 playSFX("powerup");
                 this.addSkyPopup("🧲 מגנט מטבעות!", "#D97706");
@@ -9716,13 +10400,16 @@
               this.addSkyPopup(`⚡ ${av.name} עלה לרמה ${nextLvl}!`, "#2563EB", true);
             }
 
-            // Base rewards + Signature Hero Perks!
+            // Base rewards + Signature Hero & Companion Perks!
             const turboActive = this.turboTimer > 0 || this.streak >= 3;
+            const activePetPerk = getActiveCompanion(session.profile);
             let starsWon = turboActive ? 2 : 1;
             let bonusCoins = turboActive ? 10 : 5;
             if (this.runAvatar === "panda") bonusCoins += 2;
             if (this.runAvatar === "cat" && this.streak >= 3) bonusCoins += 3;
             if (this.runAvatar === "unicorn" && this.gatesPassed % 5 === 0) starsWon += 1;
+            if (activePetPerk && activePetPerk.id === "dragon") bonusCoins += 2;
+            if (activePetPerk && activePetPerk.id === "fairy" && this.gatesPassed % 4 === 0) starsWon += 1;
 
             // Boss Encounter / Revenge Gate / Golden Bonus Gate resolution!
             let specBanner = "";
@@ -9733,7 +10420,7 @@
               if (this.bossHp === 0) {
                 this.bossActive = false;
                 session.profile.bossesDefeated = (session.profile.bossesDefeated || 0) + 1;
-                const bossCoins = 45 + (this.runAvatar === "dragon" ? 20 : 0);
+                const bossCoins = 45 + (this.runAvatar === "dragon" ? 20 : 0) + (activePetPerk && activePetPerk.id === "slime" ? 20 : 0);
                 bonusCoins += bossCoins;
                 starsWon += 3;
                 session.profile.heroXP[this.runAvatar] += 20;
@@ -9748,7 +10435,7 @@
                 specBanner = `⚡ פגעת בבוס! נותרו ${this.bossHp} ❤️!`;
               }
             } else if (gate.gateType === "revenge") {
-              const revCoins = 20 + (this.runAvatar === "robot" ? 5 : 0);
+              const revCoins = 20 + (this.runAvatar === "robot" ? 5 : 0) + (activePetPerk && activePetPerk.id === "slime" ? 8 : 0);
               bonusCoins += revCoins;
               session.profile.revengeSolved = (session.profile.revengeSolved || 0) + 1;
               bumpQuestProgress("revenge", 1);
@@ -9963,6 +10650,7 @@
         render() {
           if (this.use3D && this.world3D) {
             this.sync3DOverlays();
+            const petInfo = getPetInfo(session.profile);
             this.world3D.renderFrame({
               dt: this.paused ? 0 : this.lastDt,
               speed: this.paused ? 0 : this.lastSpeed,
@@ -9971,7 +10659,8 @@
               avatarId: session.profile.selectedAvatar,
               eq: session.profile.equippedAccessories,
               fastMode: (session.profile.preferredSpeed || "normal") === "fast",
-              petStage: getPetInfo(session.profile).stage,
+              petId: petInfo.petId,
+              petStage: petInfo.stage,
               bossHitTimer: this.bossHitTimer || 0
             });
             return;
@@ -11383,7 +12072,19 @@
         els.homeChestBtn.addEventListener("click", () => { playSFX("click"); openChestModal(); });
       }
       if (els.homeTrophyClaimBtn) {
-        els.homeTrophyClaimBtn.addEventListener("click", claimTrophyMilestone);
+        els.homeTrophyClaimBtn.addEventListener("click", () => claimTrophyMilestone(els.homeTrophyClaimBtn.dataset.milestoneId || null));
+      }
+      if (els.homeQuickTrophiesBtn) {
+        els.homeQuickTrophiesBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("trophies"); });
+      }
+      if (els.homeQuickPetsBtn) {
+        els.homeQuickPetsBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
+      }
+      if (els.btnRemovePet) {
+        els.btnRemovePet.addEventListener("click", () => selectCompanion(null, true));
+      }
+      if (els.btnQuickAddDragon) {
+        els.btnQuickAddDragon.addEventListener("click", () => selectCompanion("dragon", true));
       }
       const _chestVisualBtn = document.getElementById("chestVisualBtn");
       const _chestActionBtn = document.getElementById("chestActionBtn");
@@ -11526,34 +12227,48 @@
         }
       });
 
-      // 360° Interactive 3D Character Turntable Controls (Menu & Shop)
+      // 360° Interactive 3D Character & Companion Turntable Controls
       Turntable360.bindCanvas(els.char360Canvas);
+      Turntable360.bindCanvas(els.pet360Canvas);
       Turntable360.bindCanvas(els.shop360Canvas);
 
-      els.btn360Left.addEventListener("click", () => {
+      function syncAutoSpinButtons() {
+        if (els.btn360Auto) els.btn360Auto.classList.toggle("active-spin", Turntable360.autoSpin);
+        if (els.btnPet360Auto) els.btnPet360Auto.classList.toggle("active-spin", Turntable360.autoSpin);
+      }
+      function spinTurntableLeft() {
         playSFX("click");
         Turntable360.autoSpin = false;
-        els.btn360Auto.classList.remove("active-spin");
+        syncAutoSpinButtons();
         Turntable360.yaw -= Math.PI * 0.25;
-      });
-      els.btn360Right.addEventListener("click", () => {
+      }
+      function spinTurntableRight() {
         playSFX("click");
         Turntable360.autoSpin = false;
-        els.btn360Auto.classList.remove("active-spin");
+        syncAutoSpinButtons();
         Turntable360.yaw += Math.PI * 0.25;
-      });
-      els.btn360Auto.addEventListener("click", () => {
+      }
+      function toggleTurntableAuto() {
         playSFX("click");
         Turntable360.autoSpin = !Turntable360.autoSpin;
-        els.btn360Auto.classList.toggle("active-spin", Turntable360.autoSpin);
-      });
-      els.btn360Reset.addEventListener("click", () => {
+        syncAutoSpinButtons();
+      }
+      function resetTurntableView() {
         playSFX("click");
         Turntable360.autoSpin = false;
-        els.btn360Auto.classList.remove("active-spin");
+        syncAutoSpinButtons();
         Turntable360.yaw = 0;
         Turntable360.pitch = 0.14;
-      });
+      }
+
+      els.btn360Left.addEventListener("click", spinTurntableLeft);
+      els.btn360Right.addEventListener("click", spinTurntableRight);
+      els.btn360Auto.addEventListener("click", toggleTurntableAuto);
+      els.btn360Reset.addEventListener("click", resetTurntableView);
+      if (els.btnPet360Left) els.btnPet360Left.addEventListener("click", spinTurntableLeft);
+      if (els.btnPet360Right) els.btnPet360Right.addEventListener("click", spinTurntableRight);
+      if (els.btnPet360Auto) els.btnPet360Auto.addEventListener("click", toggleTurntableAuto);
+      if (els.btnPet360Reset) els.btnPet360Reset.addEventListener("click", resetTurntableView);
 
       // Admin Dashboard Controls
       els.adminRefreshBtn.addEventListener("click", async () => {

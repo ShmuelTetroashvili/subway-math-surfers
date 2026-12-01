@@ -3560,11 +3560,318 @@
   /* ==========================================================================
      3. GPU-ACCELERATED 360° CHARACTER TURNTABLE STUDIO & COMPANION PET 3D
   ========================================================================== */
-  function createMathPet3D(stage = 0) {
+  function animatePet3D(petGroup, animTime, dt, cheerSpin = 0) {
+    if (!petGroup) return;
+    if (petGroup.userData.wings) {
+      const wf = Math.sin(animTime * 8.5) * 0.48;
+      petGroup.userData.wings[0].rotation.y = wf;
+      petGroup.userData.wings[1].rotation.y = -wf;
+    }
+    if (petGroup.userData.rotors) {
+      for (let i = 0; i < petGroup.userData.rotors.length; i++) {
+        const dir = i % 2 === 0 ? 1 : -1;
+        petGroup.userData.rotors[i].rotation.y += (dt || 0.016) * 26 * dir;
+      }
+    }
+    if (petGroup.userData.hoverRing) {
+      const p = 0.88 + Math.sin(animTime * 5.2) * 0.12;
+      petGroup.userData.hoverRing.scale.set(p, p, 1);
+    }
+    if (petGroup.userData.tail) {
+      petGroup.userData.tail.rotation.y = Math.sin(animTime * 7.5) * 0.45;
+      petGroup.userData.tail.rotation.z = Math.sin(animTime * 7.5) * 0.18;
+    }
+    if (petGroup.userData.ears) {
+      const eb = Math.sin(animTime * 4.2) * 0.1;
+      petGroup.userData.ears[0].rotation.z = 0.36 + eb;
+      petGroup.userData.ears[1].rotation.z = -0.36 - eb;
+    }
+    if (petGroup.userData.orbitRing) {
+      petGroup.userData.orbitRing.rotation.y += (dt || 0.016) * 2.4;
+      petGroup.userData.orbitRing.rotation.z = 0.28 + Math.sin(animTime * 2.0) * 0.08;
+    }
+    if (petGroup.userData.jellyBody) {
+      const sq = 1 + Math.sin(animTime * 4.5) * 0.055;
+      petGroup.userData.jellyBody.scale.set(1.08 / Math.sqrt(sq), 0.92 * sq, 1.04 / Math.sqrt(sq));
+    }
+    if (petGroup.userData.sparkles) {
+      petGroup.userData.sparkles.forEach((sp, idx) => {
+        const a = animTime * 3.2 + idx * Math.PI;
+        sp.position.x = sp.userData.bx + Math.cos(a) * 0.06;
+        sp.position.y = sp.userData.by + Math.sin(a * 1.3) * 0.05;
+        sp.rotation.y += (dt || 0.016) * 4;
+      });
+    }
+    if (cheerSpin) {
+      petGroup.rotation.z = Math.sin(cheerSpin * 2) * 0.16;
+    }
+  }
+
+  function createMathPet3D(petId = "dragon", stage = 0, opts = {}) {
+    if (!petId || petId === "none") return null;
     const g = new THREE.Group();
-    g.userData.excludeFromBounds = true;
+    // Exclude sidekick from hero bounds unless rendering the pet itself standalone!
+    g.userData.excludeFromBounds = !opts.standalone;
     const s = Math.max(0, Math.min(3, Math.floor(Number(stage) || 0)));
 
+    if (petId === "fairy") {
+      // Tiny Tinker-style Starlight Fairy with butterfly wings, tiara & magic star wand!
+      const dressMat = matHero("#EC4899", 0.24, 0.16, { emissive: "#BE185D", emissiveIntensity: 0.2 });
+      const skinMat = matHero("#FDE6C4", 0.36, 0.04);
+      const hairMat = matHero("#FACC15", 0.22, 0.18);
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.28, 18), dressMat);
+      skirt.position.set(0, -0.10, 0);
+      skirt.castShadow = true;
+      const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.14, 14), matHero("#F472B6", 0.22, 0.2));
+      bodice.position.set(0, 0.04, 0);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 22, 18), skinMat);
+      head.position.set(0, 0.22, 0.01);
+      head.castShadow = true;
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.152, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hairCap.position.set(0, 0.24, -0.01);
+      hairCap.rotation.x = -0.22;
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), hairMat);
+      bun.position.set(0, 0.37, -0.04);
+      const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.014, 8, 22), matHero("#FDE047", 0.12, 0.85, { emissive: "#FACC15", emissiveIntensity: 0.55 }));
+      tiara.rotation.x = Math.PI * 0.44;
+      tiara.position.set(0, 0.33, 0.04);
+      const tiaraGem = new THREE.Mesh(new THREE.OctahedronGeometry(0.028, 0), matHero("#38BDF8", 0.1, 0.3, { emissive: "#38BDF8", emissiveIntensity: 0.7 }));
+      tiaraGem.position.set(0, 0.36, 0.11);
+      g.add(skirt, bodice, head, hairCap, bun, tiara, tiaraGem);
+
+      [-0.052, 0.052].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), matStd("#1E1B4B", 0.08));
+        eye.position.set(ex, 0.22, 0.138);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 6), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+        glint.position.set(ex - 0.008, 0.23, 0.158);
+        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), matStd("#FB7185", 0.5));
+        blush.scale.set(1.2, 0.7, 0.5);
+        blush.position.set(ex * 1.45, 0.18, 0.13);
+        g.add(eye, glint, blush);
+      });
+
+      // Left & Right 2-part iridescent Butterfly Wing Pivots
+      const wPivotL = new THREE.Group();
+      wPivotL.position.set(-0.06, 0.06, -0.08);
+      const wPivotR = new THREE.Group();
+      wPivotR.position.set(0.06, 0.06, -0.08);
+      const topWingGeo = makeExtrudedBevel([[0, 0], [0.22, 0.24], [0.34, 0.10], [0.16, -0.04]], 0.016, 0.006);
+      const botWingGeo = makeExtrudedBevel([[0, -0.02], [0.24, -0.04], [0.18, -0.22], [0.04, -0.14]], 0.015, 0.006);
+      const topWingMat = matHero("#F472B6", 0.16, 0.2, { transparent: true, opacity: 0.86, emissive: "#EC4899", emissiveIntensity: 0.4 });
+      const botWingMat = matHero("#38BDF8", 0.16, 0.2, { transparent: true, opacity: 0.86, emissive: "#0284C7", emissiveIntensity: 0.35 });
+      const twL = new THREE.Mesh(topWingGeo, topWingMat);
+      const bwL = new THREE.Mesh(botWingGeo, botWingMat);
+      wPivotL.scale.x = -1;
+      wPivotL.add(twL, bwL);
+      const twR = new THREE.Mesh(topWingGeo, topWingMat);
+      const bwR = new THREE.Mesh(botWingGeo, botWingMat);
+      wPivotR.add(twR, bwR);
+      g.add(wPivotL, wPivotR);
+      g.userData.wings = [wPivotL, wPivotR];
+
+      // Arms + Glowing Star Magic Wand
+      [-1, 1].forEach(side => {
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.026, 0.09, 6, 8), skinMat);
+        arm.position.set(side * 0.125, 0.04, 0.04);
+        arm.rotation.z = side * -0.55;
+        arm.rotation.x = side > 0 ? -0.5 : 0;
+        g.add(arm);
+      });
+      const wand = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.26, 8), matHero("#FDE047", 0.18, 0.8));
+      wand.position.set(0.20, 0.12, 0.12);
+      wand.rotation.z = -0.35;
+      wand.rotation.x = 0.25;
+      const wandStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.056, 0), matHero("#FEF08A", 0.1, 0.4, { emissive: "#FACC15", emissiveIntensity: 0.85 }));
+      wandStar.position.set(0.24, 0.24, 0.15);
+      g.add(wand, wandStar);
+
+      const sp1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.025, 0), new THREE.MeshBasicMaterial({ color: "#FDE047" }));
+      sp1.position.set(-0.22, 0.26, 0.10);
+      sp1.userData = { bx: -0.22, by: 0.26 };
+      const sp2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), new THREE.MeshBasicMaterial({ color: "#7DD3FC" }));
+      sp2.position.set(0.25, -0.02, -0.05);
+      sp2.userData = { bx: 0.25, by: -0.02 };
+      g.add(sp1, sp2);
+      g.userData.sparkles = [sp1, sp2];
+      return g;
+    }
+
+    if (petId === "drone") {
+      // Cute Quad-Rotor Friendly AI Math Drone with glowing digital happy eyes & spinning propellers!
+      const hull = new THREE.Mesh(new THREE.SphereGeometry(0.20, 24, 18), matHero("#F8FAFC", 0.14, 0.35));
+      hull.scale.set(1.12, 0.78, 1.05);
+      hull.castShadow = true;
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.024, 10, 28), matHero("#06B6D4", 0.18, 0.55, { emissive: "#0891B2", emissiveIntensity: 0.4 }));
+      trim.rotation.x = Math.PI * 0.5;
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.11, 0.06), matStd("#0F172A", 0.1, 0.4));
+      visor.position.set(0, 0.01, 0.185);
+      const smile = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.009, 6, 14, Math.PI), new THREE.MeshBasicMaterial({ color: "#34D399" }));
+      smile.rotation.z = Math.PI;
+      smile.position.set(0, -0.005, 0.218);
+      const antStick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.14, 8), matHero("#64748B", 0.2, 0.7));
+      antStick.position.set(0, 0.21, -0.02);
+      const antOrb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), matHero("#FACC15", 0.12, 0.4, { emissive: "#F59E0B", emissiveIntensity: 0.85 }));
+      antOrb.position.set(0, 0.28, -0.02);
+      g.add(hull, trim, visor, smile, antStick, antOrb);
+
+      [-0.065, 0.065].forEach(ex => {
+        const dEye = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshBasicMaterial({ color: "#38BDF8" }));
+        dEye.scale.set(1.0, 1.25, 0.5);
+        dEye.position.set(ex, 0.028, 0.218);
+        g.add(dEye);
+      });
+
+      const hoverRing = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.016, 8, 24), new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.8 }));
+      hoverRing.rotation.x = Math.PI * 0.5;
+      hoverRing.position.set(0, -0.20, 0);
+      g.add(hoverRing);
+      g.userData.hoverRing = hoverRing;
+
+      // 4 Diagonal Boom Arms + Guards + Spinning Dual-Blade Rotors
+      const rotors = [];
+      const boomCoords = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+      const bladeMat = matHero("#FACC15", 0.2, 0.5, { emissive: "#F59E0B", emissiveIntensity: 0.28 });
+      const guardMat = matHero("#0284C7", 0.22, 0.5);
+      boomCoords.forEach(([sx, sz]) => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.20, 8), matHero("#94A3B8", 0.2, 0.65));
+        arm.position.set(sx * 0.18, 0.06, sz * 0.18);
+        arm.rotation.z = sx * -1.05;
+        arm.rotation.x = sz * 1.05;
+        const hubX = sx * 0.255;
+        const hubY = 0.115;
+        const hubZ = sz * 0.255;
+        const guard = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.013, 8, 20), guardMat);
+        guard.rotation.x = Math.PI * 0.5;
+        guard.position.set(hubX, hubY, hubZ);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.036, 10), matHero("#1E293B", 0.2, 0.6));
+        cap.position.set(hubX, hubY, hubZ);
+
+        const rotorPivot = new THREE.Group();
+        rotorPivot.position.set(hubX, hubY + 0.02, hubZ);
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.008, 0.026), bladeMat);
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.008, 0.18), bladeMat);
+        rotorPivot.add(b1, b2);
+        rotors.push(rotorPivot);
+        g.add(arm, guard, cap, rotorPivot);
+      });
+      g.userData.rotors = rotors;
+      return g;
+    }
+
+    if (petId === "puppy") {
+      // Fluffy Cloud-Puff Puppy with floppy golden ears, golden bell collar & wagging cloud tail!
+      const furMat = matHero("#FFFFFF", 0.38, 0.02, { emissive: "#E0F2FE", emissiveIntensity: 0.16 });
+      const earMat = matHero("#FBBF24", 0.34, 0.06);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.20, 22, 18), furMat);
+      body.scale.set(1.0, 0.92, 1.24);
+      body.position.set(0, -0.05, -0.02);
+      body.castShadow = true;
+      const chestPuff = new THREE.Mesh(new THREE.SphereGeometry(0.145, 16, 14), matHero("#F0F9FF", 0.36));
+      chestPuff.position.set(0, -0.03, 0.12);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 22, 18), furMat);
+      head.position.set(0, 0.15, 0.08);
+      head.castShadow = true;
+      const topTuft = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 10), furMat);
+      topTuft.position.set(0, 0.31, 0.07);
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), matHero("#FFFBEB", 0.35));
+      muzzle.scale.set(1.15, 0.85, 1.0);
+      muzzle.position.set(0, 0.11, 0.22);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), matStd("#1E293B", 0.12));
+      nose.scale.set(1.2, 0.85, 0.9);
+      nose.position.set(0, 0.13, 0.295);
+      const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), matHero("#FB7185", 0.3));
+      tongue.scale.set(0.9, 1.25, 0.6);
+      tongue.position.set(0, 0.075, 0.275);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.024, 10, 22), matHero("#EF4444", 0.25, 0.2));
+      collar.rotation.x = Math.PI * 0.45;
+      collar.position.set(0, 0.04, 0.06);
+      const bell = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), matHero("#FACC15", 0.14, 0.85, { emissive: "#F59E0B", emissiveIntensity: 0.4 }));
+      bell.position.set(0, 0.005, 0.185);
+      g.add(body, chestPuff, head, topTuft, muzzle, nose, tongue, collar, bell);
+
+      [-0.062, 0.062].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.031, 10, 8), matStd("#0F172A", 0.08));
+        eye.position.set(ex, 0.175, 0.235);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 6), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+        glint.position.set(ex - 0.009, 0.188, 0.26);
+        g.add(eye, glint);
+      });
+
+      const earL = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.11, 6, 10), earMat);
+      earL.position.set(-0.165, 0.13, 0.07);
+      earL.rotation.z = 0.36;
+      const earR = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.11, 6, 10), earMat);
+      earR.position.set(0.165, 0.13, 0.07);
+      earR.rotation.z = -0.36;
+      g.add(earL, earR);
+      g.userData.ears = [earL, earR];
+
+      [[-0.095, -0.21, 0.12], [0.095, -0.21, 0.12], [-0.095, -0.21, -0.14], [0.095, -0.21, -0.14]].forEach(([px, py, pz]) => {
+        const paw = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), furMat);
+        paw.position.set(px, py, pz);
+        g.add(paw);
+      });
+
+      const tailPivot = new THREE.Group();
+      tailPivot.position.set(0, -0.01, -0.24);
+      const tailMesh = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), furMat);
+      tailMesh.scale.set(0.85, 1.15, 0.95);
+      tailMesh.position.set(0, 0.06, -0.05);
+      tailPivot.add(tailMesh);
+      g.add(tailPivot);
+      g.userData.tail = tailPivot;
+      return g;
+    }
+
+    if (petId === "slime") {
+      // Bouncy Translucent Cosmic Star-Jelly with glowing inner star core, crown & orbiting Saturn ring!
+      const starCore = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.105, 0),
+        matHero("#FDE047", 0.12, 0.3, { emissive: "#FACC15", emissiveIntensity: 0.9 })
+      );
+      starCore.position.set(0, 0.01, 0);
+      const jellyBody = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 24, 20),
+        matHero("#A855F7", 0.1, 0.12, { transparent: true, opacity: 0.78, emissive: "#7C3AED", emissiveIntensity: 0.25 })
+      );
+      jellyBody.scale.set(1.08, 0.92, 1.04);
+      jellyBody.castShadow = true;
+      g.add(starCore, jellyBody);
+      g.userData.jellyBody = jellyBody;
+
+      [-0.075, 0.075].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), matStd("#0F172A", 0.08));
+        eye.position.set(ex, 0.03, 0.225);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), new THREE.MeshBasicMaterial({ color: "#FFFFFF" }));
+        glint.position.set(ex - 0.01, 0.044, 0.255);
+        const blush = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 8), matStd("#F472B6", 0.4));
+        blush.scale.set(1.2, 0.7, 0.5);
+        blush.position.set(ex * 1.5, -0.025, 0.215);
+        g.add(eye, glint, blush);
+      });
+
+      const smile = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.009, 6, 14, Math.PI), matStd("#1E1B4B", 0.1));
+      smile.rotation.z = Math.PI;
+      smile.position.set(0, -0.015, 0.236);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.07, 6), matHero("#FACC15", 0.14, 0.85, { emissive: "#F59E0B", emissiveIntensity: 0.45 }));
+      crown.position.set(0, 0.24, 0);
+      g.add(smile, crown);
+
+      const orbitRing = new THREE.Group();
+      orbitRing.rotation.z = 0.28;
+      const satRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.018, 10, 32), matHero("#38BDF8", 0.14, 0.4, { emissive: "#0EA5E9", emissiveIntensity: 0.6 }));
+      satRing.rotation.x = Math.PI * 0.5;
+      const m1 = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), matHero("#FDE047", 0.12, 0.4, { emissive: "#FACC15", emissiveIntensity: 0.8 }));
+      m1.position.set(0.32, 0, 0);
+      const m2 = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), matHero("#F472B6", 0.12, 0.4, { emissive: "#EC4899", emissiveIntensity: 0.75 }));
+      m2.position.set(-0.32, 0, 0);
+      orbitRing.add(satRing, m1, m2);
+      g.add(orbitRing);
+      g.userData.orbitRing = orbitRing;
+      return g;
+    }
+
+    // Default starter companion ("dragon"): 4-stage evolving cosmic companion!
     if (s === 0) {
       // Stage 0: Magical glowing spotted sky-blue & gold egg!
       const egg = new THREE.Mesh(
@@ -3769,9 +4076,10 @@
     let currentKey = "";
     let charRig = null;
     let studioPetGroup = null;
-    let studioPetStage = -1;
+    let studioPetKey = "";
 
     function syncCharacter(avatarId, eq) {
+      if (opts.petOnly) return;
       const key = avatarId + "|" + ModelForge.getKeyTag(avatarId) + "|" + JSON.stringify(eq || {});
       if (key === currentKey && charRig) return;
       currentKey = key;
@@ -3803,21 +4111,63 @@
           mt.rotation.y += dt * 2.5;
         }
       }
-      if (!opts.miniStage && extraOpts && typeof extraOpts.petStage === "number") {
-        if (studioPetStage !== extraOpts.petStage || !studioPetGroup) {
-          if (studioPetGroup) scene.remove(studioPetGroup);
-          studioPetStage = extraOpts.petStage;
-          studioPetGroup = createMathPet3D(studioPetStage);
-          scene.add(studioPetGroup);
+
+      const wantPetId = extraOpts && extraOpts.petId !== undefined ? extraOpts.petId : (opts.petOnly ? null : "dragon");
+      const wantPetStage = extraOpts && typeof extraOpts.petStage === "number" ? extraOpts.petStage : 0;
+
+      if (opts.petOnly) {
+        const nextKey = wantPetId ? `${wantPetId}|${wantPetStage}` : "none";
+        if (studioPetKey !== nextKey) {
+          if (studioPetGroup) {
+            turntableGroup.remove(studioPetGroup);
+            studioPetGroup = null;
+          }
+          studioPetKey = nextKey;
+          if (wantPetId) {
+            studioPetGroup = createMathPet3D(wantPetId, wantPetStage, { standalone: true });
+            if (studioPetGroup) {
+              studioPetGroup.scale.setScalar(1.85);
+              studioPetGroup.position.set(0, 0.72, 0);
+              turntableGroup.add(studioPetGroup);
+            }
+          }
+          fitCache.key = "";
+        }
+        if (studioPetGroup) {
+          studioPetGroup.position.y = 0.74 + Math.sin(animTime * 2.6) * 0.08;
+          animatePet3D(studioPetGroup, animTime, dt);
+          if (fitCache.key !== nextKey || Math.abs(fitCache.aspect - aspect) > 0.04) {
+            const fit = computeFitCameraParams(studioPetGroup, camera.fov, aspect, 1.48);
+            fitCache = { centerY: Math.max(0.45, fit.centerY), dist: Math.max(2.9, fit.dist), aspect, key: nextKey };
+          }
+        } else if (fitCache.key !== "none" || Math.abs(fitCache.aspect - aspect) > 0.04) {
+          fitCache = { centerY: 0.42, dist: 3.3, aspect, key: "none" };
+        }
+        const camY = fitCache.centerY + 0.14 + pitch * 0.75;
+        camera.position.set(0, camY, fitCache.dist);
+        camera.lookAt(0, fitCache.centerY - 0.04, 0);
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (!opts.miniStage && extraOpts && extraOpts.petId !== undefined) {
+        const nextKey = wantPetId ? `${wantPetId}|${wantPetStage}` : "none";
+        if (studioPetKey !== nextKey) {
+          if (studioPetGroup) {
+            scene.remove(studioPetGroup);
+            studioPetGroup = null;
+          }
+          studioPetKey = nextKey;
+          if (wantPetId) {
+            studioPetGroup = createMathPet3D(wantPetId, wantPetStage, { standalone: false });
+            if (studioPetGroup) scene.add(studioPetGroup);
+          }
         }
         if (studioPetGroup) {
           studioPetGroup.position.set(1.05, 1.38 + Math.sin(animTime * 2.8) * 0.12, 0.25);
           studioPetGroup.rotation.y = Math.sin(animTime * 1.4) * 0.35;
-          if (studioPetGroup.userData.wings) {
-            const wf = Math.sin(animTime * 9) * 0.45;
-            studioPetGroup.userData.wings[0].rotation.y = wf;
-            studioPetGroup.userData.wings[1].rotation.y = -wf;
-          }
+          animatePet3D(studioPetGroup, animTime, dt);
         }
       }
       if (charRig) {
@@ -3933,7 +4283,36 @@
       return url;
     }
 
-    return { getPortraitDataURL, clearCache };
+    function getPetPortraitDataURL(petId = "dragon", stage = 0) {
+      if (!petId || petId === "none") return null;
+      const key = `pet|${petId}|${stage}|${EnvForge.isLoaded() ? "hdr" : "rm"}`;
+      if (cache.has(key)) return cache.get(key);
+      if (!init()) return null;
+
+      const pet = createMathPet3D(petId, stage, { standalone: true });
+      if (!pet) return null;
+      pet.rotation.y = 0.28;
+      scene.add(pet);
+      animatePet3D(pet, 0.35, 0.016);
+
+      const fit = computeFitCameraParams(pet, camera.fov, 216 / 252, 1.38);
+      camera.position.set(0, fit.centerY + 0.08, fit.dist);
+      camera.lookAt(0, fit.centerY, 0);
+      camera.updateProjectionMatrix();
+
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL("image/png");
+      scene.remove(pet);
+
+      if (cache.size >= MAX_CACHE) {
+        const firstKey = cache.keys().next().value;
+        cache.delete(firstKey);
+      }
+      cache.set(key, url);
+      return url;
+    }
+
+    return { getPortraitDataURL, getPetPortraitDataURL, clearCache };
   })();
 
   /* ==========================================================================
@@ -4519,7 +4898,7 @@
     // Floating Companion Math Pet Holder beside the runner!
     const petHolder = new THREE.Group();
     scene.add(petHolder);
-    let petStageLoaded = -1;
+    let petKeyLoaded = "";
     let activePetMesh = null;
 
     for (let i = 0; i < 3; i++) {
@@ -4928,15 +5307,22 @@
     }
 
     function renderFrame(state) {
-      const { dt, speed, theme, runner, avatarId, eq, fastMode, petStage = 0, bossHitTimer = 0 } = state;
+      const { dt, speed, theme, runner, avatarId, eq, fastMode, petId = "dragon", petStage = 0, bossHitTimer = 0 } = state;
 
       syncTheme(theme, runner.turboTimer > 0);
       syncRunnerModel(avatarId, eq, runner.turboTimer > 0);
-      if (petStageLoaded !== petStage) {
-        if (activePetMesh) petHolder.remove(activePetMesh);
-        petStageLoaded = petStage;
-        activePetMesh = createMathPet3D(petStage);
-        petHolder.add(activePetMesh);
+      const nextPetKey = petId ? `${petId}|${petStage}` : "none";
+      if (petKeyLoaded !== nextPetKey) {
+        if (activePetMesh) {
+          petHolder.remove(activePetMesh);
+          activePetMesh = null;
+        }
+        petKeyLoaded = nextPetKey;
+        if (petId) {
+          activePetMesh = createMathPet3D(petId, petStage, { standalone: false });
+          if (activePetMesh) petHolder.add(activePetMesh);
+        }
+        petHolder.visible = Boolean(activePetMesh);
       }
 
       // Scroll wooden sleepers & floor textures TOWARD +Z (matching running direction 1:1 with zero slip!)
@@ -5041,18 +5427,16 @@
         }
       }
 
-      // Animate Floating Companion Math Pet beside the runner!
+      // Animate Floating Companion Math Pet beside the runner (or hide cleanly if removed!)
       if (activePetMesh) {
         petHolder.visible = !runner.ending;
         const petBob = Math.sin(runner.runCycle * 1.45) * 0.16;
         const cheerSpin = runner.cheerTimer > 0 ? Math.sin((runner.cheerTimer / 0.58) * Math.PI * 2) : 0;
         petHolder.position.set(laneWorldX + 1.06, 1.46 + hopY * 0.65 + petBob, 0.12);
         petHolder.rotation.y = Math.PI + Math.sin(runner.runCycle * 0.8) * 0.35 + cheerSpin;
-        if (activePetMesh.userData.wings) {
-          const wf = Math.sin(runner.runCycle * 2.6) * 0.52;
-          activePetMesh.userData.wings[0].rotation.y = wf;
-          activePetMesh.userData.wings[1].rotation.y = -wf;
-        }
+        animatePet3D(activePetMesh, runner.runCycle * 0.32, dt, cheerSpin);
+      } else {
+        petHolder.visible = false;
       }
 
       // Hovering Math Boss & Hero Energy Strike Laser!
@@ -5203,6 +5587,7 @@
     createStudio360,
     createSubwayWorld3D,
     getPortraitDataURL: PortraitForge.getPortraitDataURL,
+    getPetPortraitDataURL: PortraitForge.getPetPortraitDataURL,
     onAssetsChange: (fn) => { if (typeof fn === "function") assetListeners.add(fn); },
     isGLBCharacter: ModelForge.isGLBCharacter,
     getAssetStatus: () => ({
