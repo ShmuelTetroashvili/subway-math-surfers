@@ -605,6 +605,26 @@
     }
   }
 
+  // Admin permanent purge: hard-deletes an archived profile from deletedPlayers/{docId} so zero trace remains on server
+  async function permanentlyPurgeDeletedPlayer(userKey) {
+    const docId = toDocId(userKey);
+    if (!docId) return { ok: false, reason: "INVALID_KEY" };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, fromCloud: false };
+    }
+
+    const deletedRef = fb.doc(fb.db, "deletedPlayers", docId);
+    try {
+      await withTimeout(fb.deleteDoc(deletedRef), 8000);
+      return { ok: true, fromCloud: true };
+    } catch (err) {
+      console.warn("CloudDB permanentlyPurgeDeletedPlayer failed:", err && err.message ? err.message : err);
+      return { ok: false, fromCloud: false, reason: (err && err.code) || (err && err.message) || "PURGE_FAILED" };
+    }
+  }
+
   // Immediately release active username lock when player closes or navigates away from tab
   global.addEventListener("pagehide", () => {
     if (activeSessionKey) {
@@ -634,6 +654,7 @@
     fetchAllPlayers,
     fetchDeletedPlayers,
     deleteAndArchivePlayer,
-    restoreDeletedPlayer
+    restoreDeletedPlayer,
+    permanentlyPurgeDeletedPlayer
   };
 })(window);

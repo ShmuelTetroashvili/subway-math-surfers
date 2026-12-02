@@ -55,7 +55,8 @@ rules_version = '2';
 // Access:
 //   - read: public (required for Admin Dashboard archive view; no PII)
 //   - create, update: valid normalized userKey + full 20-field schema validation
-//   - delete: valid normalized userKey + atomic restoration into players/{userKey}
+//   - delete: valid normalized userKey + either post-commit existence in players/{userKey} (restoration)
+//             or pre-commit non-existence in players/{userKey} (permanent purge of already-deleted user)
 //
 // Document: meta/guestTelemetry
 // Allowed Fields ONLY (6 fields; partial merge-increment supported):
@@ -293,10 +294,13 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isValidPlayerKey(userKey) &&
                                isValidDeletedPlayerDoc(request.resource.data);
-      // Only allow removing an archived profile when restored into players/{userKey} (post-commit state).
-      // Using existsAfter() alone supports both atomic restoration and pre-existing players while blocking simultaneous dual-wipe batches.
+      // Allow removing an archived profile either when restoring/keeping it in players/{userKey}
+      // (existsAfter) OR when permanently purging an already-deleted user (!exists pre-commit).
+      // Preserves dual-wipe protection: if players/{userKey} exists pre-commit, deleting
+      // deletedPlayers/{userKey} is denied unless players/{userKey} still exists post-commit.
       allow delete: if isValidPlayerKey(userKey) &&
-                       existsAfter(/databases/$(database)/documents/players/$(userKey));
+                       (existsAfter(/databases/$(database)/documents/players/$(userKey)) ||
+                        !exists(/databases/$(database)/documents/players/$(userKey)));
     }
 
     // Aggregate anonymous guest telemetry (single explicit document)

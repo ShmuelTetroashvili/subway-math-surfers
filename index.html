@@ -4721,9 +4721,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=4.4.0"></script>
-  <script src="libs/engine3d.js?v=4.4.0"></script>
-  <script src="libs/cloud.js?v=4.4.0"></script>
+  <script src="libs/three.min.js?v=4.4.1"></script>
+  <script src="libs/engine3d.js?v=4.4.1"></script>
+  <script src="libs/cloud.js?v=4.4.1"></script>
   <script>
     (() => {
       "use strict";
@@ -10242,7 +10242,9 @@
         `;
         headCard.querySelector("#modalPlayerNameTxt").textContent = prof.displayName;
 
+        let purgeConfirmBox = null;
         if (prof._isDeleted) {
+          const actionsWrap = headCard.querySelector("#modalPlayerActionsWrap");
           const restoreBtn = document.createElement("button");
           restoreBtn.type = "button";
           restoreBtn.className = "btn btn-3d btn-green btn-player-details";
@@ -10274,7 +10276,70 @@
             await renderAdminDashboard(true);
             openAdminPlayerModal(userKey, false);
           });
-          headCard.querySelector("#modalPlayerActionsWrap").appendChild(restoreBtn);
+          actionsWrap.appendChild(restoreBtn);
+
+          const purgeBtn = document.createElement("button");
+          purgeBtn.id = "adminPurgeUserBtn";
+          purgeBtn.type = "button";
+          purgeBtn.className = "btn btn-3d btn-logout btn-player-details";
+          purgeBtn.textContent = "🔥 מחק לצמיתות מהשרת";
+          actionsWrap.appendChild(purgeBtn);
+
+          purgeConfirmBox = document.createElement("div");
+          purgeConfirmBox.id = "adminPurgeConfirmBox";
+          purgeConfirmBox.className = "delete-warning-box hidden";
+          purgeConfirmBox.innerHTML = `
+            <div style="margin-bottom:8px;">⚠️ <strong>מחיקה מוחלטת ללא זכר מהשרתים:</strong> האם למחוק את <strong id="adminPurgeTargetName"></strong> לחלוטין מ־Firebase? פעולה זו <strong>אינה הפיכה</strong> ולא יהיה ניתן לשחזר את הפרופיל לעולם!</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+              <button id="adminPurgeConfirmNoBtn" class="btn btn-3d btn-blue btn-player-details" type="button">ביטול</button>
+              <button id="adminPurgeConfirmYesBtn" class="btn btn-3d btn-logout btn-player-details" type="button">🔥 כן, מחק לחלוטין מהשרת</button>
+            </div>
+          `;
+          purgeConfirmBox.querySelector("#adminPurgeTargetName").textContent = prof.displayName;
+          const noBtn = purgeConfirmBox.querySelector("#adminPurgeConfirmNoBtn");
+          const yesBtn = purgeConfirmBox.querySelector("#adminPurgeConfirmYesBtn");
+
+          purgeBtn.addEventListener("click", () => {
+            playSFX("click");
+            purgeConfirmBox.classList.toggle("hidden");
+          });
+          noBtn.addEventListener("click", () => {
+            playSFX("click");
+            purgeConfirmBox.classList.add("hidden");
+          });
+          yesBtn.addEventListener("click", async () => {
+            yesBtn.disabled = true;
+            noBtn.disabled = true;
+            restoreBtn.disabled = true;
+            purgeBtn.disabled = true;
+            yesBtn.textContent = "מוחק לצמיתות מהשרת... ⏳";
+
+            let res = { ok: true, fromCloud: false };
+            if (window.CloudDB && typeof window.CloudDB.permanentlyPurgeDeletedPlayer === "function") {
+              res = await window.CloudDB.permanentlyPurgeDeletedPlayer(userKey);
+              if (!res.ok && window.CloudDB.isOnline && window.CloudDB.isOnline()) {
+                yesBtn.disabled = false;
+                noBtn.disabled = false;
+                restoreBtn.disabled = false;
+                purgeBtn.disabled = false;
+                yesBtn.textContent = "🔥 כן, מחק לחלוטין מהשרת";
+                showToast("❌ שגיאה במחיקה לצמיתות מהשרת — נסו שוב.", 3200);
+                return;
+              }
+            }
+
+            const delLocal = readDeletedProfiles();
+            delete delLocal[userKey];
+            writeDeletedProfiles(delLocal);
+            if (session.cloudAdminData && session.cloudAdminData.deletedPlayersMap) {
+              delete session.cloudAdminData.deletedPlayersMap[userKey];
+            }
+
+            playSFX("click");
+            if (els.adminPlayerModal) els.adminPlayerModal.classList.remove("open");
+            await renderAdminDashboard(true);
+            showToast(`🔥 הפרופיל "${prof.displayName}" הוסר לחלוטין מהשרת ללא זכר!`, 3400);
+          });
         }
 
         if (!prof._isDeleted && prof.passwordHash) {
@@ -10304,6 +10369,7 @@
           headCard.querySelector("#modalPlayerActionsWrap").appendChild(resetPwBtn);
         }
         els.adminPlayerModalBody.appendChild(headCard);
+        if (purgeConfirmBox) els.adminPlayerModalBody.appendChild(purgeConfirmBox);
 
         // 2. Engagement KPI Grid
         const kpiWrap = document.createElement("div");
