@@ -4721,9 +4721,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=4.4.1"></script>
-  <script src="libs/engine3d.js?v=4.4.1"></script>
-  <script src="libs/cloud.js?v=4.4.1"></script>
+  <script src="libs/three.min.js?v=4.5.0"></script>
+  <script src="libs/engine3d.js?v=4.5.0"></script>
+  <script src="libs/cloud.js?v=4.5.0"></script>
   <script>
     (() => {
       "use strict";
@@ -4781,8 +4781,8 @@
         robot:     { name: "סורק חכם", desc: "רמז זמין מהר יותר +15% בונוס נקמה" },
         panda:     { name: "מזל במבוק", desc: "+2 🪙 בונוס בכל שער נכון" },
         dragon:    { name: "צייד בוסים", desc: "+20 🪙 בונוס על הבסת בוס" },
-        astronaut: { name: "מגן חלל", desc: "ברמה 2+: מתחיל ריצה עם 🛡️ מגן בועה!" },
-        owl:       { name: "תלמיד חכם", desc: "+25% XP לדמות בכל שער" },
+        astronaut: { name: "מגן חלל", desc: "מתחיל כל ריצה עם 🛡️ מגן בועה!" },
+        owl:       { name: "תלמיד חכם", desc: "רמז זמין מהר יותר + 1.5 שנ׳ למגנט" },
         penguin:   { name: "שומר קרח", desc: "סיכוי מוגבר ל-🛡️ מגן בועה במסלול" },
         cat:       { name: "רפלקס נינג׳ה", desc: "+3 🪙 בכל תשובה מרצף 3+" }
       };
@@ -4881,7 +4881,7 @@
           id: "tr_60", stars: 60, type: "chest", amount: 1, propType: "chest", icon: "🎁",
           label: "🎁 תיבת זהב!", shortTitle: "תיבת זהב", mysteryHint: "תיבת קסם",
           whatIsIt: "תיבת הפתעה מוזהבת מלאה בפרסים אקראיים שכיף לפתוח!",
-          perkSummary: "🎁 מעניקה שלל מטבעות, XP לדמות וסיכוי לכוכבי בונוס!"
+          perkSummary: "🎁 מעניקה שלל מטבעות וסיכוי לכוכבי בונוס!"
         },
         {
           id: "tr_85", stars: 85, type: "pet", petId: "puppy", bonusCoins: 120, icon: "🐶",
@@ -4936,32 +4936,53 @@
         { id: "q_coins_80",  type: "coins",   target: 80, rewardCoins: 55,  title: "אספו 80 מטבעות במסלול" }
       ];
 
-      function getHeroXP(p, id) {
-        const stored = (p && p.heroXP && Number(p.heroXP[id])) || 0;
-        const runs = (p && p.analytics && p.analytics.avatarUsage && Number(p.analytics.avatarUsage[id])) || 0;
-        return Math.max(stored, runs * 12);
+      // Cosmetic-only 5-tier Hero Coin Upgrades (pure 3D visual & effects progression — perks & coin payouts remain unchanged!)
+      const HERO_MAX_LEVEL = 5;
+      const HERO_UPGRADE_TIERS = [
+        { level: 1, name: "בסיסי",        stars: "★",      cost: 0,    visual: "העיצוב הקלאסי והנקי של הדמות" },
+        { level: 2, name: "משודרג",       stars: "★★",     cost: 200,  visual: "צמידי אנרגיה זוהרים + טבעות נעליים מאירות" },
+        { level: 3, name: "זוהר",         stars: "★★★",    cost: 450,  visual: "אבני כתף זוהרות + 6 ניצוצות מרחפים סביב הדמות" },
+        { level: 4, name: "אגדי",         stars: "★★★★",   cost: 950,  visual: "טבעות הולוגרמה מסתובבות + שובל אנרגיה 3D בריצה" },
+        { level: 5, name: "מאסטר אולטרה", stars: "👑★★★★★", cost: 1800, visual: "הילת כוכבי מאסטר קוסמית + סרטי אור ושובל כוכבים!" }
+      ];
+
+      function getHeroLevel(p, id) {
+        if (p && p.heroLevels && Number(p.heroLevels[id]) >= 1) {
+          return Math.max(1, Math.min(HERO_MAX_LEVEL, Math.floor(Number(p.heroLevels[id]))));
+        }
+        // Preserve earned levels if migrating a legacy heroXP profile
+        const legacyXP = (p && p.heroXP && Number(p.heroXP[id])) || 0;
+        if (legacyXP >= 18) {
+          return Math.max(1, Math.min(HERO_MAX_LEVEL, Math.floor(Math.sqrt(legacyXP / 18)) + 1));
+        }
+        return 1;
       }
 
-      function getHeroLevel(xp) {
-        return Math.min(10, Math.floor(Math.sqrt(Math.max(0, Number(xp) || 0) / 18)) + 1);
+      function getHeroTier(lvl) {
+        const idx = Math.max(0, Math.min(HERO_UPGRADE_TIERS.length - 1, (Math.floor(Number(lvl)) || 1) - 1));
+        return HERO_UPGRADE_TIERS[idx];
       }
 
-      function getHeroLevelProgress(xp) {
-        const lvl = getHeroLevel(xp);
-        if (lvl >= 10) return { lvl: 10, cur: xp, need: xp, pct: 100, isMax: true };
-        const baseXP = (lvl - 1) * (lvl - 1) * 18;
-        const nextXP = lvl * lvl * 18;
-        const span = Math.max(1, nextXP - baseXP);
-        const cur = Math.max(0, xp - baseXP);
-        return { lvl, cur, need: span, pct: Math.min(100, Math.round((cur / span) * 100)), isMax: false };
+      function getNextHeroTier(lvl) {
+        const cur = Math.max(1, Math.min(HERO_MAX_LEVEL, Math.floor(Number(lvl)) || 1));
+        return cur < HERO_MAX_LEVEL ? HERO_UPGRADE_TIERS[cur] : null;
       }
 
       function getMaxHeroLevel(p) {
         let best = 1;
         for (const av of AVATARS) {
-          best = Math.max(best, getHeroLevel(getHeroXP(p, av.id)));
+          best = Math.max(best, getHeroLevel(p, av.id));
         }
         return best;
+      }
+
+      function buildAvatarRenderEq(eq, avatarId, prof = session.profile) {
+        const safe = (eq && typeof eq === "object") ? eq : {};
+        const explicitLvl = Number(safe.heroLevel);
+        const lvl = explicitLvl >= 1
+          ? Math.max(1, Math.min(HERO_MAX_LEVEL, Math.floor(explicitLvl)))
+          : getHeroLevel(prof, avatarId);
+        return { ...safe, heroLevel: lvl };
       }
 
       function isCompanionUnlocked(p, petId) {
@@ -5331,6 +5352,7 @@
           dailyQuests: null,
           trophyClaimed: [],
           chestsAvailable: 1,
+          heroLevels: {},
           heroXP: {},
           bossesDefeated: 0,
           revengeSolved: 0,
@@ -5605,6 +5627,13 @@
             if (AVATARS.some(a => a.id === hk)) base.heroXP[hk] = Math.max(0, Number(hv) || 0);
           }
         }
+        if (raw.heroLevels && typeof raw.heroLevels === "object") {
+          for (const [hk, hv] of Object.entries(raw.heroLevels)) {
+            if (AVATARS.some(a => a.id === hk)) {
+              base.heroLevels[hk] = Math.max(1, Math.min(HERO_MAX_LEVEL, Math.floor(Number(hv) || 1)));
+            }
+          }
+        }
         base.bossesDefeated = Math.max(0, Number(raw.bossesDefeated) || 0);
         base.revengeSolved = Math.max(0, Number(raw.revengeSolved) || 0);
         base.cheersSent = Math.max(0, Number(raw.cheersSent) || 0);
@@ -5865,6 +5894,7 @@
                 loadedProfile.chestsAvailable = localClean.chestsAvailable;
                 loadedProfile.dailyStreak = localClean.dailyStreak;
                 loadedProfile.dailyQuests = localClean.dailyQuests;
+                loadedProfile.heroLevels = localClean.heroLevels;
                 loadedProfile.heroXP = localClean.heroXP;
                 loadedProfile.bossesDefeated = localClean.bossesDefeated;
                 loadedProfile.revengeSolved = localClean.revengeSolved;
@@ -7400,6 +7430,7 @@
         lastTs: 0,
         lastDt: 0.016,
         animTime: 0,
+        upgradeSpinTimer: 0,
         studios: new WeakMap(),
         failedWebGL: new WeakSet(),
         miniCanvas: null,
@@ -7442,7 +7473,7 @@
             return {
               host: els.menuBuddyPreview,
               avatarId: session.profile.selectedAvatar,
-              eq: session.profile.equippedAccessories,
+              eq: buildAvatarRenderEq(session.profile.equippedAccessories, session.profile.selectedAvatar, session.profile),
               celebrate: false
             };
           }
@@ -7450,7 +7481,7 @@
             return {
               host: els.studyBuddyPreview,
               avatarId: session.profile.selectedAvatar,
-              eq: session.profile.equippedAccessories,
+              eq: buildAvatarRenderEq(session.profile.equippedAccessories, session.profile.selectedAvatar, session.profile),
               celebrate: false
             };
           }
@@ -7458,7 +7489,7 @@
             return {
               host: els.summaryBuddy,
               avatarId: session.profile.selectedAvatar,
-              eq: session.profile.equippedAccessories,
+              eq: buildAvatarRenderEq(session.profile.equippedAccessories, session.profile.selectedAvatar, session.profile),
               celebrate: true
             };
           }
@@ -7473,7 +7504,10 @@
             this.lastTs = ts;
             this.lastDt = dt;
             this.animTime += dt;
-            if (this.autoSpin && !this.dragging) {
+            if (this.upgradeSpinTimer > 0) {
+              this.upgradeSpinTimer = Math.max(0, this.upgradeSpinTimer - dt);
+              this.yaw += dt * 5.2;
+            } else if (this.autoSpin && !this.dragging) {
               this.yaw += dt * 0.95;
             }
             const heroesVisible = session.activeScreen === "menu" && session.menuTab === "heroes";
@@ -7525,10 +7559,11 @@
             }
             if (studio) {
               const avId = isReward && sc && sc.previewAvatarId ? sc.previewAvatarId : session.profile.selectedAvatar;
-              const eqObj = isReward && sc && sc.previewEq ? sc.previewEq : session.profile.equippedAccessories;
+              const baseEq = isReward && sc && sc.previewEq ? sc.previewEq : session.profile.equippedAccessories;
+              const eqObj = buildAvatarRenderEq(baseEq, avId, session.profile);
               const extraOpts = isReward
                 ? sc
-                : ((showHudInfo || isPetOnly) ? { petId: petInfo.petId, petStage: petInfo.stage } : null);
+                : ((showHudInfo || isPetOnly) ? { petId: petInfo.petId, petStage: petInfo.stage, celebrate: this.upgradeSpinTimer > 0 } : null);
               studio.render(
                 this.lastDt,
                 this.yaw,
@@ -8048,8 +8083,8 @@
         }
       }
 
-      function renderAvatarVisual(id, eq = session.profile.equippedAccessories) {
-        const safeEq = eq || {};
+      function renderAvatarVisual(id, eq = session.profile.equippedAccessories, prof = session.profile) {
+        const safeEq = buildAvatarRenderEq(eq, id, prof);
         if (window.Engine3D && typeof window.Engine3D.getPortraitDataURL === "function") {
           const url = window.Engine3D.getPortraitDataURL(id, safeEq);
           if (url) {
@@ -8302,13 +8337,16 @@
         els.avatarsGrid.innerHTML = "";
         AVATARS.forEach(av => {
           const isSel = av.id === p.selectedAvatar;
-          const xpInfo = getHeroLevelProgress(getHeroXP(p, av.id));
+          const lvl = getHeroLevel(p, av.id);
+          const badgeBg = lvl >= 5
+            ? "linear-gradient(135deg,#EC4899,#8B5CF6,#F59E0B)"
+            : (lvl >= 3 ? "linear-gradient(135deg,#F59E0B,#EA580C)" : (lvl >= 2 ? "linear-gradient(135deg,#2563EB,#0EA5E9)" : "linear-gradient(135deg,#64748B,#475569)"));
           const card = document.createElement("button");
           card.type = "button";
           card.className = "avatar-card" + (isSel ? " selected" : "");
           card.innerHTML = `
-            <span class="avatar-hd-badge" style="left:auto;right:4px;background:linear-gradient(135deg,#F59E0B,#D97706);">רמה ${xpInfo.lvl}</span>
-            <div class="avatar-svg-box">${renderAvatarVisual(av.id, isSel ? p.equippedAccessories : {})}</div>
+            <span class="avatar-hd-badge" style="left:auto;right:4px;background:${badgeBg};">${lvl >= 5 ? "👑 " : ""}רמה ${lvl}/5</span>
+            <div class="avatar-svg-box">${renderAvatarVisual(av.id, isSel ? p.equippedAccessories : {}, p)}</div>
             <span class="avatar-label">${av.name}</span>
           `;
           card.addEventListener("click", () => {
@@ -9007,13 +9045,10 @@
         p.chestsAvailable = Math.max(0, p.chestsAvailable - 1);
 
         const coinsWon = 75 + Math.floor(Math.random() * 116);
-        const xpWon = 22 + Math.floor(Math.random() * 20);
         const bonusStars = Math.random() < 0.45 ? 4 : 0;
         p.coins += coinsWon;
         p.analytics.totalCoinsEarned = (p.analytics.totalCoinsEarned || 0) + coinsWon;
         p.totalStars += bonusStars;
-        if (!p.heroXP) p.heroXP = {};
-        p.heroXP[p.selectedAvatar] = getHeroXP(p, p.selectedAvatar) + xpWon;
 
         const vBtn = document.getElementById("chestVisualBtn");
         const sub = document.getElementById("chestModalSubtitle");
@@ -9022,8 +9057,7 @@
         const clsBtn = document.getElementById("chestCloseBtn");
         vBtn.textContent = "🎉🪙✨";
         sub.textContent = "וואו! תיבת ההפתעה נפתחה!";
-        const avName = currentAvatarObj().name;
-        resBox.innerHTML = `🪙 +${coinsWon} מטבעות! &nbsp;|&nbsp; ⚡ +${xpWon} XP ל${avName}` + (bonusStars > 0 ? ` &nbsp;|&nbsp; ⭐ +${bonusStars} כוכבי בונוס!` : "");
+        resBox.innerHTML = `🪙 +${coinsWon} מטבעות!` + (bonusStars > 0 ? ` &nbsp;|&nbsp; ⭐ +${bonusStars} כוכבי בונוס!` : "");
         resBox.classList.remove("hidden");
         actBtn.classList.add("hidden");
         clsBtn.textContent = "איזה כיף! סגור 🎉";
@@ -9036,12 +9070,40 @@
         renderMenuUI();
       }
 
+      function upgradeHeroWithCoins(avatarId) {
+        const p = session.profile;
+        if (!p) return;
+        const av = AVATARS.find(a => a.id === avatarId) || currentAvatarObj();
+        const curLvl = getHeroLevel(p, av.id);
+        const nextTier = getNextHeroTier(curLvl);
+        if (!nextTier) return;
+        if ((p.coins || 0) < nextTier.cost) {
+          playSFX("wrong");
+          showToast(`🪙 חסרים עוד ${(nextTier.cost - (p.coins || 0)).toLocaleString("he-IL")} מטבעות לשדרוג ${av.name} לרמה ${nextTier.level}!`, 2600);
+          return;
+        }
+        p.coins -= nextTier.cost;
+        if (!p.heroLevels || typeof p.heroLevels !== "object") p.heroLevels = {};
+        p.heroLevels[av.id] = nextTier.level;
+        Turntable360.upgradeSpinTimer = 1.45;
+        playSFX("milestone");
+        syncStickers(true);
+        saveActiveProfile();
+        updateHeaderUI(true);
+        renderMenuUI();
+        renderShopUI();
+        showToast(`✨ ${av.name} שודרג לרמה ${nextTier.level} (${nextTier.name})! ${nextTier.visual}`, 3400, true);
+      }
+
       function renderHeroMasteryUI() {
         if (!els.heroMasteryGrid) return;
         const p = session.profile;
         const av = currentAvatarObj();
-        const xp = getHeroXP(p, av.id);
-        const prog = getHeroLevelProgress(xp);
+        const lvl = getHeroLevel(p, av.id);
+        const tier = getHeroTier(lvl);
+        const nextTier = getNextHeroTier(lvl);
+        const pct = Math.round((lvl / HERO_MAX_LEVEL) * 100);
+        const canAfford = Boolean(nextTier && (p.coins || 0) >= nextTier.cost);
         const perk = HERO_PERKS[av.id] || { name: "יכולת גיבור", desc: "בונוס מיוחד בריצה" };
         const pet = getPetInfo(p);
         const comp = pet.companion;
@@ -9066,17 +9128,40 @@
             <div style="font-size:0.76rem;font-weight:800;color:#64748B;">אפשר לצרף מלווה 3D בלשונית המלווים מתי שרוצים!</div>
           `;
 
-        els.heroMasteryGrid.innerHTML = `
-          <div class="hero-mastery-box">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#1E3A8A;">
-              <span>⚡ ${av.name} — רמה ${prog.lvl}/10</span>
-              <span style="font-size:0.74rem;color:#4338CA;">${prog.isMax ? "מקסימום! 👑" : `${prog.cur} / ${prog.need} XP`}</span>
+        const upgradeActionHtml = nextTier
+          ? `
+            <div style="font-size:0.76rem;font-weight:800;color:#1E40AF;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:6px 8px;">
+              🎨 <strong>השדרוג הבא (רמה ${nextTier.level} — ${nextTier.name}):</strong> ${nextTier.visual}
             </div>
-            <div class="quest-bar"><div class="quest-fill" style="width:${prog.pct}%"></div></div>
-            <div style="font-size:0.76rem;font-weight:800;color:#475569;">✨ יכולת: <strong>${perk.name}</strong> — ${perk.desc}</div>
+            <button id="heroCosmeticUpgradeBtn" class="btn btn-3d ${canAfford ? "btn-amber" : "btn-neutral"}" type="button" ${canAfford ? "" : "disabled"} style="width:100%;min-height:38px;font-size:0.84rem;font-weight:900;">
+              ${canAfford
+                ? `⬆️ שדרג מראה לרמה ${nextTier.level} ב־${nextTier.cost.toLocaleString("he-IL")} 🪙`
+                : `🪙 שדרוג לרמה ${nextTier.level}: ${(p.coins || 0).toLocaleString("he-IL")} / ${nextTier.cost.toLocaleString("he-IL")} מטבעות`}
+            </button>
+          `
+          : `
+            <div style="font-size:0.8rem;font-weight:900;color:#9D174D;background:linear-gradient(90deg,#FCE7F3,#FEF3C7);border:1.5px solid #F472B6;border-radius:10px;padding:7px 10px;text-align:center;">
+              👑 ${av.name} הגיע למראה המקסימלי (רמה 5/5 — מאסטר אולטרה)!
+            </div>
+          `;
+
+        els.heroMasteryGrid.innerHTML = `
+          <div class="hero-mastery-box" style="gap:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:0.86rem;color:#1E3A8A;gap:6px;flex-wrap:wrap;">
+              <span>✨ ${av.name} — רמה ${lvl}/${HERO_MAX_LEVEL} (${tier.name})</span>
+              <span style="font-size:0.74rem;color:#4338CA;">${tier.stars} שדרוג מראה</span>
+            </div>
+            <div class="quest-bar"><div class="quest-fill" style="width:${pct}%;background:linear-gradient(90deg,#3B82F6,#8B5CF6,#EC4899);"></div></div>
+            <div style="font-size:0.75rem;font-weight:800;color:#334155;">✨ מראה נוכחי: ${tier.visual}</div>
+            ${upgradeActionHtml}
+            <div style="font-size:0.74rem;font-weight:800;color:#475569;">⚡ יכולת הדמות: <strong>${perk.name}</strong> — ${perk.desc}</div>
           </div>
           <div class="pet-status-box">${petHtml}</div>
         `;
+        const upgBtn = document.getElementById("heroCosmeticUpgradeBtn");
+        if (upgBtn) {
+          upgBtn.addEventListener("click", () => upgradeHeroWithCoins(av.id));
+        }
         const manageBtn = document.getElementById("heroManagePetsBtn");
         if (manageBtn) {
           manageBtn.addEventListener("click", () => { playSFX("click"); switchMenuTab("pets"); });
@@ -10935,8 +11020,7 @@
 
           this.turboTimer = 0;
           this.magnetTimer = 0;
-          const heroLvl = getHeroLevel(getHeroXP(session.profile, this.runAvatar));
-          this.hasShield = this.runAvatar === "astronaut" && heroLvl >= 2;
+          this.hasShield = this.runAvatar === "astronaut";
 
           this.coins = [];
           this.powerups = [];
@@ -11473,8 +11557,8 @@
           const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
           this.lastTs = ts;
 
-          // Proactive companion hint offer (Robot unlocks faster hint at 40s!)
-          const hintWait = this.runAvatar === "robot" ? 40000 : HINT_OFFER_MS;
+          // Proactive companion hint offer (Robot & Owl unlock faster hint at 40s!)
+          const hintWait = (this.runAvatar === "robot" || this.runAvatar === "owl") ? 40000 : HINT_OFFER_MS;
           if (!this.paused && !this.ending && !this.hintOffered && this.gate && !this.gate.resolved) {
             if (performance.now() - this.questionStartTs >= hintWait) {
               this.hintOffered = true;
@@ -11675,7 +11759,7 @@
               pu.collected = true;
               if (pu.type === "magnet") {
                 const activePetMag = getActiveCompanion(session.profile);
-                this.magnetTimer = (this.runAvatar === "fox" ? 10.5 : 8) + (activePetMag && activePetMag.id === "drone" ? 3 : 0);
+                this.magnetTimer = (this.runAvatar === "fox" ? 10.5 : (this.runAvatar === "owl" ? 9.5 : 8)) + (activePetMag && activePetMag.id === "drone" ? 3 : 0);
                 trackFeature("magnetsCollected", 1);
                 playSFX("powerup");
                 this.addSkyPopup("🧲 מגנט מטבעות!", "#D97706");
@@ -11775,18 +11859,7 @@
             if (a.byDifficulty[lvlKey]) a.byDifficulty[lvlKey].correct++;
             if (session.isGuest) bumpGuestTelemetry({ gatesPassed: 1 });
 
-            // Award Hero Mastery XP (+Owl 25% XP perk!)
-            if (!session.profile.heroXP) session.profile.heroXP = {};
-            const prevXP = getHeroXP(session.profile, this.runAvatar);
-            const prevLvl = getHeroLevel(prevXP);
-            const xpGain = Math.round(6 * (this.runAvatar === "owl" ? 1.25 : 1));
-            session.profile.heroXP[this.runAvatar] = prevXP + xpGain;
-            const nextLvl = getHeroLevel(session.profile.heroXP[this.runAvatar]);
-            if (nextLvl > prevLvl) {
-              this.addSkyPopup(`⚡ ${av.name} עלה לרמה ${nextLvl}!`, "#2563EB", true);
-            }
-
-            // Base rewards + Signature Hero & Companion Perks!
+            // Base rewards + Signature Hero & Companion Perks (unchanged coin payouts!)
             const turboActive = this.turboTimer > 0 || this.streak >= 3;
             const activePetPerk = getActiveCompanion(session.profile);
             let starsWon = turboActive ? 2 : 1;
@@ -11809,7 +11882,6 @@
                 const bossCoins = 45 + (this.runAvatar === "dragon" ? 20 : 0) + (activePetPerk && activePetPerk.id === "slime" ? 20 : 0);
                 bonusCoins += bossCoins;
                 starsWon += 3;
-                session.profile.heroXP[this.runAvatar] += 20;
                 bumpQuestProgress("boss", 1);
                 if (session.profile.bossesDefeated % 3 === 0) {
                   session.profile.chestsAvailable = (session.profile.chestsAvailable || 0) + 1;
@@ -12070,7 +12142,7 @@
               theme: this.currentTheme(),
               runner: this,
               avatarId: session.profile.selectedAvatar,
-              eq: session.profile.equippedAccessories,
+              eq: buildAvatarRenderEq(session.profile.equippedAccessories, session.profile.selectedAvatar, session.profile),
               fastMode: (session.profile.preferredSpeed || "normal") === "fast",
               petId: petInfo.petId,
               petStage: petInfo.stage,

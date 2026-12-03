@@ -2272,6 +2272,12 @@
       board: null,
       boardLift: 0.20,
       auraGroup: null,
+      heroLevel: 1,
+      upgradeSparkles: null,
+      upgradeFloorRings: null,
+      upgradeMasterCrown: null,
+      upgradeMasterRibbon: null,
+      upgradeTrailGroup: null,
       shieldMesh: null,
       magnetRing: null,
       dizzyGroup: null,
@@ -2835,6 +2841,171 @@
     // --- 6. ATTACH ALL 28 SOLID SURFACE-FITTED 3D ACCESSORIES ---
     attachFittedAccessories(rig, eq);
 
+    // --- 6B. ATTACH 5-TIER COSMETIC HERO UPGRADE VISUALS & 3D EFFECTS ---
+    const heroLevel = Math.max(1, Math.min(5, Math.floor(Number(eq && eq.heroLevel) || 1)));
+    rig.heroLevel = heroLevel;
+    if (heroLevel >= 2) {
+      const s = rig.sockets;
+      const sigCol = pal.accent || "#FACC15";
+      const secCol = pal.shoe || "#38BDF8";
+      const glowMat = (col, emInt = 0.72) => new THREE.MeshStandardMaterial({
+        color: col,
+        emissive: col,
+        emissiveIntensity: emInt,
+        roughness: 0.16,
+        metalness: 0.55
+      });
+
+      // LEVEL 2+: Glowing Energy Wristbands (or Wing/Flipper Gems) + Speed Anklet Rings
+      const bandMat = glowMat(sigCol, 0.75);
+      if (!rig.isGLB) {
+        if (avatarId === "owl" || avatarId === "penguin") {
+          [[rig.leftArm, 1], [rig.rightArm, -1]].forEach(([armG, side]) => {
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.068, 0), bandMat);
+            gem.position.set(-side * 0.08, -0.24, 0.06);
+            armG.add(gem);
+          });
+        } else {
+          [[rig.leftArm, 1], [rig.rightArm, -1]].forEach(([armG, side]) => {
+            const wristRing = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.022, 10, 20), bandMat);
+            wristRing.rotation.x = Math.PI * 0.5;
+            wristRing.position.set(-side * 0.05, -0.31, 0.01);
+            armG.add(wristRing);
+          });
+        }
+        [rig.leftLeg, rig.rightLeg].forEach(legG => {
+          const anklet = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.020, 10, 20), glowMat(secCol, 0.65));
+          anklet.rotation.x = Math.PI * 0.5;
+          anklet.position.set(0, -0.34, 0.02);
+          legG.add(anklet);
+        });
+      }
+
+      // LEVEL 3+: Sculpted Glowing Shoulder Crest Gems + 6 Orbiting Sparkle Crystals
+      if (heroLevel >= 3) {
+        if (!rig.isGLB) {
+          const crestMat = glowMat(heroLevel >= 5 ? "#FDE047" : sigCol, 0.85);
+          [-1, 1].forEach(side => {
+            const pad = new THREE.Mesh(new THREE.OctahedronGeometry(0.066, 0), crestMat);
+            pad.scale.set(1.15, 0.72, 1.0);
+            pad.position.set(side * (s.torsoHalfW + 0.05), s.shoulderY + 0.05, 0.02);
+            rig.torso.add(pad);
+          });
+        }
+        const spkGroup = new THREE.Group();
+        spkGroup.userData.excludeFromBounds = true;
+        const spkR = Math.max(0.76, (s.torsoHalfW || 0.36) + 0.40);
+        const spkCols = heroLevel >= 5
+          ? ["#FDE047", "#F472B6", "#38BDF8", "#A855F7", "#34D399", "#FACC15"]
+          : [sigCol, "#FFFFFF", secCol, sigCol, "#FFFFFF", secCol];
+        const spkGeo = new THREE.OctahedronGeometry(0.062, 0);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const m = new THREE.Mesh(spkGeo, new THREE.MeshBasicMaterial({ color: spkCols[i % spkCols.length], transparent: true, opacity: 0.92 }));
+          m.position.set(Math.cos(a) * spkR, 0.58 + (i % 3) * 0.42, Math.sin(a) * spkR);
+          m.userData = { baseY: m.position.y, phase: i * 1.05, angle: a, radius: spkR };
+          spkGroup.add(m);
+        }
+        root.add(spkGroup);
+        rig.upgradeSparkles = spkGroup;
+      }
+
+      // LEVEL 4+: Counter-Rotating Holographic Ground Rings + 3D Running Energy Trail
+      if (heroLevel >= 4) {
+        const floorG = new THREE.Group();
+        floorG.userData.excludeFromBounds = true;
+        const innerRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.72, 0.024, 10, 36),
+          new THREE.MeshBasicMaterial({ color: heroLevel >= 5 ? "#FACC15" : sigCol, transparent: true, opacity: 0.82 })
+        );
+        innerRing.rotation.x = Math.PI * 0.5;
+        const outerRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.92, 0.016, 10, 40),
+          new THREE.MeshBasicMaterial({ color: heroLevel >= 5 ? "#EC4899" : secCol, transparent: true, opacity: 0.65 })
+        );
+        outerRing.rotation.x = Math.PI * 0.5;
+        const outerWrap = new THREE.Group();
+        outerWrap.add(outerRing);
+        for (let k = 0; k < 4; k++) {
+          const ka = (k / 4) * Math.PI * 2;
+          const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), new THREE.MeshBasicMaterial({ color: "#FEF08A" }));
+          pearl.position.set(Math.cos(ka) * 0.92, 0, Math.sin(ka) * 0.92);
+          outerWrap.add(pearl);
+        }
+        floorG.add(innerRing, outerWrap);
+        floorG.userData = { innerRing, outerWrap };
+        floorG.position.set(0, 0.05, 0);
+        root.add(floorG);
+        rig.upgradeFloorRings = floorG;
+
+        // 3D Energy Running Trail (animated behind runner in-game!)
+        const trailG = new THREE.Group();
+        trailG.userData.excludeFromBounds = true;
+        const trailCount = heroLevel >= 5 ? 7 : 5;
+        const trailNodes = [];
+        for (let ti = 0; ti < trailCount; ti++) {
+          const frac = ti / Math.max(1, trailCount - 1);
+          const col = heroLevel >= 5
+            ? (ti % 2 === 0 ? "#FACC15" : (ti % 3 === 0 ? "#EC4899" : "#38BDF8"))
+            : (ti % 2 === 0 ? sigCol : secCol);
+          const geom = heroLevel >= 5
+            ? new THREE.OctahedronGeometry(0.11 * (1 - frac * 0.52), 0)
+            : new THREE.SphereGeometry(0.10 * (1 - frac * 0.52), 10, 8);
+          const orb = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85 * (1 - frac * 0.68) }));
+          orb.position.set(0, 0.72 + Math.sin(ti) * 0.14, -0.58 - ti * 0.28);
+          orb.userData = { idx: ti, baseZ: orb.position.z };
+          trailG.add(orb);
+          trailNodes.push(orb);
+        }
+        trailG.userData.nodes = trailNodes;
+        trailG.visible = false;
+        root.add(trailG);
+        rig.upgradeTrailGroup = trailG;
+      }
+
+      // LEVEL 5: Floating Cosmic Master Starlight Halo (high above hats) + Royal Diagonal Cosmic Ribbon
+      if (heroLevel >= 5) {
+        const crownG = new THREE.Group();
+        crownG.userData.excludeFromBounds = true;
+        const haloRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.56, 0.022, 10, 36),
+          new THREE.MeshBasicMaterial({ color: "#FDE047", transparent: true, opacity: 0.90 })
+        );
+        haloRing.rotation.x = Math.PI * 0.5;
+        crownG.add(haloRing);
+        const masterStarGeo = new THREE.OctahedronGeometry(0.088, 0);
+        const masterStarMat = glowMat("#FACC15", 0.95);
+        for (let si = 0; si < 5; si++) {
+          const sa = (si / 5) * Math.PI * 2;
+          const star = new THREE.Mesh(masterStarGeo, masterStarMat);
+          star.position.set(Math.cos(sa) * 0.56, 0.05, Math.sin(sa) * 0.56);
+          crownG.add(star);
+        }
+        crownG.position.set(0, (s.totalHeight || 2.0) + 0.24, 0);
+        root.add(crownG);
+        rig.upgradeMasterCrown = crownG;
+
+        const ribG = new THREE.Group();
+        ribG.userData.excludeFromBounds = true;
+        const ribR = Math.max(1.06, (s.torsoHalfW || 0.36) + 0.66);
+        const rib1 = new THREE.Mesh(
+          new THREE.TorusGeometry(ribR, 0.020, 10, 40),
+          new THREE.MeshBasicMaterial({ color: "#FACC15", transparent: true, opacity: 0.62 })
+        );
+        rib1.rotation.x = 0.72;
+        const rib2 = new THREE.Mesh(
+          new THREE.TorusGeometry(ribR * 0.94, 0.018, 10, 36),
+          new THREE.MeshBasicMaterial({ color: "#EC4899", transparent: true, opacity: 0.54 })
+        );
+        rib2.rotation.x = -0.72;
+        rib2.rotation.y = 0.8;
+        ribG.add(rib1, rib2);
+        ribG.position.set(0, (s.totalHeight || 2.0) * 0.52, 0);
+        root.add(ribG);
+        rig.upgradeMasterRibbon = ribG;
+      }
+    }
+
     // --- 7. GAMEPLAY POWER-UP & REACTION FX (EXCLUDED FROM PREVIEW BOUNDS!) ---
     const shieldMesh = new THREE.Mesh(
       new THREE.SphereGeometry(1.18, 24, 20),
@@ -2997,6 +3168,42 @@
     if (rig.auraGroup) {
       rig.auraGroup.rotation.y += dt * 1.45;
       rig.auraGroup.rotation.z = Math.sin(t * 1.2) * 0.15;
+    }
+    if (rig.upgradeSparkles) {
+      rig.upgradeSparkles.rotation.y += dt * 1.25;
+      for (const m of rig.upgradeSparkles.children) {
+        m.position.y = m.userData.baseY + Math.sin(t * 2.8 + m.userData.phase) * 0.12;
+        m.rotation.y += dt * 3.0;
+        m.rotation.x += dt * 1.6;
+      }
+    }
+    if (rig.upgradeFloorRings) {
+      const hasBoardNow = rig.hasBoard || Boolean(opts.turbo);
+      rig.upgradeFloorRings.position.y = (hasBoardNow ? (rig.boardLift || 0.20) : 0) + 0.05;
+      if (rig.upgradeFloorRings.userData.innerRing) rig.upgradeFloorRings.userData.innerRing.rotation.z += dt * 1.6;
+      if (rig.upgradeFloorRings.userData.outerWrap) rig.upgradeFloorRings.userData.outerWrap.rotation.y -= dt * 1.1;
+    }
+    if (rig.upgradeMasterCrown) {
+      rig.upgradeMasterCrown.rotation.y += dt * 1.8;
+      const baseCrownY = (rig.sockets && rig.sockets.totalHeight ? rig.sockets.totalHeight : 2.0) + 0.24;
+      rig.upgradeMasterCrown.position.y = baseCrownY + Math.sin(t * 2.6) * 0.05;
+    }
+    if (rig.upgradeMasterRibbon) {
+      rig.upgradeMasterRibbon.rotation.y -= dt * 1.35;
+      rig.upgradeMasterRibbon.rotation.z = Math.sin(t * 1.5) * 0.18;
+    }
+    if (rig.upgradeTrailGroup) {
+      const showTrail = running && fallTimer <= 0;
+      rig.upgradeTrailGroup.visible = showTrail;
+      if (showTrail && rig.upgradeTrailGroup.userData.nodes) {
+        for (const orb of rig.upgradeTrailGroup.userData.nodes) {
+          const idx = orb.userData.idx || 0;
+          orb.position.x = Math.sin(t * 9.5 - idx * 0.75) * (0.12 + idx * 0.03);
+          orb.position.y = 0.76 + Math.cos(t * 7.0 - idx * 0.65) * 0.18;
+          orb.rotation.y += dt * 5.0;
+          orb.rotation.z += dt * 3.2;
+        }
+      }
     }
     if (rig.shieldMesh) {
       rig.shieldMesh.visible = Boolean(opts.hasShield);
