@@ -3018,7 +3018,7 @@
 
     const magRing = new THREE.Mesh(
       new THREE.TorusGeometry(1.22, 0.038, 10, 36),
-      new THREE.MeshBasicMaterial({ color: "#FACC15", transparent: true, opacity: 0.85 })
+      new THREE.MeshBasicMaterial({ color: "#FACC15", transparent: true, opacity: 0.85, depthWrite: false })
     );
     magRing.position.set(0, 1.05, 0);
     magRing.rotation.x = Math.PI * 0.44;
@@ -3026,6 +3026,18 @@
     magRing.userData.excludeFromBounds = true;
     root.add(magRing);
     rig.magnetRing = magRing;
+
+    const slowMoRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.16, 0.045, 10, 36),
+      new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.72, depthWrite: false, fog: false })
+    );
+    slowMoRing.position.set(0, 0.24, 0);
+    slowMoRing.rotation.x = Math.PI * 0.5;
+    slowMoRing.renderOrder = 6;
+    slowMoRing.visible = false;
+    slowMoRing.userData.excludeFromBounds = true;
+    root.add(slowMoRing);
+    rig.slowMoRing = slowMoRing;
 
     const dizzyGroup = new THREE.Group();
     dizzyGroup.position.set(0, rig.sockets.headTopY + 0.22, 0);
@@ -3207,6 +3219,14 @@
       rig.magnetRing.visible = Boolean(opts.hasMagnet);
       if (rig.magnetRing.visible) rig.magnetRing.rotation.z += dt * 2.4;
     }
+    if (rig.slowMoRing) {
+      rig.slowMoRing.visible = Boolean(opts.hasSlowMo);
+      if (rig.slowMoRing.visible) {
+        rig.slowMoRing.rotation.z -= dt * 1.15;
+        const pulse = 1.0 + Math.sin(t * 2.2) * 0.06;
+        rig.slowMoRing.scale.set(pulse, pulse, 1);
+      }
+    }
   }
 
   const _tmpBonePos = new THREE.Vector3();
@@ -3226,6 +3246,8 @@
     const cardTimer = opts.cardCelebrateTimer || 0;
     const cardElapsed = opts.cardCelebrateElapsed || 0;
     const cheerTimer = opts.cheerTimer || 0;
+    const bossAttackTimer = opts.bossAttackTimer || 0;
+    const bossAttackDuration = opts.bossAttackDuration || 0.78;
 
     // --- RIGGED GLB CHARACTER ANIMATION PIPELINE (AnimationMixer + Crossfade + Morph Targets) ---
     if (rig.isGLB && rig.glb) {
@@ -3281,6 +3303,27 @@
         g.playAction(clips.celebrate || clips.idle, { fade: 0.16, timeScale: 1.15 });
         rig.bodyPivot.position.y = baseLift + Math.abs(Math.sin(cardElapsed * 4.5)) * 0.34;
         targetSurprised = 0.35;
+      } else if (bossAttackTimer > 0) {
+        // Heroic Jump & Gate-Electricity Throw toward the Boss!
+        const p = Math.min(1, Math.max(0, (bossAttackDuration - bossAttackTimer) / bossAttackDuration));
+        const jumpH = Math.sin(Math.min(1, p / 0.88) * Math.PI) * 1.05;
+        g.playAction(clips.cheer || clips.jump || clips.idle, { fade: 0.08, timeScale: 1.45 });
+        rig.bodyPivot.position.y = baseLift + jumpH;
+        if (p < 0.28) {
+          const w = p / 0.28;
+          rig.bodyPivot.rotation.x = -0.24 * w;
+          rig.bodyPivot.rotation.y = -0.28 * w;
+        } else {
+          const th = Math.min(1, (p - 0.28) / 0.24);
+          const e = 1 - Math.pow(1 - th, 3);
+          rig.bodyPivot.rotation.x = -0.24 + 0.50 * e;
+          rig.bodyPivot.rotation.y = -0.28 + 0.56 * e;
+        }
+        if (rig.board) {
+          rig.board.rotation.z = 0;
+          rig.board.rotation.x = -0.14 * Math.sin(Math.min(1, p / 0.88) * Math.PI);
+        }
+        targetSurprised = 0.75;
       } else if (running) {
         const speedNorm = opts.speed ? Math.max(0.65, Math.min(1.65, opts.speed / 19)) : 1.0;
         if (cheerTimer > 0) {
@@ -3488,6 +3531,45 @@
           rig.dizzyGroup.visible = true;
           rig.dizzyGroup.rotation.y += dt * 6.5;
         }
+      }
+    }
+    // --- PRIORITY 3.5: BOSS GATE HEROIC JUMP & GATE-ELECTRICITY THROW AT BOSS! ---
+    else if (bossAttackTimer > 0) {
+      if (rig.dizzyGroup) rig.dizzyGroup.visible = false;
+      const p = Math.min(1, Math.max(0, (bossAttackDuration - bossAttackTimer) / bossAttackDuration));
+      const jumpH = Math.sin(Math.min(1, p / 0.88) * Math.PI) * 1.05;
+      rig.bodyPivot.position.y = baseLift + jumpH;
+
+      if (p < 0.28) {
+        // Phase 1: Leap up & draw the gate's crackling electricity overhead into both hands!
+        const w = p / 0.28;
+        const ew = 1 - Math.pow(1 - w, 2);
+        rig.torso.rotation.x = -0.30 * ew;
+        rig.torso.rotation.y = -0.34 * ew;
+        rig.rightArm.rotation.x = -3.15 * ew;
+        rig.leftArm.rotation.x = -2.45 * ew;
+        rig.rightArm.rotation.z = 0.42 * ew;
+        rig.leftArm.rotation.z = -0.42 * ew;
+        rig.leftLeg.rotation.x = 0.54 * ew;
+        rig.rightLeg.rotation.x = -0.46 * ew;
+        rig.head.rotation.x = -0.24 * ew;
+      } else {
+        // Phase 2: Whip arms forcefully forward down -Z to hurl the electric bolt straight into the Boss!
+        const th = Math.min(1, (p - 0.28) / 0.24);
+        const e = 1 - Math.pow(1 - th, 3);
+        rig.torso.rotation.x = -0.30 + 0.64 * e;
+        rig.torso.rotation.y = -0.34 + 0.78 * e;
+        rig.rightArm.rotation.x = -3.15 + 1.65 * e;
+        rig.leftArm.rotation.x = -2.45 + 1.10 * e;
+        rig.rightArm.rotation.z = 0.42 * (1 - e) + 0.14 * e;
+        rig.leftArm.rotation.z = -0.42 * (1 - e) - 0.30 * e;
+        rig.leftLeg.rotation.x = 0.54 * (1 - e) - 0.34 * e;
+        rig.rightLeg.rotation.x = -0.46 * (1 - e) + 0.42 * e;
+        rig.head.rotation.x = -0.24 + 0.10 * e;
+      }
+      if (rig.board) {
+        rig.board.rotation.z = 0;
+        rig.board.rotation.x = -0.14 * Math.sin(Math.min(1, p / 0.88) * Math.PI);
       }
     }
     // --- PRIORITY 4: UNIQUE CHARACTER-SPECIFIC RUN & 360° STUDIO IDLE ANIMATIONS (ALL 10!) ---
@@ -5330,14 +5412,15 @@
     let activeGateObj = null;
     const gateSlots = [];
 
-    // Hovering Stylized Cartoon Math Boss above Boss Gates!
+    // Hovering Stylized Cartoon Math Boss (independent in scene so it ALWAYS hovers visibly ahead of the player!)
     const bossGroup = new THREE.Group();
-    bossGroup.position.set(0, 6.25, -1.2);
+    bossGroup.position.set(0, 5.2, -16);
+    const bossBodyMat = matHero("#6D28D9", 0.24, 0.35, { emissive: "#4C1D95", emissiveIntensity: 0.42 });
     const bossBody = new THREE.Mesh(
-      new THREE.OctahedronGeometry(1.18, 1),
-      matHero("#6D28D9", 0.24, 0.35, { emissive: "#4C1D95", emissiveIntensity: 0.42 })
+      new THREE.OctahedronGeometry(1.22, 1),
+      bossBodyMat
     );
-    bossBody.scale.set(1.25, 0.92, 0.95);
+    bossBody.scale.set(1.28, 0.94, 0.98);
     bossBody.castShadow = true;
     const bossCrown = new THREE.Mesh(
       new THREE.TorusGeometry(0.95, 0.11, 10, 28),
@@ -5351,7 +5434,7 @@
       horn.position.set(hx, 0.88, 0.10); horn.rotation.z = i === 0 ? 0.36 : -0.36;
       bossGroup.add(horn);
     });
-    const bossEyeMat = new THREE.MeshBasicMaterial({ color: "#FEF08A" });
+    const bossEyeMat = new THREE.MeshBasicMaterial({ color: "#FEF08A", fog: false });
     [-0.42, 0.42].forEach(ex => {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), bossEyeMat);
       eye.scale.set(1.2, 0.78, 0.55); eye.position.set(ex, 0.14, 0.98);
@@ -5359,20 +5442,101 @@
     });
     const bossHpOrbs = [];
     for (let o = 0; o < 3; o++) {
-      const orbMat = new THREE.MeshBasicMaterial({ color: "#EF4444" });
+      const orbMat = new THREE.MeshBasicMaterial({ color: "#EF4444", fog: false });
       const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), orbMat);
-      orb.position.set((o - 1) * 0.85, 1.55, 0.35);
+      orb.position.set((o - 1) * 0.85, 1.58, 0.35);
       bossGroup.add(orb);
       bossHpOrbs.push({ orb, mat: orbMat });
     }
     bossGroup.visible = false;
-    gateGroup.add(bossGroup);
+    scene.add(bossGroup);
 
-    // Hero-to-Boss Energy Strike Beam (flashes on boss hit!)
-    const bossLaserMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.88, fog: false });
-    const bossLaser = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.26, 1, 10), bossLaserMat);
-    bossLaser.visible = false;
-    scene.add(bossLaser);
+    // Helper for clean glowing cylinder segment between any two 3D points (zero flicker!)
+    const _vecUp = new THREE.Vector3(0, 1, 0);
+    const _tmpDir = new THREE.Vector3();
+    const _tmpMid = new THREE.Vector3();
+    function orientBeam(mesh, pA, pB, thickness) {
+      const len = pA.distanceTo(pB);
+      if (len < 0.01) { mesh.visible = false; return; }
+      mesh.visible = true;
+      _tmpMid.copy(pA).lerp(pB, 0.5);
+      _tmpDir.copy(pB).sub(pA).normalize();
+      mesh.position.copy(_tmpMid);
+      mesh.scale.set(thickness, len, thickness);
+      mesh.quaternion.setFromUnitVectors(_vecUp, _tmpDir);
+    }
+
+    // Hero-to-Boss Gate-Electricity Siphon, Hand Charge, Flying Lightning Bolt & Impact Shockwave!
+    const beamUnitGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+    const gateArcMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.92, depthWrite: false, fog: false });
+    const gateArcL = new THREE.Mesh(beamUnitGeo, gateArcMat);
+    const gateArcR = new THREE.Mesh(beamUnitGeo, gateArcMat);
+    gateArcL.visible = false;
+    gateArcR.visible = false;
+    scene.add(gateArcL, gateArcR);
+
+    // Hero hand electric charge orb (glows brightly while jumping & absorbing gate electricity)
+    const heroChargeGroup = new THREE.Group();
+    const heroChargeCore = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 14, 12),
+      new THREE.MeshBasicMaterial({ color: "#FEF08A", fog: false })
+    );
+    const heroChargeHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.54, 14, 12),
+      new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.42, depthWrite: false, fog: false })
+    );
+    const heroChargeRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.58, 0.045, 8, 20),
+      new THREE.MeshBasicMaterial({ color: "#FACC15", fog: false })
+    );
+    heroChargeGroup.add(heroChargeCore, heroChargeHalo, heroChargeRing);
+    heroChargeGroup.visible = false;
+    scene.add(heroChargeGroup);
+
+    // Flying 3D Electric Lightning Bolt Projectile (rockets from hero straight into the Boss!)
+    const bossBoltGroup = new THREE.Group();
+    const boltCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.46, 1),
+      new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false })
+    );
+    const boltHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(0.78, 16, 12),
+      new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.52, depthWrite: false, fog: false })
+    );
+    bossBoltGroup.add(boltCore, boltHalo);
+    const boltZigMat = new THREE.MeshBasicMaterial({ color: "#FACC15", fog: false });
+    for (let z = 0; z < 4; z++) {
+      const zig = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 1.05), boltZigMat);
+      const ang = (z / 4) * Math.PI * 2;
+      zig.position.set(Math.cos(ang) * 0.36, Math.sin(ang) * 0.36, 0.25);
+      zig.rotation.set(Math.sin(ang) * 0.45, Math.cos(ang) * 0.45, ang);
+      bossBoltGroup.add(zig);
+    }
+    bossBoltGroup.visible = false;
+    scene.add(bossBoltGroup);
+
+    // Crackling lightning trail beam behind the flying bolt
+    const bossTrailMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.85, depthWrite: false, fog: false });
+    const bossTrailBeam = new THREE.Mesh(beamUnitGeo, bossTrailMat);
+    bossTrailBeam.visible = false;
+    scene.add(bossTrailBeam);
+    const bossTrailCoreMat = new THREE.MeshBasicMaterial({ color: "#FEF08A", transparent: true, opacity: 0.92, depthWrite: false, fog: false });
+    const bossTrailCore = new THREE.Mesh(beamUnitGeo, bossTrailCoreMat);
+    bossTrailCore.visible = false;
+    scene.add(bossTrailCore);
+
+    // Boss Impact Shockwave Ring & Electric Flash Spikes
+    const bossImpactGroup = new THREE.Group();
+    const bossImpactRingMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.9, depthWrite: false, fog: false });
+    const bossImpactRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.12, 10, 28), bossImpactRingMat);
+    const bossImpactRing2Mat = new THREE.MeshBasicMaterial({ color: "#FACC15", transparent: true, opacity: 0.9, depthWrite: false, fog: false });
+    const bossImpactRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.08, 10, 24), bossImpactRing2Mat);
+    bossImpactRing2.rotation.x = Math.PI * 0.35;
+    bossImpactGroup.add(bossImpactRing, bossImpactRing2);
+    bossImpactGroup.visible = false;
+    scene.add(bossImpactGroup);
+    let bossImpactBurstFired = false;
+    let lastBossAttackActive = false;
 
     // Floating Companion Math Pet Holder beside the runner!
     const petHolder = new THREE.Group();
@@ -5436,7 +5600,56 @@
       coinPool.push(m);
     }
 
-    // --- 3D HOVERING POWER-UP POOL (UPRIGHT CAMERA-FACING CIRCLE ICON + METALLIC COIN RIM) ---
+    // --- 3D HOVERING POWER-UP POOL (BADGES FOR MAGNET/SHIELD + REAL 3D SPINNING HOURGLASS!) ---
+    function createHourglassMesh3D() {
+      const hg = new THREE.Group();
+      const goldMat = matStd("#FACC15", 0.20, 0.82, { emissive: "#D97706", emissiveIntensity: 0.30 });
+      const capGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.08, 20);
+      const topCap = new THREE.Mesh(capGeo, goldMat);
+      topCap.position.y = 0.56;
+      const botCap = new THREE.Mesh(capGeo, goldMat);
+      botCap.position.y = -0.56;
+      hg.add(topCap, botCap);
+
+      const rodGeo = new THREE.CylinderGeometry(0.032, 0.032, 1.10, 8);
+      for (let r = 0; r < 4; r++) {
+        const ang = (r / 4) * Math.PI * 2 + Math.PI * 0.25;
+        const rod = new THREE.Mesh(rodGeo, goldMat);
+        rod.position.set(Math.cos(ang) * 0.35, 0, Math.sin(ang) * 0.35);
+        hg.add(rod);
+      }
+
+      // Translucent cyan glass bulbs (depthWrite: false so zero flicker!)
+      const glassMat = new THREE.MeshBasicMaterial({
+        color: "#7DD3FC",
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+        fog: false
+      });
+      const topGlass = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.52, 16), glassMat);
+      topGlass.rotation.x = Math.PI;
+      topGlass.position.y = 0.26;
+      const botGlass = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.52, 16), glassMat);
+      botGlass.position.y = -0.26;
+      hg.add(topGlass, botGlass);
+
+      // Bright opaque golden sand inside both bulbs
+      const sandMat = matStd("#FDE047", 0.35, 0.15, { emissive: "#F59E0B", emissiveIntensity: 0.55 });
+      const topSand = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.30, 14), sandMat);
+      topSand.rotation.x = Math.PI;
+      topSand.position.y = 0.20;
+      const botSand = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.26, 14), sandMat);
+      botSand.position.y = -0.37;
+      const sandStream = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.32, 8), sandMat);
+      sandStream.position.y = -0.10;
+      hg.add(topSand, botSand, sandStream);
+
+      hg.rotation.z = 0.22;
+      hg.visible = false;
+      return hg;
+    }
+
     const puPool = [];
     const puRimGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.12, 28);
     puRimGeo.rotateX(Math.PI * 0.5);
@@ -5453,10 +5666,11 @@
         new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false })
       );
       disc.position.z = 0.068;
-      g.add(ring, rim, disc);
+      const hourglass = createHourglassMesh3D();
+      g.add(ring, rim, disc, hourglass);
       g.visible = false;
       scene.add(g);
-      puPool.push({ g, ring, rim, disc });
+      puPool.push({ g, ring, rim, disc, hourglass });
     }
 
     // --- 3D CONFETTI & SPARKLE PARTICLES ---
@@ -5684,23 +5898,12 @@
     function syncGateTextures(gate, selectedLane) {
       if (!gate) {
         gateGroup.visible = false;
-        bossGroup.visible = false;
         return;
       }
       gateGroup.visible = true;
       const isBoss = gate.gateType === "boss";
       const isBonus = gate.gateType === "bonus";
       const isRevenge = gate.gateType === "revenge";
-      bossGroup.visible = isBoss && !(gate.resolved && gate.outcome === "correct" && (gate.bossHp || 0) <= 0);
-      if (isBoss) {
-        const hpLeft = Math.max(0, gate.bossHp || 0);
-        bossHpOrbs.forEach((entry, idx) => {
-          const alive = idx < hpLeft;
-          entry.orb.visible = true;
-          entry.mat.color.set(alive ? "#EF4444" : "#334155");
-          entry.orb.scale.setScalar(alive ? 1.0 : 0.45);
-        });
-      }
 
       const isNewGate = activeGateObj !== gate;
       activeGateObj = gate;
@@ -5786,7 +5989,16 @@
     }
 
     function renderFrame(state) {
-      const { dt, speed, theme, runner, avatarId, eq, fastMode, petId = "dragon", petStage = 0, bossHitTimer = 0 } = state;
+      const {
+        dt, speed, theme, runner, avatarId, eq, fastMode,
+        petId = "dragon", petStage = 0,
+        bossHitTimer = 0,
+        bossAttackTimer = 0,
+        bossAttackDuration = 0.78,
+        bossAttackLane = 1,
+        bossDefeatTimer = 0,
+        slowMoTimer = 0
+      } = state;
 
       syncTheme(theme, runner.turboTimer > 0);
       syncRunnerModel(avatarId, eq, runner.turboTimer > 0);
@@ -5885,10 +6097,13 @@
           turbo: runner.turboTimer > 0,
           hasShield: runner.hasShield,
           hasMagnet: runner.magnetTimer > 0,
+          hasSlowMo: slowMoTimer > 0,
           bonkTimer: runner.bonkTimer || 0,
           bonkDuration: 1.25,
           fallTimer: runner.fallTimer || 0,
           cheerTimer: runner.cheerTimer || 0,
+          bossAttackTimer,
+          bossAttackDuration,
           cardCelebrateTimer: celTimer,
           cardCelebrateElapsed: celElapsed
         });
@@ -5918,27 +6133,150 @@
         petHolder.visible = false;
       }
 
-      // Hovering Math Boss & Hero Energy Strike Laser!
+      // Detached Hovering Math Boss + Hero Jump-Throw Gate-Electricity Lightning Strike!
+      const isBossEncounter = Boolean(
+        runner.bossActive ||
+        bossDefeatTimer > 0 ||
+        bossAttackTimer > 0 ||
+        (runner.gate && runner.gate.gateType === "boss")
+      );
+      bossGroup.visible = isBossEncounter;
+
+      // Track fresh boss-attack trigger to fire impact burst exactly once on arrival
+      if (bossAttackTimer > 0 && !lastBossAttackActive) {
+        bossImpactBurstFired = false;
+      }
+      lastBossAttackActive = bossAttackTimer > 0;
+
+      // Position Boss prominently ahead down the track (clamped at z <= -13.5 so it NEVER flies behind the camera!)
+      let bossBaseZ = -14.0;
+      if (runner.gate && runner.gate.gateType === "boss" && !runner.gate.resolved) {
+        bossBaseZ = Math.min(-14.0, mapZ(runner.gate.z) - 2.6);
+      }
+      const nearFactor = Math.max(0, Math.min(1, (-bossBaseZ - 14.0) / 30.0));
+      let bossX = Math.sin(runner.runCycle * 0.42) * 0.55;
+      let bossY = (4.65 + nearFactor * 1.45) + Math.sin(runner.runCycle * 1.1) * 0.25;
+      let bossZ = bossBaseZ;
+      let bossScale = 1.0;
+
+      // Update floating 3D HP orbs above Boss (drop orb on the exact instant the lightning hits!)
       if (bossGroup.visible) {
-        bossGroup.position.y = 6.15 + Math.sin(runner.runCycle * 1.1) * 0.25;
-        bossGroup.rotation.y = Math.sin(runner.runCycle * 0.55) * 0.22;
+        const atkP = bossAttackTimer > 0 ? Math.min(1, Math.max(0, (bossAttackDuration - bossAttackTimer) / bossAttackDuration)) : 1;
+        const hpLeft = (bossAttackTimer > 0 && atkP < 0.54)
+          ? Math.min(3, (runner.bossHp || 0) + 1)
+          : Math.max(0, runner.bossHp || 0);
         bossHpOrbs.forEach((entry, idx) => {
+          const alive = idx < hpLeft;
+          entry.orb.visible = true;
+          entry.mat.color.set(alive ? "#EF4444" : "#334155");
+          entry.orb.scale.setScalar(alive ? 1.0 : 0.42);
           entry.orb.rotation.y += dt * 3.0;
-          entry.orb.position.y = 1.55 + Math.sin(runner.runCycle * 1.6 + idx * 1.2) * 0.10;
+          entry.orb.position.y = 1.58 + Math.sin(runner.runCycle * 1.6 + idx * 1.2) * 0.10;
         });
       }
-      if (bossHitTimer > 0 && runner.gate) {
-        bossLaser.visible = true;
-        const startPos = new THREE.Vector3(laneWorldX, 1.45 + hopY, -0.4);
-        const endPos = new THREE.Vector3(0, 6.1, mapZ(runner.gate.z) - 1.2);
-        const mid = startPos.clone().lerp(endPos, 0.5);
-        const len = startPos.distanceTo(endPos);
-        bossLaser.position.copy(mid);
-        bossLaser.scale.set(1.2, Math.max(1, len), 1.2);
-        bossLaser.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), endPos.clone().sub(startPos).normalize());
-        bossLaserMat.opacity = Math.min(0.95, bossHitTimer * 2.2);
-      } else {
-        bossLaser.visible = false;
+
+      // Reset all attack FX before applying current attack phase
+      gateArcL.visible = false;
+      gateArcR.visible = false;
+      heroChargeGroup.visible = false;
+      bossBoltGroup.visible = false;
+      bossTrailBeam.visible = false;
+      bossTrailCore.visible = false;
+      bossImpactGroup.visible = false;
+      bossBodyMat.emissive.set("#4C1D95");
+      bossBodyMat.emissiveIntensity = 0.42;
+
+      if (bossAttackTimer > 0 && isBossEncounter) {
+        const p = Math.min(1, Math.max(0, (bossAttackDuration - bossAttackTimer) / bossAttackDuration));
+        const jumpH = Math.sin(Math.min(1, p / 0.88) * Math.PI) * 1.05;
+        const startLaneX = (bossAttackLane - 1) * 2.55;
+        const handPos = new THREE.Vector3(laneWorldX, 2.25 + jumpH, -0.45);
+        const bossCenter = new THREE.Vector3(bossX, bossY, bossZ);
+
+        if (p < 0.32) {
+          // PHASE 1 (0.00 -> 0.32): Gate electricity crackles from passed gate pylons into jumping hero's hands!
+          const gateZWorld = runner.gate ? Math.max(-2.5, Math.min(2.2, mapZ(runner.gate.z))) : -0.6;
+          const pylonLPos = new THREE.Vector3(startLaneX - 1.12, 2.75, gateZWorld);
+          const pylonRPos = new THREE.Vector3(startLaneX + 1.12, 2.75, gateZWorld);
+          orientBeam(gateArcL, pylonLPos, handPos, 0.085);
+          orientBeam(gateArcR, pylonRPos, handPos, 0.085);
+          gateArcMat.opacity = 0.72 + Math.sin(p * 75) * 0.24;
+
+          heroChargeGroup.visible = true;
+          heroChargeGroup.position.copy(handPos);
+          const chScale = 0.45 + (p / 0.32) * 0.95;
+          heroChargeGroup.scale.setScalar(chScale);
+          heroChargeGroup.rotation.y += dt * 16;
+          heroChargeGroup.rotation.z += dt * 12;
+        }
+
+        if (p >= 0.22 && p <= 0.60) {
+          // PHASE 2 (0.22 -> 0.60): Hero hurls a crackling 3D electric bolt straight into the Boss!
+          const u = Math.min(1, Math.max(0, (p - 0.22) / 0.36));
+          const launchOrigin = new THREE.Vector3(laneWorldX, 2.35 + jumpH, -0.55);
+          const boltPos = new THREE.Vector3().lerpVectors(launchOrigin, bossCenter, u);
+          // Slight heroic upward arc so the flying electric sphere reads clearly across the sky!
+          boltPos.y += Math.sin(u * Math.PI) * 0.95;
+
+          bossBoltGroup.visible = true;
+          bossBoltGroup.position.copy(boltPos);
+          bossBoltGroup.rotation.z += dt * 22;
+          bossBoltGroup.rotation.y += dt * 14;
+          const bPulse = 1.0 + Math.sin(p * 65) * 0.16;
+          bossBoltGroup.scale.setScalar(bPulse);
+
+          // Crackling dual-layer lightning trail from hero/tail to the flying bolt!
+          const tailU = Math.max(0, u - 0.55);
+          const tailPos = new THREE.Vector3().lerpVectors(launchOrigin, bossCenter, tailU);
+          tailPos.y += Math.sin(tailU * Math.PI) * 0.95;
+          orientBeam(bossTrailBeam, tailPos, boltPos, 0.19);
+          orientBeam(bossTrailCore, tailPos, boltPos, 0.085);
+        }
+
+        if (p >= 0.54) {
+          // PHASE 3 (0.54 -> 1.00): ELECTRIC IMPACT! Shockwave + 3D sparks + Boss violent recoil & flash!
+          const imp = Math.min(1, (p - 0.54) / 0.46);
+          if (!bossImpactBurstFired) {
+            bossImpactBurstFired = true;
+            spawnBurst3D(bossX, bossY, bossZ, 38);
+          }
+          bossX += Math.sin(imp * 52) * 0.65 * (1 - imp);
+          bossY += Math.sin(imp * Math.PI) * 0.55;
+          bossZ -= Math.sin(imp * Math.PI) * 1.85;
+
+          // Bright electric cyan/yellow hit flash on Boss!
+          bossBodyMat.emissive.set(Math.floor(imp * 18) % 2 === 0 ? "#38BDF8" : "#FACC15");
+          bossBodyMat.emissiveIntensity = 1.65 * (1 - imp * 0.5);
+
+          bossImpactGroup.visible = true;
+          bossImpactGroup.position.set(bossX, bossY, bossZ + 0.4);
+          bossImpactGroup.scale.setScalar(0.65 + imp * 2.55);
+          bossImpactGroup.rotation.z += dt * 10;
+          bossImpactRingMat.opacity = Math.max(0, (1 - imp) * 0.95);
+          bossImpactRing2Mat.opacity = Math.max(0, (1 - imp) * 0.95);
+        }
+      }
+
+      // Final Lethal Hit Defeat Spin & Shrink Explosion (after the lightning lands!)
+      if (bossDefeatTimer > 0 && !runner.bossActive) {
+        const defeatProg = Math.min(1, Math.max(0, (0.92 - bossDefeatTimer) / 0.92));
+        if (defeatProg > 0.48) {
+          const shrinkP = (defeatProg - 0.48) / 0.52;
+          bossScale = Math.max(0.02, 1.0 - shrinkP * shrinkP);
+          bossGroup.rotation.y += dt * 18;
+          bossGroup.rotation.z = Math.sin(shrinkP * 24) * 0.45;
+          bossBodyMat.emissive.set("#FACC15");
+          bossBodyMat.emissiveIntensity = 1.9;
+        }
+      }
+
+      if (bossGroup.visible) {
+        bossGroup.position.set(bossX, bossY, bossZ);
+        bossGroup.scale.setScalar(bossScale);
+        if (!(bossDefeatTimer > 0 && !runner.bossActive && bossDefeatTimer < 0.48)) {
+          bossGroup.rotation.y = Math.sin(runner.runCycle * 0.55) * 0.24;
+          bossGroup.rotation.z = 0;
+        }
       }
 
       // Update Camera-Facing Multi-Card 3D Reveal Stage above character's head!
@@ -6011,7 +6349,7 @@
         }
       }
 
-      // Update 3D Power-Ups (upright shield & magnet badges facing camera cleanly!)
+      // Update 3D Power-Ups (3D spinning Hourglass + upright Magnet & Shield badges!)
       for (let i = 0; i < puPool.length; i++) {
         const slot = puPool[i];
         const pu = runner.powerups[i];
@@ -6021,14 +6359,28 @@
           slot.ring.rotation.z = runner.runCycle * 0.7;
           slot.ring.rotation.y = Math.sin(runner.runCycle * 0.45) * 0.25;
           slot.ring.rotation.x = 0;
-          const col = pu.type === "magnet" ? "#F59E0B" : "#06B6D4";
-          slot.ring.material.color.set(col);
-          slot.ring.material.emissive.set(col);
-          slot.rim.material.color.set(col);
-          const tex = TexForge.makePowerUpIconTexture(pu.type === "magnet" ? "🧲" : "🛡️", col);
-          if (slot.disc.material.map !== tex) {
-            slot.disc.material.map = tex;
-            slot.disc.material.needsUpdate = true;
+          if (pu.type === "hourglass") {
+            const col = "#38BDF8";
+            slot.ring.material.color.set(col);
+            slot.ring.material.emissive.set("#0284C7");
+            slot.rim.visible = false;
+            slot.disc.visible = false;
+            slot.hourglass.visible = true;
+            slot.hourglass.rotation.y = runner.runCycle * 0.55;
+            slot.hourglass.rotation.z = 0.22 + Math.sin(runner.runCycle * 0.4) * 0.08;
+          } else {
+            const col = pu.type === "magnet" ? "#F59E0B" : "#06B6D4";
+            slot.ring.material.color.set(col);
+            slot.ring.material.emissive.set(col);
+            slot.rim.material.color.set(col);
+            slot.rim.visible = true;
+            slot.disc.visible = true;
+            slot.hourglass.visible = false;
+            const tex = TexForge.makePowerUpIconTexture(pu.type === "magnet" ? "🧲" : "🛡️", col);
+            if (slot.disc.material.map !== tex) {
+              slot.disc.material.map = tex;
+              slot.disc.material.needsUpdate = true;
+            }
           }
         } else {
           slot.g.visible = false;

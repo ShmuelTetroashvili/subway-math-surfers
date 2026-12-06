@@ -1770,6 +1770,58 @@
     .pu-tag.turbo { background: linear-gradient(90deg, #EC4899, #8B5CF6); }
     .pu-tag.magnet { background: #D97706; }
     .pu-tag.shield { background: #0891B2; }
+    .pu-tag.slowmo { background: linear-gradient(90deg, #0284C7, #6366F1); }
+
+    /* Dedicated Separate Boss HP Bar (detached from the math equation board!) */
+    .boss-hp-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #4C1D95, #991B1B);
+      border: 2px solid #FACC15;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(153, 27, 27, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .boss-hp-hud.hidden { display: none !important; }
+    .boss-hp-hud.hit {
+      transform: scale(1.03);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 0 2px #38BDF8;
+    }
+    .boss-hp-label {
+      font-size: 0.84rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      color: #FEF08A;
+    }
+    .boss-hp-bar-track {
+      flex: 1;
+      min-width: 60px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+    .boss-hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EF4444, #F97316, #FACC15);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .boss-hp-hearts {
+      font-size: 1.02rem;
+      letter-spacing: 2px;
+      line-height: 1;
+      white-space: nowrap;
+    }
 
     /* Dedicated Canvas Stage (ZERO HTML OVERLAYS ON TOP) */
     .game-canvas-stage {
@@ -1784,6 +1836,24 @@
       border: 2.5px solid #D8CCA8;
       box-shadow: var(--shadow-sm);
       background: #38BDF8;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .game-canvas-stage.slowmo-active {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45), var(--shadow-sm);
+    }
+    .slowmo-vignette {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 4;
+      box-shadow: inset 0 0 44px rgba(56, 189, 248, 0.50);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .game-canvas-stage.slowmo-active .slowmo-vignette {
+      opacity: 1;
     }
 
     .runner-canvas {
@@ -2376,10 +2446,9 @@
     }
     .btn-cheer:hover { background: #FEF3C7; }
     .equation-row.boss-mode {
-      background: linear-gradient(90deg, #991B1B, #DC2626) !important;
-      border-color: #FACC15 !important;
-      color: #FFFFFF !important;
-      box-shadow: 0 0 18px rgba(239, 68, 68, 0.55) !important;
+      background: rgba(255, 250, 245, 0.96) !important;
+      border-color: #DC2626 !important;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.42), 0 6px 18px rgba(15, 23, 42, 0.24) !important;
     }
     .equation-row.bonus-mode {
       background: linear-gradient(90deg, #D97706, #F59E0B) !important;
@@ -4435,12 +4504,18 @@
             <button id="hudHintBtn" class="btn btn-green btn-tool" type="button">💡 רמז</button>
           </div>
         </div>
+        <div id="bossHpHud" class="boss-hp-hud hidden" aria-live="polite">
+          <span class="boss-hp-label">👾 חיים של הבוס</span>
+          <div class="boss-hp-bar-track"><div id="bossHpFill" class="boss-hp-bar-fill"></div></div>
+          <span id="bossHpHearts" class="boss-hp-hearts">❤️❤️❤️</span>
+        </div>
       </div>
 
       <!-- Dedicated Zone 2: Pure 3D Runner Canvas Stage (+ Intuitive Floating Question Pill Above Gates) -->
       <div id="canvasStage" class="game-canvas-stage">
         <canvas id="runnerCanvas" class="runner-canvas"></canvas>
         <div id="worldFlashOverlay" class="world-flash-overlay"></div>
+        <div class="slowmo-vignette" aria-hidden="true"></div>
         <div id="equationRow" class="equation-row">
           <span id="equationText" class="equation-text"><span class="math-ltr" dir="ltr">3 × 4 = ?</span></span>
           <div id="powerupInlineRow" class="powerup-inline-row hidden"></div>
@@ -4889,9 +4964,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=5.0.1"></script>
-  <script src="libs/engine3d.js?v=5.0.1"></script>
-  <script src="libs/cloud.js?v=5.0.1"></script>
+  <script src="libs/three.min.js?v=5.1.0"></script>
+  <script src="libs/engine3d.js?v=5.1.0"></script>
+  <script src="libs/cloud.js?v=5.1.0"></script>
   <script>
     (() => {
       "use strict";
@@ -6626,6 +6701,20 @@
         } else if (type === "powerup" || type === "hint") {
           playTone(660, 0.00, 0.08, "triangle", 0.13);
           playTone(990, 0.07, 0.14, "triangle", 0.14);
+        } else if (type === "slowmo") {
+          // Crystalline Hourglass time-slow chime
+          playTone(987.77, 0.00, 0.11, "sine", 0.14);
+          playTone(783.99, 0.08, 0.12, "sine", 0.13);
+          playTone(659.25, 0.16, 0.16, "triangle", 0.13);
+          playTone(523.25, 0.25, 0.22, "sine", 0.12);
+        } else if (type === "boss_zap") {
+          // Electric charge-up -> lightning throw -> thunderous zap into Boss!
+          playTone(420, 0.00, 0.08, "sawtooth", 0.10);
+          playTone(680, 0.07, 0.09, "triangle", 0.13);
+          playTone(1040, 0.15, 0.10, "sawtooth", 0.12);
+          playTone(880, 0.24, 0.08, "square", 0.10);
+          playTone(1320, 0.31, 0.14, "triangle", 0.16);
+          playTone(220, 0.34, 0.20, "sawtooth", 0.14);
         } else if (type === "buy" || type === "gameover") {
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, i * 0.09, 0.16, "triangle", 0.16));
         } else if (type === "click") {
@@ -7997,6 +8086,9 @@
         equationRow: document.getElementById("equationRow"),
         equationText: document.getElementById("equationText"),
         powerupInlineRow: document.getElementById("powerupInlineRow"),
+        bossHpHud: document.getElementById("bossHpHud"),
+        bossHpFill: document.getElementById("bossHpFill"),
+        bossHpHearts: document.getElementById("bossHpHearts"),
         canvasStage: document.getElementById("canvasStage"),
         runnerCanvas: document.getElementById("runnerCanvas"),
         worldFlashOverlay: document.getElementById("worldFlashOverlay"),
@@ -11119,6 +11211,10 @@
         bossActive: false,
         bossHp: 0,
         bossHitTimer: 0,
+        bossAttackTimer: 0,
+        bossAttackDuration: 0.78,
+        bossAttackLane: 1,
+        bossDefeatTimer: 0,
         rivalTarget: null,
         rivalPassed: false,
 
@@ -11129,6 +11225,7 @@
 
         turboTimer: 0,
         magnetTimer: 0,
+        slowMoTimer: 0,
         hasShield: false,
 
         currentQ: { n1: 2, n2: 3, ans: 6, choices: [4, 6, 8] },
@@ -11220,6 +11317,10 @@
           this.bonkTimer = 0;
           this.cheerTimer = 0;
           this.bossHitTimer = 0;
+          this.bossAttackTimer = 0;
+          this.bossAttackDuration = 0.78;
+          this.bossAttackLane = 1;
+          this.bossDefeatTimer = 0;
           this.bossActive = false;
           this.bossHp = 0;
           this.fallTimer = 0;
@@ -11299,7 +11400,10 @@
 
           this.turboTimer = 0;
           this.magnetTimer = 0;
+          this.slowMoTimer = 0;
           this.hasShield = this.runAvatar === "astronaut";
+          if (els.canvasStage) els.canvasStage.classList.remove("slowmo-active");
+          if (els.bossHpHud) els.bossHpHud.classList.add("hidden");
 
           this.coins = [];
           this.powerups = [];
@@ -11377,8 +11481,13 @@
           this.bonkTimer = 0;
           this.cheerTimer = 0;
           this.bossHitTimer = 0;
+          this.bossAttackTimer = 0;
+          this.bossDefeatTimer = 0;
           this.bossActive = false;
           this.bossHp = 0;
+          this.slowMoTimer = 0;
+          if (els.canvasStage) els.canvasStage.classList.remove("slowmo-active");
+          if (els.bossHpHud) els.bossHpHud.classList.add("hidden");
           this.fallTimer = 0;
           this.cardCelebrateTimer = 0;
           this.cardCelebrateElapsed = 0;
@@ -11669,7 +11778,8 @@
           els.equationRow.classList.remove("boss-mode", "bonus-mode", "revenge-mode");
           if (gateType === "boss") {
             els.equationRow.classList.add("boss-mode");
-            setEquationDisplay(`👾 בוס (${"❤️".repeat(Math.max(1, this.bossHp))}):`, `${q.expr} = ?`);
+            // Keep equation board 100% pure math (Boss hearts live cleanly in the separate #bossHpHud bar!)
+            setEquationDisplay("", `${q.expr} = ?`);
           } else if (gateType === "bonus") {
             els.equationRow.classList.add("bonus-mode");
             setEquationDisplay("✨ בונוס +20🪙:", `${q.expr} = ?`);
@@ -11697,13 +11807,19 @@
             if (cz > 18) this.coins.push({ lane: coinLane, z: cz, pullX: null, pullY: null, collected: false });
           }
 
-          // Infinite power-ups (Penguin & Cloud Puppy boost bubble-shield chance!)
+          // Infinite power-ups (Hourglass Slow-Mo, Bubble Shield, Coin Magnet!)
           const activePet = getActiveCompanion(session.profile);
           const shieldBoost = (this.runAvatar === "penguin" ? 0.65 : 0.50) + (activePet && activePet.id === "puppy" ? 0.20 : 0);
-          if (!isFirst && Math.random() < 0.44) {
+          if (!isFirst && Math.random() < 0.48) {
             const other = [0, 1, 2].filter(l => l !== coinLane);
             const pLane = other[Math.floor(Math.random() * other.length)];
-            const pType = this.hasShield ? "magnet" : (Math.random() < shieldBoost ? "shield" : "magnet");
+            const hourglassChance = (gateType === "boss" || this.runMaxNum >= 10) ? 0.36 : 0.30;
+            let pType = "magnet";
+            if (this.slowMoTimer <= 0 && Math.random() < hourglassChance) {
+              pType = "hourglass";
+            } else if (!this.hasShield && Math.random() < shieldBoost) {
+              pType = "shield";
+            }
             this.powerups.push({ lane: pLane, z: gateZ - 54, type: pType, collected: false });
           }
 
@@ -11822,10 +11938,29 @@
 
           const tags = [];
           if (this.turboTimer > 0) tags.push(`<span class="pu-tag turbo">🚀 טורבו ${Math.ceil(this.turboTimer)}ש'</span>`);
+          if (this.slowMoTimer > 0) tags.push(`<span class="pu-tag slowmo">⏳ הילוך איטי ${Math.ceil(this.slowMoTimer)}ש'</span>`);
           if (this.magnetTimer > 0) tags.push(`<span class="pu-tag magnet">🧲 מגנט ${Math.ceil(this.magnetTimer)}ש'</span>`);
           if (this.hasShield) tags.push(`<span class="pu-tag shield">🛡️ מגן</span>`);
           els.powerupInlineRow.innerHTML = tags.join("");
           els.powerupInlineRow.classList.toggle("hidden", tags.length === 0);
+
+          if (els.canvasStage) {
+            els.canvasStage.classList.toggle("slowmo-active", this.slowMoTimer > 0);
+          }
+
+          if (els.bossHpHud) {
+            const showBossBar = this.bossActive || this.bossDefeatTimer > 0;
+            els.bossHpHud.classList.toggle("hidden", !showBossBar);
+            if (showBossBar) {
+              const hp = Math.max(0, Math.min(3, this.bossHp));
+              if (els.bossHpFill) els.bossHpFill.style.width = `${Math.round((hp / 3) * 100)}%`;
+              if (els.bossHpHearts) {
+                els.bossHpHearts.textContent = hp > 0
+                  ? ("❤️".repeat(hp) + "🖤".repeat(3 - hp))
+                  : "💥 הובס!";
+              }
+            }
+          }
         },
 
         loop(ts) {
@@ -11914,7 +12049,8 @@
           const worldBoost = Math.min(6, this.worldStage * this.worldSpeedBonus);
           const scaledBase = Math.min(this.maxSpeed + worldBoost, this.baseSpeed + worldBoost + this.gatesPassed * this.speedStep) * speedCfg.mult;
           const turboMult = this.turboTimer > 0 ? 1.20 : 1;
-          let speed = this.ending ? 0 : (this.waitingAtGate ? 0 : scaledBase * turboMult);
+          const slowMoMult = this.slowMoTimer > 0 ? 0.60 : 1;
+          let speed = this.ending ? 0 : (this.waitingAtGate ? 0 : scaledBase * turboMult * slowMoMult);
 
           // In Calm Mode, smoothly slow down as gate approaches the pause line (z = 27)
           if (isCalm && this.gate && !this.gate.resolved && !this.gate.releasedFromCalm && !this.waitingAtGate && this.gate.z < 46 && this.gate.z > 27) {
@@ -11934,6 +12070,9 @@
           } else if (this.bonkTimer > 0 && !this.ending) {
             // Brief slowdown while rubbing head after a wrong gate bonk
             speed *= 0.38;
+          } else if (this.bossAttackTimer > 0.22 && !this.ending) {
+            // Dramatic cinematic pace while hero leaps and throws gate electricity into the Boss!
+            speed *= 0.55;
           }
 
           this.lastDt = dt;
@@ -11950,6 +12089,10 @@
           if (this.bonkTimer > 0) this.bonkTimer = Math.max(0, this.bonkTimer - dt);
           if (this.cheerTimer > 0) this.cheerTimer = Math.max(0, this.cheerTimer - dt);
           if (this.bossHitTimer > 0) this.bossHitTimer = Math.max(0, this.bossHitTimer - dt);
+          if (this.bossAttackTimer > 0) this.bossAttackTimer = Math.max(0, this.bossAttackTimer - dt);
+          const prevBossDefeat = this.bossDefeatTimer > 0;
+          if (this.bossDefeatTimer > 0) this.bossDefeatTimer = Math.max(0, this.bossDefeatTimer - dt);
+          if (prevBossDefeat && this.bossDefeatTimer <= 0) this.updateHUD();
           if (this.ending && this.fallTimer > 0) this.fallTimer += dt;
           if (this.cardCelebrateTimer > 0) {
             this.cardCelebrateElapsed += dt;
@@ -11962,9 +12105,10 @@
           if (this.shakeTime > 0) this.shakeTime = Math.max(0, this.shakeTime - dt);
           if (this.worldFlash > 0) this.worldFlash = Math.max(0, this.worldFlash - dt * 1.4);
 
-          const prevPuKey = `${Math.ceil(this.turboTimer)}-${Math.ceil(this.magnetTimer)}`;
+          const prevPuKey = `${Math.ceil(this.turboTimer)}-${Math.ceil(this.magnetTimer)}-${Math.ceil(this.slowMoTimer)}`;
           if (this.turboTimer > 0 && !this.waitingAtGate) this.turboTimer = Math.max(0, this.turboTimer - dt);
           if (this.magnetTimer > 0 && !this.waitingAtGate) this.magnetTimer = Math.max(0, this.magnetTimer - dt);
+          if (this.slowMoTimer > 0 && !this.waitingAtGate) this.slowMoTimer = Math.max(0, this.slowMoTimer - dt);
 
           this.runCycle += dt * (this.waitingAtGate || this.ending ? 5.8 : (11.5 + speed * 0.16));
           this.trackOffset = (this.trackOffset + speed * dt) % 14;
@@ -12039,6 +12183,11 @@
                 trackFeature("magnetsCollected", 1);
                 playSFX("powerup");
                 this.addSkyPopup("🧲 מגנט מטבעות!", "#D97706");
+              } else if (pu.type === "hourglass") {
+                this.slowMoTimer = 8.5;
+                trackFeature("hourglassesCollected", 1);
+                playSFX("slowmo");
+                this.addSkyPopup("⏳ שעון חול! הילוך איטי!", "#0284C7");
               } else {
                 this.hasShield = true;
                 trackFeature("shieldsCollected", 1);
@@ -12092,7 +12241,7 @@
             }
           }
 
-          const curPuKey = `${Math.ceil(this.turboTimer)}-${Math.ceil(this.magnetTimer)}`;
+          const curPuKey = `${Math.ceil(this.turboTimer)}-${Math.ceil(this.magnetTimer)}-${Math.ceil(this.slowMoTimer)}`;
           if (curPuKey !== prevPuKey) this.updateHUD();
         },
 
@@ -12149,11 +12298,22 @@
             // Boss Encounter / Revenge Gate / Golden Bonus Gate resolution!
             let specBanner = "";
             if (gate.gateType === "boss") {
-              this.bossHitTimer = 0.58;
+              this.bossAttackDuration = 0.78;
+              this.bossAttackTimer = 0.78;
+              this.bossAttackLane = this.lane;
+              this.bossHitTimer = 0.82;
               this.bossHp = Math.max(0, this.bossHp - 1);
               gate.bossHp = this.bossHp;
+              playSFX("boss_zap");
+              if (els.bossHpHud) {
+                els.bossHpHud.classList.remove("hit");
+                void els.bossHpHud.offsetWidth;
+                els.bossHpHud.classList.add("hit");
+                setTimeout(() => { if (els.bossHpHud) els.bossHpHud.classList.remove("hit"); }, 420);
+              }
               if (this.bossHp === 0) {
                 this.bossActive = false;
+                this.bossDefeatTimer = 0.92;
                 session.profile.bossesDefeated = (session.profile.bossesDefeated || 0) + 1;
                 const bossCoins = 45 + (this.runAvatar === "dragon" ? 20 : 0) + (activePetPerk && activePetPerk.id === "slime" ? 20 : 0);
                 bonusCoins += bossCoins;
@@ -12416,7 +12576,12 @@
               fastMode: (session.profile.preferredSpeed || "normal") === "fast",
               petId: petInfo.petId,
               petStage: petInfo.stage,
-              bossHitTimer: this.bossHitTimer || 0
+              bossHitTimer: this.bossHitTimer || 0,
+              bossAttackTimer: this.bossAttackTimer || 0,
+              bossAttackDuration: this.bossAttackDuration || 0.78,
+              bossAttackLane: this.bossAttackLane ?? 1,
+              bossDefeatTimer: this.bossDefeatTimer || 0,
+              slowMoTimer: this.slowMoTimer || 0
             });
             return;
           }
@@ -13342,8 +13507,8 @@
           const x = p.x;
           const y = p.y - 28 * p.scale + bob;
           const r = Math.max(9.5, 22 * p.scale);
-          const col = pu.type === "magnet" ? "#F59E0B" : "#06B6D4";
-          const icon = pu.type === "magnet" ? "🧲" : "🛡️";
+          const col = pu.type === "magnet" ? "#F59E0B" : (pu.type === "hourglass" ? "#0284C7" : "#06B6D4");
+          const icon = pu.type === "magnet" ? "🧲" : (pu.type === "hourglass" ? "⏳" : "🛡️");
 
           ctx.save();
           ctx.fillStyle = "rgba(0,0,0,0.22)";
