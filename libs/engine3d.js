@@ -2841,118 +2841,122 @@
     // --- 6. ATTACH ALL 28 SOLID SURFACE-FITTED 3D ACCESSORIES ---
     attachFittedAccessories(rig, eq);
 
-    // --- 6B. ATTACH 5-TIER COSMETIC HERO UPGRADE VISUALS & 3D EFFECTS ---
+    // --- 6B. ATTACH 5-TIER COSMETIC HERO UPGRADE VISUALS & FLICKER-FREE 3D EFFECTS ---
     const heroLevel = Math.max(1, Math.min(5, Math.floor(Number(eq && eq.heroLevel) || 1)));
     rig.heroLevel = heroLevel;
     if (heroLevel >= 2) {
       const s = rig.sockets;
       const sigCol = pal.accent || "#FACC15";
       const secCol = pal.shoe || "#38BDF8";
-      const glowMat = (col, emInt = 0.72) => new THREE.MeshStandardMaterial({
+      const solidGlowMat = (col, emInt = 0.78) => new THREE.MeshStandardMaterial({
         color: col,
         emissive: col,
         emissiveIntensity: emInt,
-        roughness: 0.16,
-        metalness: 0.55
+        roughness: 0.18,
+        metalness: 0.58
+      });
+      const softHaloMat = (col, opacity = 0.62) => new THREE.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity,
+        depthWrite: false
       });
 
-      // LEVEL 2+: Glowing Energy Wristbands (or Wing/Flipper Gems) + Speed Anklet Rings
-      const bandMat = glowMat(sigCol, 0.75);
+      // LEVEL 2+: Solid Glowing Energy Wristbands (or Wing/Flipper Gems) + Speed Anklet Rings
+      const bandMat = solidGlowMat(sigCol, 0.75);
       if (!rig.isGLB) {
         if (avatarId === "owl" || avatarId === "penguin") {
           [[rig.leftArm, 1], [rig.rightArm, -1]].forEach(([armG, side]) => {
-            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.068, 0), bandMat);
+            const gem = new THREE.Mesh(new THREE.SphereGeometry(0.064, 14, 10), bandMat);
             gem.position.set(-side * 0.08, -0.24, 0.06);
             armG.add(gem);
           });
         } else {
           [[rig.leftArm, 1], [rig.rightArm, -1]].forEach(([armG, side]) => {
-            const wristRing = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.022, 10, 20), bandMat);
+            const wristRing = new THREE.Mesh(new THREE.TorusGeometry(0.104, 0.022, 12, 24), bandMat);
             wristRing.rotation.x = Math.PI * 0.5;
             wristRing.position.set(-side * 0.05, -0.31, 0.01);
             armG.add(wristRing);
           });
         }
         [rig.leftLeg, rig.rightLeg].forEach(legG => {
-          const anklet = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.020, 10, 20), glowMat(secCol, 0.65));
+          const anklet = new THREE.Mesh(new THREE.TorusGeometry(0.122, 0.020, 12, 24), solidGlowMat(secCol, 0.68));
           anklet.rotation.x = Math.PI * 0.5;
           anklet.position.set(0, -0.34, 0.02);
           legG.add(anklet);
         });
       }
 
-      // LEVEL 3+: Sculpted Glowing Shoulder Crest Gems + 6 Orbiting Sparkle Crystals
+      // LEVEL 3+: Smooth Opaque Shoulder Energy Gems + 5 Calm Orbiting Light Pearls (ZERO flicker!)
       if (heroLevel >= 3) {
         if (!rig.isGLB) {
-          const crestMat = glowMat(heroLevel >= 5 ? "#FDE047" : sigCol, 0.85);
+          const crestMat = solidGlowMat(heroLevel >= 5 ? "#FDE047" : sigCol, 0.82);
           [-1, 1].forEach(side => {
-            const pad = new THREE.Mesh(new THREE.OctahedronGeometry(0.066, 0), crestMat);
-            pad.scale.set(1.15, 0.72, 1.0);
+            const pad = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 10), crestMat);
+            pad.scale.set(1.18, 0.72, 1.0);
             pad.position.set(side * (s.torsoHalfW + 0.05), s.shoulderY + 0.05, 0.02);
             rig.torso.add(pad);
           });
         }
         const spkGroup = new THREE.Group();
         spkGroup.userData.excludeFromBounds = true;
-        const spkR = Math.max(0.76, (s.torsoHalfW || 0.36) + 0.40);
+        const spkR = Math.max(0.86, (s.torsoHalfW || 0.36) + 0.46);
         const spkCols = heroLevel >= 5
-          ? ["#FDE047", "#F472B6", "#38BDF8", "#A855F7", "#34D399", "#FACC15"]
-          : [sigCol, "#FFFFFF", secCol, sigCol, "#FFFFFF", secCol];
-        const spkGeo = new THREE.OctahedronGeometry(0.062, 0);
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const m = new THREE.Mesh(spkGeo, new THREE.MeshBasicMaterial({ color: spkCols[i % spkCols.length], transparent: true, opacity: 0.92 }));
-          m.position.set(Math.cos(a) * spkR, 0.58 + (i % 3) * 0.42, Math.sin(a) * spkR);
-          m.userData = { baseY: m.position.y, phase: i * 1.05, angle: a, radius: spkR };
+          ? ["#FDE047", "#F472B6", "#38BDF8", "#A855F7", "#34D399"]
+          : [sigCol, "#FEF9C3", secCol, sigCol, "#FEF9C3"];
+        const spkGeo = new THREE.SphereGeometry(0.054, 14, 10);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          const m = new THREE.Mesh(spkGeo, solidGlowMat(spkCols[i % spkCols.length], 0.92));
+          m.position.set(Math.cos(a) * spkR, 0.64 + (i % 3) * 0.38, Math.sin(a) * spkR);
+          m.userData = { baseY: m.position.y, phase: i * 1.25 };
           spkGroup.add(m);
         }
         root.add(spkGroup);
         rig.upgradeSparkles = spkGroup;
       }
 
-      // LEVEL 4+: Counter-Rotating Holographic Ground Rings + 3D Running Energy Trail
+      // LEVEL 4+: Lifted Flicker-Free Hover Halo Ring + Silky 3D Running Slipstream Trail
       if (heroLevel >= 4) {
         const floorG = new THREE.Group();
         floorG.userData.excludeFromBounds = true;
-        const innerRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.72, 0.024, 10, 36),
-          new THREE.MeshBasicMaterial({ color: heroLevel >= 5 ? "#FACC15" : sigCol, transparent: true, opacity: 0.82 })
-        );
-        innerRing.rotation.x = Math.PI * 0.5;
         const outerRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.92, 0.016, 10, 40),
-          new THREE.MeshBasicMaterial({ color: heroLevel >= 5 ? "#EC4899" : secCol, transparent: true, opacity: 0.65 })
+          new THREE.TorusGeometry(0.84, 0.022, 12, 42),
+          softHaloMat(heroLevel >= 5 ? "#FACC15" : sigCol, 0.70)
         );
         outerRing.rotation.x = Math.PI * 0.5;
+        outerRing.renderOrder = 4;
         const outerWrap = new THREE.Group();
         outerWrap.add(outerRing);
+        const pearlGeo = new THREE.SphereGeometry(0.046, 12, 10);
+        const pearlMat = solidGlowMat(heroLevel >= 5 ? "#FEF08A" : secCol, 0.95);
         for (let k = 0; k < 4; k++) {
           const ka = (k / 4) * Math.PI * 2;
-          const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), new THREE.MeshBasicMaterial({ color: "#FEF08A" }));
-          pearl.position.set(Math.cos(ka) * 0.92, 0, Math.sin(ka) * 0.92);
+          const pearl = new THREE.Mesh(pearlGeo, pearlMat);
+          pearl.position.set(Math.cos(ka) * 0.84, 0, Math.sin(ka) * 0.84);
           outerWrap.add(pearl);
         }
-        floorG.add(innerRing, outerWrap);
-        floorG.userData = { innerRing, outerWrap };
-        floorG.position.set(0, 0.05, 0);
+        floorG.add(outerWrap);
+        floorG.userData = { outerWrap };
+        // Lifted cleanly above ground/podium shadow plane to eliminate Z-fighting completely!
+        floorG.position.set(0, 0.16, 0);
         root.add(floorG);
         rig.upgradeFloorRings = floorG;
 
-        // 3D Energy Running Trail (animated behind runner in-game!)
+        // Smooth Tapered 3D Running Energy Stream (depthWrite: false -> zero flicker!)
         const trailG = new THREE.Group();
         trailG.userData.excludeFromBounds = true;
-        const trailCount = heroLevel >= 5 ? 7 : 5;
+        const trailCount = heroLevel >= 5 ? 6 : 5;
         const trailNodes = [];
         for (let ti = 0; ti < trailCount; ti++) {
           const frac = ti / Math.max(1, trailCount - 1);
           const col = heroLevel >= 5
             ? (ti % 2 === 0 ? "#FACC15" : (ti % 3 === 0 ? "#EC4899" : "#38BDF8"))
             : (ti % 2 === 0 ? sigCol : secCol);
-          const geom = heroLevel >= 5
-            ? new THREE.OctahedronGeometry(0.11 * (1 - frac * 0.52), 0)
-            : new THREE.SphereGeometry(0.10 * (1 - frac * 0.52), 10, 8);
-          const orb = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.85 * (1 - frac * 0.68) }));
-          orb.position.set(0, 0.72 + Math.sin(ti) * 0.14, -0.58 - ti * 0.28);
+          const geom = new THREE.SphereGeometry(0.105 * (1 - frac * 0.54), 14, 10);
+          const orb = new THREE.Mesh(geom, softHaloMat(col, 0.72 * (1 - frac * 0.65)));
+          orb.renderOrder = 3;
+          orb.position.set(0, 0.76, -0.60 - ti * 0.30);
           orb.userData = { idx: ti, baseZ: orb.position.z };
           trailG.add(orb);
           trailNodes.push(orb);
@@ -2963,23 +2967,23 @@
         rig.upgradeTrailGroup = trailG;
       }
 
-      // LEVEL 5: Floating Cosmic Master Starlight Halo (high above hats) + Royal Diagonal Cosmic Ribbon
+      // LEVEL 5: Solid Golden Starlight Master Halo + Single Clean Cosmic Orbit Ribbon
       if (heroLevel >= 5) {
         const crownG = new THREE.Group();
         crownG.userData.excludeFromBounds = true;
         const haloRing = new THREE.Mesh(
-          new THREE.TorusGeometry(0.56, 0.022, 10, 36),
-          new THREE.MeshBasicMaterial({ color: "#FDE047", transparent: true, opacity: 0.90 })
+          new THREE.TorusGeometry(0.50, 0.022, 12, 36),
+          solidGlowMat("#FACC15", 0.82)
         );
         haloRing.rotation.x = Math.PI * 0.5;
         crownG.add(haloRing);
-        const masterStarGeo = new THREE.OctahedronGeometry(0.088, 0);
-        const masterStarMat = glowMat("#FACC15", 0.95);
+        const masterGemGeo = new THREE.SphereGeometry(0.064, 14, 10);
+        const masterGemMat = solidGlowMat("#FEF08A", 0.96);
         for (let si = 0; si < 5; si++) {
           const sa = (si / 5) * Math.PI * 2;
-          const star = new THREE.Mesh(masterStarGeo, masterStarMat);
-          star.position.set(Math.cos(sa) * 0.56, 0.05, Math.sin(sa) * 0.56);
-          crownG.add(star);
+          const gem = new THREE.Mesh(masterGemGeo, masterGemMat);
+          gem.position.set(Math.cos(sa) * 0.50, 0.04, Math.sin(sa) * 0.50);
+          crownG.add(gem);
         }
         crownG.position.set(0, (s.totalHeight || 2.0) + 0.24, 0);
         root.add(crownG);
@@ -2989,18 +2993,13 @@
         ribG.userData.excludeFromBounds = true;
         const ribR = Math.max(1.06, (s.torsoHalfW || 0.36) + 0.66);
         const rib1 = new THREE.Mesh(
-          new THREE.TorusGeometry(ribR, 0.020, 10, 40),
-          new THREE.MeshBasicMaterial({ color: "#FACC15", transparent: true, opacity: 0.62 })
+          new THREE.TorusGeometry(ribR, 0.018, 12, 42),
+          softHaloMat("#FACC15", 0.50)
         );
-        rib1.rotation.x = 0.72;
-        const rib2 = new THREE.Mesh(
-          new THREE.TorusGeometry(ribR * 0.94, 0.018, 10, 36),
-          new THREE.MeshBasicMaterial({ color: "#EC4899", transparent: true, opacity: 0.54 })
-        );
-        rib2.rotation.x = -0.72;
-        rib2.rotation.y = 0.8;
-        ribG.add(rib1, rib2);
-        ribG.position.set(0, (s.totalHeight || 2.0) * 0.52, 0);
+        rib1.rotation.x = 0.68;
+        rib1.renderOrder = 5;
+        ribG.add(rib1);
+        ribG.position.set(0, (s.totalHeight || 2.0) * 0.54, 0);
         root.add(ribG);
         rig.upgradeMasterRibbon = ribG;
       }
@@ -3170,27 +3169,24 @@
       rig.auraGroup.rotation.z = Math.sin(t * 1.2) * 0.15;
     }
     if (rig.upgradeSparkles) {
-      rig.upgradeSparkles.rotation.y += dt * 1.25;
+      rig.upgradeSparkles.rotation.y += dt * 0.72;
       for (const m of rig.upgradeSparkles.children) {
-        m.position.y = m.userData.baseY + Math.sin(t * 2.8 + m.userData.phase) * 0.12;
-        m.rotation.y += dt * 3.0;
-        m.rotation.x += dt * 1.6;
+        m.position.y = m.userData.baseY + Math.sin(t * 1.9 + m.userData.phase) * 0.08;
       }
     }
     if (rig.upgradeFloorRings) {
       const hasBoardNow = rig.hasBoard || Boolean(opts.turbo);
-      rig.upgradeFloorRings.position.y = (hasBoardNow ? (rig.boardLift || 0.20) : 0) + 0.05;
-      if (rig.upgradeFloorRings.userData.innerRing) rig.upgradeFloorRings.userData.innerRing.rotation.z += dt * 1.6;
-      if (rig.upgradeFloorRings.userData.outerWrap) rig.upgradeFloorRings.userData.outerWrap.rotation.y -= dt * 1.1;
+      rig.upgradeFloorRings.position.y = (hasBoardNow ? (rig.boardLift || 0.20) : 0) + 0.16;
+      if (rig.upgradeFloorRings.userData.outerWrap) rig.upgradeFloorRings.userData.outerWrap.rotation.y += dt * 0.68;
     }
     if (rig.upgradeMasterCrown) {
-      rig.upgradeMasterCrown.rotation.y += dt * 1.8;
+      rig.upgradeMasterCrown.rotation.y += dt * 0.82;
       const baseCrownY = (rig.sockets && rig.sockets.totalHeight ? rig.sockets.totalHeight : 2.0) + 0.24;
-      rig.upgradeMasterCrown.position.y = baseCrownY + Math.sin(t * 2.6) * 0.05;
+      rig.upgradeMasterCrown.position.y = baseCrownY + Math.sin(t * 2.0) * 0.035;
     }
     if (rig.upgradeMasterRibbon) {
-      rig.upgradeMasterRibbon.rotation.y -= dt * 1.35;
-      rig.upgradeMasterRibbon.rotation.z = Math.sin(t * 1.5) * 0.18;
+      rig.upgradeMasterRibbon.rotation.y -= dt * 0.58;
+      rig.upgradeMasterRibbon.rotation.z = Math.sin(t * 1.1) * 0.12;
     }
     if (rig.upgradeTrailGroup) {
       const showTrail = running && fallTimer <= 0;
@@ -3198,10 +3194,8 @@
       if (showTrail && rig.upgradeTrailGroup.userData.nodes) {
         for (const orb of rig.upgradeTrailGroup.userData.nodes) {
           const idx = orb.userData.idx || 0;
-          orb.position.x = Math.sin(t * 9.5 - idx * 0.75) * (0.12 + idx * 0.03);
-          orb.position.y = 0.76 + Math.cos(t * 7.0 - idx * 0.65) * 0.18;
-          orb.rotation.y += dt * 5.0;
-          orb.rotation.z += dt * 3.2;
+          orb.position.x = Math.sin(t * 3.8 - idx * 0.55) * (0.05 + idx * 0.015);
+          orb.position.y = 0.76 + Math.cos(t * 3.2 - idx * 0.45) * 0.07;
         }
       }
     }
@@ -3290,26 +3284,46 @@
       } else if (running) {
         const speedNorm = opts.speed ? Math.max(0.65, Math.min(1.65, opts.speed / 19)) : 1.0;
         if (cheerTimer > 0) {
-          g.playAction(clips.cheer || clips.run, { fade: 0.12, timeScale: 1.25 });
+          g.playAction(clips.cheer || clips.idle, { fade: 0.12, timeScale: 1.25 });
           rig.bodyPivot.position.y = baseLift + Math.sin((cheerTimer / 0.58) * Math.PI) * 0.42;
+        } else if (hasBoard) {
+          // Surfing stance on board: planted feet (idle clip), diagonal carving pose & smooth wave bank!
+          g.playAction(clips.idle, { fade: 0.18, timeScale: 0.85 });
+          const carve = Math.sin(t * 0.95) * 0.09;
+          rig.bodyPivot.rotation.y = 0.56;
+          rig.bodyPivot.rotation.z = carve;
+          rig.bodyPivot.rotation.x = 0.10;
+          if (rig.board) {
+            rig.board.rotation.z = carve;
+            rig.board.rotation.x = Math.sin(t * 1.3) * 0.04;
+          }
         } else {
           g.playAction(clips.run || clips.walk, { fade: 0.16, timeScale: (g.cfg.runTimeScale || 1.0) * speedNorm });
         }
       } else {
-        // Studio 360° Showcase: lively idle + rotating personality animations every ~4.6s!
-        const cycleIdx = Math.floor(t / 4.6);
-        const phase = t % 4.6;
-        const tricks = clips.tricks || [];
-        if (phase > 2.65 && phase < 4.35 && tricks.length > 0) {
-          if (cycleIdx !== g.lastTrickCycle) {
-            g.lastTrickCycle = cycleIdx;
-            g.trickIdx = (g.trickIdx + 1) % tricks.length;
+        if (hasBoard) {
+          g.playAction(clips.idle, { fade: 0.24, timeScale: 0.9 });
+          rig.bodyPivot.rotation.y = 0.34;
+          if (rig.board) {
+            rig.board.rotation.z = 0;
+            rig.board.rotation.x = 0;
           }
-          const trickName = tricks[g.trickIdx];
-          g.playAction(trickName, { fade: 0.22, timeScale: 1.0 });
-          if (trickName === "Jump") targetSurprised = 0.45;
         } else {
-          g.playAction(clips.idle, { fade: 0.28, timeScale: 1.0 });
+          // Studio 360° Showcase: lively idle + rotating personality animations every ~4.6s!
+          const cycleIdx = Math.floor(t / 4.6);
+          const phase = t % 4.6;
+          const tricks = clips.tricks || [];
+          if (phase > 2.65 && phase < 4.35 && tricks.length > 0) {
+            if (cycleIdx !== g.lastTrickCycle) {
+              g.lastTrickCycle = cycleIdx;
+              g.trickIdx = (g.trickIdx + 1) % tricks.length;
+            }
+            const trickName = tricks[g.trickIdx];
+            g.playAction(trickName, { fade: 0.22, timeScale: 1.0 });
+            if (trickName === "Jump") targetSurprised = 0.45;
+          } else {
+            g.playAction(clips.idle, { fade: 0.28, timeScale: 1.0 });
+          }
         }
       }
 
@@ -3479,10 +3493,55 @@
     // --- PRIORITY 4: UNIQUE CHARACTER-SPECIFIC RUN & 360° STUDIO IDLE ANIMATIONS (ALL 10!) ---
     else {
       if (rig.dizzyGroup) rig.dizzyGroup.visible = false;
-      if (running) {
-        let bob = hasBoard ? Math.sin(t * 0.7) * 0.08 : Math.abs(Math.sin(t)) * 0.14;
-        let leanX = hasBoard ? 0.12 : 0.20;
-        let stride = hasBoard ? 0.10 : Math.sin(t) * 0.80;
+      if (running && hasBoard) {
+        // AUTHENTIC SURFING STANCE ON BOARD (ALL 10 CHARACTERS!):
+        // Feet stay planted firmly on the deck, sideways surfer stance, arms out for balance, smooth carving bank!
+        const carve = Math.sin(t * 0.95) * 0.095;
+        const armBal = Math.sin(t * 1.25) * 0.14;
+        const cheerHop = cheerTimer > 0 ? Math.sin((cheerTimer / 0.55) * Math.PI) * 0.42 : 0;
+
+        rig.bodyPivot.position.y = baseLift + cheerHop;
+        rig.bodyPivot.rotation.y = 0.58;
+        rig.bodyPivot.rotation.z = carve;
+        rig.torso.rotation.x = 0.14;
+        rig.torso.rotation.y = -0.10;
+
+        // Feet planted solidly onto the board deck (zero walking stride!)
+        rig.leftLeg.rotation.x = 0;
+        rig.rightLeg.rotation.x = 0;
+        rig.leftLeg.rotation.z = -0.15;
+        rig.rightLeg.rotation.z = 0.15;
+
+        // Head faces straight forward down the railway track
+        rig.head.rotation.y = -0.48 + Math.sin(t * 0.6) * 0.06;
+        rig.head.rotation.x = -0.06;
+
+        if (cheerTimer > 0) {
+          const ch = Math.sin((cheerTimer / 0.55) * Math.PI);
+          rig.rightArm.rotation.z = 2.15 * ch + 0.78 * (1 - ch);
+          rig.leftArm.rotation.z = -1.75 * ch - 0.78 * (1 - ch);
+          rig.rightArm.rotation.x = -0.30 * ch;
+          rig.head.rotation.x = -0.18 * ch;
+        } else {
+          // Cool surfer balance arms stretched out gently to both sides
+          rig.leftArm.rotation.z = -0.78 + armBal;
+          rig.rightArm.rotation.z = 0.78 + armBal;
+          rig.leftArm.rotation.x = 0.14;
+          rig.rightArm.rotation.x = -0.14;
+        }
+
+        if (rig.board) {
+          rig.board.rotation.z = carve;
+          rig.board.rotation.x = Math.sin(t * 1.3) * 0.04;
+        }
+      } else if (running) {
+        if (rig.board) {
+          rig.board.rotation.z = 0;
+          rig.board.rotation.x = 0;
+        }
+        let bob = Math.abs(Math.sin(t)) * 0.14;
+        let leanX = 0.20;
+        let stride = Math.sin(t) * 0.80;
         let armSwing = stride * 0.86;
 
         if (id === "fox") {
@@ -3578,7 +3637,22 @@
         rig.rightArm.rotation.x = -Math.sin(t * 2.1) * 0.12;
         rig.head.rotation.y = Math.sin(t * 1.1) * 0.12;
 
-        if (id === "fox") {
+        if (hasBoard) {
+          // Relaxed surfer stance in 360° Studio: feet stay glued to the board deck!
+          rig.bodyPivot.position.y = baseLift;
+          rig.bodyPivot.rotation.y = 0.34;
+          rig.head.rotation.y = -0.26 + Math.sin(t * 1.1) * 0.10;
+          rig.leftLeg.rotation.x = 0;
+          rig.rightLeg.rotation.x = 0;
+          rig.leftLeg.rotation.z = -0.12;
+          rig.rightLeg.rotation.z = 0.12;
+          rig.leftArm.rotation.z = -0.52 + Math.sin(t * 1.6) * 0.08;
+          rig.rightArm.rotation.z = 0.52 - Math.sin(t * 1.6) * 0.08;
+          if (rig.board) {
+            rig.board.rotation.z = Math.sin(t * 1.4) * 0.03;
+            rig.board.rotation.x = 0;
+          }
+        } else if (id === "fox") {
           // Cheeky agile bounce + friendly paw wave & head tilt!
           rig.head.rotation.z = Math.sin(t * 1.8) * 0.10 + trU * 0.22;
           if (inTrick) {

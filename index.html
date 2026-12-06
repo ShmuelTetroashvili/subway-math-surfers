@@ -1737,6 +1737,17 @@
       color: #111827;
       line-height: 1.15;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .equation-text .eq-prefix {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-size: 0.72em;
     }
 
     .powerup-inline-row {
@@ -4431,7 +4442,7 @@
         <canvas id="runnerCanvas" class="runner-canvas"></canvas>
         <div id="worldFlashOverlay" class="world-flash-overlay"></div>
         <div id="equationRow" class="equation-row">
-          <span id="equationText" class="equation-text math-ltr">3 × 4 = ?</span>
+          <span id="equationText" class="equation-text"><span class="math-ltr" dir="ltr">3 × 4 = ?</span></span>
           <div id="powerupInlineRow" class="powerup-inline-row hidden"></div>
         </div>
         <div id="skyBannerOverlay" class="sky-banner-overlay" aria-live="polite"></div>
@@ -4878,9 +4889,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=5.0.0"></script>
-  <script src="libs/engine3d.js?v=5.0.0"></script>
-  <script src="libs/cloud.js?v=5.0.0"></script>
+  <script src="libs/three.min.js?v=5.0.1"></script>
+  <script src="libs/engine3d.js?v=5.0.1"></script>
+  <script src="libs/cloud.js?v=5.0.1"></script>
   <script>
     (() => {
       "use strict";
@@ -5535,12 +5546,30 @@
           if (part.startsWith("\u2066") && part.endsWith("\u2069")) {
             const span = document.createElement("span");
             span.className = "math-ltr";
+            span.setAttribute("dir", "ltr");
             span.textContent = part.slice(1, -1);
             el.appendChild(span);
           } else {
             el.appendChild(document.createTextNode(part));
           }
         }
+      }
+
+      function setEquationDisplay(prefixText, mathText) {
+        if (!els.equationText) return;
+        els.equationText.textContent = "";
+        if (prefixText) {
+          const pref = document.createElement("span");
+          pref.className = "eq-prefix";
+          pref.setAttribute("dir", "rtl");
+          pref.textContent = prefixText;
+          els.equationText.appendChild(pref);
+        }
+        const mathSpan = document.createElement("span");
+        mathSpan.className = "math-ltr";
+        mathSpan.setAttribute("dir", "ltr");
+        mathSpan.textContent = mathText;
+        els.equationText.appendChild(mathSpan);
       }
 
       const session = {
@@ -11640,15 +11669,15 @@
           els.equationRow.classList.remove("boss-mode", "bonus-mode", "revenge-mode");
           if (gateType === "boss") {
             els.equationRow.classList.add("boss-mode");
-            els.equationText.textContent = `👾 בוס (${"❤️".repeat(Math.max(1, this.bossHp))}): ${q.expr} = ?`;
+            setEquationDisplay(`👾 בוס (${"❤️".repeat(Math.max(1, this.bossHp))}):`, `${q.expr} = ?`);
           } else if (gateType === "bonus") {
             els.equationRow.classList.add("bonus-mode");
-            els.equationText.textContent = `✨ בונוס +20🪙: ${q.expr} = ?`;
+            setEquationDisplay("✨ בונוס +20🪙:", `${q.expr} = ?`);
           } else if (gateType === "revenge") {
             els.equationRow.classList.add("revenge-mode");
-            els.equationText.textContent = `💥 שער נקמה +20🪙: ${q.expr} = ?`;
+            setEquationDisplay("💥 שער נקמה +20🪙:", `${q.expr} = ?`);
           } else {
-            els.equationText.textContent = `${q.expr} = ?`;
+            setEquationDisplay("", `${q.expr} = ?`);
           }
           els.equationRow.classList.add("pop");
           setTimeout(() => els.equationRow.classList.remove("pop"), 220);
