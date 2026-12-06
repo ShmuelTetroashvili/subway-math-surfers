@@ -750,19 +750,19 @@
     }
 
     .cr-bottom-nav-inner {
-      max-width: 920px;
+      max-width: 760px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
       align-items: end;
     }
 
     .cr-nav-btn {
       position: relative;
-      min-height: 54px;
-      padding: 5px 2px;
-      border-radius: 13px;
+      min-height: 56px;
+      padding: 6px 4px;
+      border-radius: 15px;
       border: 2px solid #3B6299;
       border-bottom-width: 4px;
       background: linear-gradient(180deg, #2A4B7C 0%, #1B3358 100%);
@@ -775,12 +775,183 @@
       cursor: pointer;
       font-family: inherit;
       min-width: 0;
-      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
     }
 
     .cr-nav-btn.is-home-tab {
-      min-height: 58px;
+      min-height: 62px;
       border-color: #D97706;
+    }
+
+    .cr-nav-btn.is-locked-tab {
+      opacity: 0.56;
+      filter: grayscale(0.35);
+    }
+
+    .cr-nav-btn.just-unlocked {
+      animation: tabUnlockPop 0.9s ease 2;
+    }
+
+    @keyframes tabUnlockPop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.07); box-shadow: 0 0 18px rgba(250, 204, 21, 0.78); }
+    }
+
+    /* Clean Brawl-Style Home Showcase + 2-Button Sub-Tab Bar + Calm HUD */
+    .home-hero-stage-card {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 48%, #E0F2FE 100%);
+      border: 2.5px solid #FCD34D;
+      border-radius: 26px;
+      padding: 16px 16px 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .home-hero-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .home-hero-stage-preview {
+      width: 186px;
+      height: 196px;
+      border-radius: 28px;
+      background: radial-gradient(circle at 50% 60%, rgba(250, 204, 21, 0.32) 0%, rgba(56, 189, 248, 0.16) 56%, transparent 78%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .btn-home-play-giant {
+      width: 100%;
+      max-width: 390px;
+      min-height: 62px;
+      font-size: clamp(1.22rem, 4.4vw, 1.48rem);
+      font-weight: 900;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 7px 0 #15803D, 0 12px 24px rgba(22, 163, 74, 0.34);
+    }
+
+    .home-run-summary-bar {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.90);
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .home-run-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #1E293B;
+    }
+
+    .home-run-pill-tag {
+      background: #F1F5F9;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .home-config-drawer {
+      width: 100%;
+      background: var(--card-bg);
+      border: 2px solid #CBD5E1;
+      border-radius: 20px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: right;
+    }
+
+    .home-level-chips {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .level-chip-btn {
+      min-height: 46px;
+      padding: 7px 6px;
+      border-radius: 14px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #1E293B;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .level-chip-btn.active {
+      background: linear-gradient(180deg, #DCFCE7 0%, #BBF7D0 100%);
+      border-color: #16A34A;
+      color: #14532D;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+    }
+
+    .subtab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #E2E8F0;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 2px;
+    }
+
+    .subtab-btn {
+      min-height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: #FFFFFF;
+      color: #1E3A8A;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .companion-bubble.calm-hidden {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
     }
 
     .cr-nav-btn.active {
@@ -3839,8 +4010,9 @@
             </div>
             <div id="headerSpeedDesc" class="hdr-speed-desc">רגיל — קצב קלאסי מאוזן</div>
           </div>
-          <button id="helpHowToBtn" class="btn hdr-drawer-item btn-blue" type="button" role="menuitem">❓ איך משחקים (עזרה)</button>
-          <button id="openPlayerPassBtn" class="btn hdr-drawer-item btn-purple hidden" type="button" role="menuitem">🔓 הגדר סיסמת פרופיל</button>
+          <button id="helpHowToBtn" class="btn hdr-drawer-item btn-blue" type="button" role="menuitem">❓ איך משחקים</button>
+          <button id="openTablePracticeBtn" class="btn hdr-drawer-item btn-amber" type="button" role="menuitem">📊 לוח הכפל</button>
+          <button id="openPlayerPassBtn" class="btn hdr-drawer-item btn-purple hidden" type="button" role="menuitem">🔓 סיסמת פרופיל</button>
           <button id="openDeleteAccountBtn" class="btn hdr-drawer-item btn-delete-acct hidden" type="button" role="menuitem">🗑️ מחיקת משתמש</button>
           <div id="headerLogoutDivider" class="hdr-drawer-divider hidden"></div>
           <button id="headerLogoutBtn" class="btn hdr-drawer-item btn-logout hidden" type="button" role="menuitem">🚪 יציאה / החלפת משתמש</button>
@@ -3907,71 +4079,81 @@
     <section id="menuScreen" class="screen">
       <div id="crTabViewport" class="cr-tab-viewport">
 
-        <!-- CENTER TAB: MAIN HOME SCREEN (GREETING -> 1-TAP GOALS -> NUMBERED 1-2-3 PLAY -> STATS) -->
+        <!-- CENTER TAB: BRAWL-STYLE CLEAN HOME SCREEN (BIG 3D HERO + GIANT PLAY BUTTON + COMPACT CONFIG) -->
         <div id="tabHome" class="cr-tab-pane active" data-tab-pane="home">
-          <div class="home-greeting-bar">
-            <div class="menu-user-left">
-              <div id="menuBuddyPreview" class="menu-buddy-preview" title="לחצו על הדמות!"></div>
-              <div class="menu-user-meta">
+          <div class="home-hero-stage-card">
+            <div class="home-hero-top-row">
+              <div style="text-align:right;">
                 <div id="menuWelcomeName" class="menu-welcome-name">שלום!</div>
-                <div id="homeCurrentHeroLine" style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:0.8rem;font-weight:800;color:#4338CA;"></div>
-                <div id="menuGuestNote" class="menu-guest-note hidden">⚠️ מצב אורח — ההתקדמות אינה נשמרת</div>
+                <div id="menuGuestNote" class="menu-guest-note hidden">⚠️ מצב אורח — ללא שמירה</div>
+              </div>
+              <div id="homeCurrentHeroLine" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.8rem;font-weight:800;color:#4338CA;"></div>
+            </div>
+
+            <div id="menuBuddyPreview" class="home-hero-stage-preview" title="לחצו על הדמות!"></div>
+
+            <button id="homePlayNowBtn" class="btn btn-3d btn-green btn-home-play-giant" type="button">
+              ▶ שחק עכשיו!
+            </button>
+
+            <div class="home-run-summary-bar">
+              <div id="homeRunSummaryPills" class="home-run-pills">
+                <span class="home-run-pill-tag">✖️ כפל</span>
+                <span class="home-run-pill-tag">🌱 1–5</span>
+                <span class="home-run-pill-tag">🏃 אקשן</span>
+              </div>
+              <button id="homeToggleConfigBtn" class="btn btn-blue btn-tool" type="button" style="min-height:30px;padding:3px 11px;font-size:0.78rem;border-radius:999px;">
+                ⚙️ שנה
+              </button>
+            </div>
+
+            <div id="homeConfigDrawer" class="home-config-drawer hidden">
+              <div class="home-step-lbl"><span>📚 נושא:</span></div>
+              <div id="topicSelector" class="topic-selector" role="group" aria-label="בחירת נושא">
+                <button class="topic-chip active" data-topic="mult" type="button">✖️ כפל</button>
+                <button class="topic-chip" data-topic="div" type="button">➗ חילוק</button>
+                <button class="topic-chip" data-topic="addsub" type="button">➕➖ חיבור/חיסור</button>
+                <button class="topic-chip" data-topic="mix" type="button">🎲 מיקס</button>
+              </div>
+
+              <div class="home-step-lbl"><span>🎯 רמה:</span></div>
+              <div id="homeLevelChips" class="home-level-chips" role="group" aria-label="בחירת רמה">
+                <button class="level-chip-btn active" data-level="5" type="button"><span>🌱 קל</span><span style="font-size:0.72rem;opacity:0.85;">1–5</span></button>
+                <button class="level-chip-btn" data-level="10" type="button"><span>🚀 בינוני</span><span style="font-size:0.72rem;opacity:0.85;">1–10</span></button>
+                <button class="level-chip-btn" data-level="12" type="button"><span>👑 מאתגר</span><span style="font-size:0.72rem;opacity:0.85;">1–12</span></button>
+              </div>
+
+              <div class="home-step-lbl"><span>🏃 קצב:</span></div>
+              <div class="mode-selector">
+                <button id="modeActionBtn" class="mode-card active" type="button">
+                  <span class="mode-title">🏃 אקשן</span>
+                  <span class="mode-desc">ריצה מהירה</span>
+                </button>
+                <button id="modeRelaxedBtn" class="mode-card" type="button">
+                  <span class="mode-title">🐢 רגוע</span>
+                  <span class="mode-desc">עוצר לפני השער</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- KID-INTUITIVE 1-TAP JUMP BAR TO TROPHIES & COMPANIONS -->
           <div class="home-quick-bar">
             <button id="homeQuickTrophiesBtn" class="home-quick-btn" type="button">
-              <span class="home-quick-title">🏆 גביעים ומתנות</span>
-              <span id="homeQuickTrophiesSub" class="home-quick-sub">⭐ 0 / 5 לפרס הבא</span>
+              <span class="home-quick-title">🏆 גביעים</span>
+              <span id="homeQuickTrophiesSub" class="home-quick-sub">⭐ 0 / 5</span>
             </button>
             <button id="homeQuickPetsBtn" class="home-quick-btn" type="button">
-              <span id="homeQuickPetsTitle" class="home-quick-title">🐾 מלווה: 🐉 דרקוני הקסם</span>
-              <span class="home-quick-sub">החלפה / הוספה / הסרה 🐾</span>
+              <span id="homeQuickPetsTitle" class="home-quick-title">🐾 דרקוני הקסם</span>
+              <span class="home-quick-sub">החלף / הסר</span>
+            </button>
+            <button id="homeToggleStatsBtn" class="home-quick-btn" type="button">
+              <span class="home-quick-title">📊 השיאים שלי</span>
+              <span class="home-quick-sub">פתח / הסתר</span>
             </button>
           </div>
 
-          <div class="panel-card">
-            <h2 class="panel-title">🎮 בואו לשחק! רק 3 בחירות קלות:</h2>
-            <div class="home-step-lbl"><span>1️⃣ בחרו סוג תרגילים:</span></div>
-            <div id="topicSelector" class="topic-selector" role="group" aria-label="בחירת נושא לימודי">
-              <button class="topic-chip active" data-topic="mult" type="button">✖️ לוח הכפל</button>
-              <button class="topic-chip" data-topic="div" type="button">➗ חילוק</button>
-              <button class="topic-chip" data-topic="addsub" type="button">➕➖ חיבור וחיסור</button>
-              <button class="topic-chip" data-topic="mix" type="button">🎲 מיקס הכל</button>
-            </div>
-            <div class="home-step-lbl"><span>2️⃣ בחרו קצב ריצה:</span></div>
-            <div class="mode-selector">
-              <button id="modeActionBtn" class="mode-card active" type="button">
-                <span class="mode-title">🏃 מצב אקשן</span>
-                <span class="mode-desc">רצים ברצף ועוברים שערים מהר!</span>
-              </button>
-              <button id="modeRelaxedBtn" class="mode-card" type="button">
-                <span class="mode-title">🐢 מצב רגוע</span>
-                <span class="mode-desc">עוצרים לפני השער לחשוב בשקט</span>
-              </button>
-            </div>
-
-            <div class="home-step-lbl"><span>3️⃣ לחצו על מסלול והתחילו! ▶</span></div>
-            <div class="levels-list">
-              <button class="btn btn-3d btn-green btn-level" data-level="5" type="button">
-                <span>🌱 קל (מספרים 1–5)</span>
-                <span class="level-meta-badge">🌳 עמק הקשת • מומלץ למתחילים</span>
-              </button>
-              <button class="btn btn-3d btn-blue btn-level" data-level="10" type="button">
-                <span>🚀 בינוני (מספרים 1–10)</span>
-                <span class="level-meta-badge">🏜️ קניון ההרפתקאות • מאתגר יותר</span>
-              </button>
-              <button class="btn btn-3d btn-purple btn-level" data-level="12" type="button">
-                <span>👑 מאתגר (מספרים 1–12)</span>
-                <span class="level-meta-badge">🌋 עמק הדרקונים • לאלופים!</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="homeStatsCard" class="home-stats-card">
-            <h3 class="home-stats-card-title">📊 השיאים והנתונים שלי</h3>
+          <div id="homeStatsCard" class="home-stats-card hidden">
+            <h3 class="home-stats-card-title">📊 השיאים שלי</h3>
             <div id="homeStatsGrid" class="home-stats-grid"></div>
           </div>
         </div>
@@ -3979,17 +4161,14 @@
         <!-- DEDICATED WINDING TROPHY ROAD, DAILY QUESTS & MYSTERY CHESTS TAB -->
         <div id="tabTrophies" class="cr-tab-pane" data-tab-pane="trophies">
           <div class="road-header-pill-bar">
-            <span class="road-stars-pill">⭐ כוכבים בדרך: <strong id="roadStarsCount">0</strong></span>
-            <span id="homeStreakPill" class="eng-streak-pill">🔥 רצף יומי: 1 ימים (🛡️ 1)</span>
-            <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות הפתעה: 0</button>
+            <span class="road-stars-pill">⭐ <strong id="roadStarsCount">0</strong></span>
+            <span id="homeStreakPill" class="eng-streak-pill">🔥 1 ימים</span>
+            <button id="homeChestBtn" class="eng-chest-btn" type="button">🎁 תיבות: 0</button>
             <button id="roadScrollMeBtn" class="btn btn-blue btn-tool" type="button">📍 איפה אני?</button>
           </div>
 
           <div class="panel-card" style="padding:12px;">
-            <h2 class="panel-title">🗺️ דרך הגביעים — מטפסים למעלה בשביל ופותחים פרסים ב־3D!</h2>
-            <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
-              ✨ בכל ריצה אוספים ⭐ כוכבים ומטפסים למעלה לפסגה! הגעתם לתחנה? לחצו על העיגול הזוהר כדי לפתוח את הפרס במסך מלא!
-            </div>
+            <h2 class="panel-title">🗺️ דרך הגביעים</h2>
 
             <div id="trophyRoadMap" class="trophy-road-map">
               <span class="road-deco" style="bottom:28px;right:16px;">🌳</span>
@@ -4026,44 +4205,49 @@
           </div>
 
           <div class="panel-card">
-            <h2 class="panel-title">📋 3 משימות להיום (מסיימים את כולן = 🎁 תיבת הפתעה!)</h2>
+            <h2 class="panel-title">📋 משימות להיום</h2>
             <div id="dailyQuestsList" class="quests-grid"></div>
           </div>
         </div>
 
-        <!-- RIGHT-OF-CENTER TAB: LEADERBOARD & FRIENDS INFO -->
+        <!-- SUB-TAB INSIDE COLLECTION: LEADERBOARD & FRIENDS -->
         <div id="tabSocial" class="cr-tab-pane" data-tab-pane="social">
+          <div class="subtab-bar" role="tablist" aria-label="אוסף וחברים">
+            <button class="subtab-btn" data-sub-tab="cards" type="button">🃏 קלפים</button>
+            <button class="subtab-btn active" data-sub-tab="social" type="button">👥 חברים</button>
+          </div>
           <div class="panel-card">
-            <h2 class="panel-title">🏆 לוח תוצאות ומידע על החברים</h2>
+            <h2 class="panel-title">👥 חברים ודירוג</h2>
             <div class="lb-status-bar">
-              <span id="socialStatusText">☁️ טוען נתונים מכל המכשירים...</span>
+              <span id="socialStatusText">☁️ טוען...</span>
               <button id="socialRefreshBtn" class="btn btn-blue btn-tool" type="button">🔄 רענן</button>
             </div>
             <div id="socialCommunityCard" class="social-community-card"></div>
             <div id="socialOnlineBox" class="hidden" style="display:flex;flex-direction:column;gap:6px;">
-              <div style="font-size:0.8rem;font-weight:900;color:#047857;">🟢 חברים מחוברים ופעילים (לחצו לפתיחת פרטים):</div>
+              <div style="font-size:0.8rem;font-weight:900;color:#047857;">🟢 חברים פעילים:</div>
               <div id="socialOnlineStrip" class="social-online-strip"></div>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-              <input id="socialSearchInput" class="admin-search-input" type="search" placeholder="🔍 חיפוש חבר לפי שם..." aria-label="חיפוש חבר" />
+              <input id="socialSearchInput" class="admin-search-input" type="search" placeholder="🔍 חפש חבר..." aria-label="חיפוש חבר" />
               <div id="socialSortTabs" class="filter-tabs">
-                <button class="filter-tab active" data-lb-sort="bestGates" type="button">🚪 שיא שערים</button>
+                <button class="filter-tab active" data-lb-sort="bestGates" type="button">🚪 שערים</button>
                 <button class="filter-tab" data-lb-sort="totalStars" type="button">⭐ כוכבים</button>
-                <button class="filter-tab" data-lb-sort="bestStreak" type="button">🔥 שיא רצף</button>
+                <button class="filter-tab" data-lb-sort="bestStreak" type="button">🔥 רצף</button>
                 <button class="filter-tab" data-lb-sort="cards" type="button">🃏 קלפים</button>
               </div>
-            </div>
-            <div style="font-size:0.78rem;font-weight:800;color:#475569;text-align:center;">
-              💡 לחצו על כל שחקן ברשימה כדי לראות באיזו דמות הוא משחק, כמה משחקים שיחק, אחוז דיוק ואביזרים!
             </div>
             <div id="socialList" class="lb-list"></div>
           </div>
         </div>
 
-        <!-- LEFT-OF-CENTER TAB: BIG CURRENT CHARACTER + PICKER BELOW -->
+        <!-- SUB-TAB INSIDE HEROES: CHARACTER STUDIO + PICKER -->
         <div id="tabHeroes" class="cr-tab-pane" data-tab-pane="heroes">
+          <div class="subtab-bar" role="tablist" aria-label="דמויות ומלווים">
+            <button class="subtab-btn active" data-sub-tab="heroes" type="button">🎭 דמויות</button>
+            <button class="subtab-btn" data-sub-tab="pets" type="button">🐾 מלווים</button>
+          </div>
           <div class="panel-card">
-            <h2 class="panel-title">🎭 הדמות הפעילה שלך (תצוגת 3D ב-360°!)</h2>
+            <h2 class="panel-title">🎭 הדמות שלי</h2>
             <div class="char360-card">
               <div class="char360-topbar">
                 <span id="char360Name" class="char360-name-badge">שועלי החכם</span>
@@ -4073,30 +4257,33 @@
                 <canvas id="char360Canvas" class="char360-canvas" aria-label="תצוגת תלת-ממד ב-360 מעלות של הדמות"></canvas>
               </div>
               <div class="char360-controls">
-                <button id="btn360Left" class="btn btn-360" type="button">⟲ שמאלה</button>
-                <button id="btn360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב אוטומטי</button>
-                <button id="btn360Right" class="btn btn-360" type="button">⟳ ימינה</button>
+                <button id="btn360Left" class="btn btn-360" type="button">⟲</button>
+                <button id="btn360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב</button>
+                <button id="btn360Right" class="btn btn-360" type="button">⟳</button>
                 <button id="btn360Reset" class="btn btn-360" type="button">↺ חזית</button>
               </div>
-              <p class="char360-hint">גררו על הדמות (עכבר או אצבע) כדי לסובב ב-360° ולראות את כל האביזרים מכל זווית!</p>
               <div class="hero-equipped-bar">
-                <span id="heroEquippedSummary">ללא אביזרים לבושים</span>
-                <button id="heroGoShopBtn" class="btn btn-3d btn-pink btn-tool" type="button">🛍️ הלבש אביזרים בחנות</button>
+                <span id="heroEquippedSummary">ללא אביזרים</span>
+                <button id="heroGoShopBtn" class="btn btn-3d btn-pink btn-tool" type="button">🛍️ חנות</button>
               </div>
               <div id="heroMasteryGrid" class="hero-mastery-grid"></div>
             </div>
           </div>
 
           <div class="panel-card">
-            <h2 class="panel-title">בחרו דמות אחרת (10 דמויות):</h2>
+            <h2 class="panel-title">🎭 בחירת דמות</h2>
             <div id="avatarsGrid" class="avatars-grid"></div>
           </div>
         </div>
 
-        <!-- DEDICATED COMPANIONS / PETS CONTROL & 360° STUDIO TAB -->
+        <!-- SUB-TAB INSIDE HEROES: COMPANIONS / PETS STUDIO -->
         <div id="tabPets" class="cr-tab-pane" data-tab-pane="pets">
+          <div class="subtab-bar" role="tablist" aria-label="דמויות ומלווים">
+            <button class="subtab-btn" data-sub-tab="heroes" type="button">🎭 דמויות</button>
+            <button class="subtab-btn active" data-sub-tab="pets" type="button">🐾 מלווים</button>
+          </div>
           <div class="panel-card">
-            <h2 class="panel-title">🐾 החברים המלווים שלך (הוספה, החלפה והסרה ב-360°!)</h2>
+            <h2 class="panel-title">🐾 המלווה שלי</h2>
             <div class="char360-card">
               <div class="char360-topbar">
                 <span id="pet360Name" class="char360-name-badge">🐉 דרקוני הקסם</span>
@@ -4106,39 +4293,36 @@
                 <canvas id="pet360Canvas" class="char360-canvas" aria-label="תצוגת תלת-ממד ב-360 מעלות של המלווה"></canvas>
                 <div id="petEmptyOverlay" class="pet-empty-overlay hidden">
                   <span style="font-size:2.3rem;">🚫</span>
-                  <span>הסרתם את המלווה — עכשיו משחקים בלי מלווה!</span>
-                  <span style="font-size:0.8rem;font-weight:700;color:#CBD5E1;">לחצו למטה על כל מלווה פתוח כדי להוסיף אותו מחדש</span>
+                  <span>ללא מלווה</span>
+                  <span style="font-size:0.8rem;font-weight:700;color:#CBD5E1;">בחרו מלווה מלמטה להוספה</span>
                 </div>
               </div>
               <div class="char360-controls">
-                <button id="btnPet360Left" class="btn btn-360" type="button">⟲ שמאלה</button>
-                <button id="btnPet360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב אוטומטי</button>
-                <button id="btnPet360Right" class="btn btn-360" type="button">⟳ ימינה</button>
+                <button id="btnPet360Left" class="btn btn-360" type="button">⟲</button>
+                <button id="btnPet360Auto" class="btn btn-360 active-spin" type="button">🔄 סיבוב</button>
+                <button id="btnPet360Right" class="btn btn-360" type="button">⟳</button>
                 <button id="btnPet360Reset" class="btn btn-360" type="button">↺ חזית</button>
               </div>
               <div id="petActiveDetailBox" class="hero-equipped-bar"></div>
               <div class="pet-actions-bar">
-                <button id="btnRemovePet" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚫 הסר מלווה (שחק בלי מלווה)</button>
-                <button id="btnQuickAddDragon" class="btn btn-3d btn-green btn-menu-mini hidden" type="button">➕ הוסף את דרקוני הקסם</button>
+                <button id="btnRemovePet" class="btn btn-3d btn-logout btn-menu-mini" type="button">🚫 הסר מלווה</button>
+                <button id="btnQuickAddDragon" class="btn btn-3d btn-green btn-menu-mini hidden" type="button">➕ הוסף דרקוני</button>
               </div>
             </div>
           </div>
 
           <div class="panel-card">
-            <h2 class="panel-title">🌟 בחרו, הוסיפו או החליפו מלווה (5 מלווים ייחודיים!):</h2>
-            <div style="font-size:0.8rem;font-weight:800;color:#475569;text-align:center;">
-              💡 כל מלווה רץ ועף לצדכם בתלת־ממד ונותן כוח מיוחד! אפשר להחליף או להסיר מתי שרוצים.
-            </div>
+            <h2 class="panel-title">🌟 בחירת מלווה</h2>
             <div id="petsGrid" class="pets-grid"></div>
           </div>
         </div>
 
-        <!-- FAR-RIGHT TAB: DEDICATED ACCESSORIES SHOP SCREEN -->
+        <!-- FAR-RIGHT TAB: ACCESSORIES SHOP -->
         <div id="tabShop" class="cr-tab-pane" data-tab-pane="shop">
           <div class="panel-card">
-            <h2 class="panel-title">🛍️ חנות אביזרים (28 אביזרים בתלת־ממד!)</h2>
+            <h2 class="panel-title">🛍️ חנות אביזרים</h2>
             <div id="shopGuestNotice" class="guest-modal-notice hidden">
-              ⚠️ מצב אורח: האביזרים שתקנו כאן זמניים ולא יישמרו לאחר היציאה.
+              ⚠️ מצב אורח — הקניות אינן נשמרות
             </div>
             <div class="shop-preview-card">
               <div class="shop-360-stage" style="width:136px;height:142px;">
@@ -4146,8 +4330,8 @@
               </div>
               <div style="display:flex;flex-direction:column;gap:6px;text-align:right;min-width:0;flex:1 1 180px;">
                 <span id="shopCoinsDisplay" class="stats-pill" style="align-self:flex-start;">🪙 0 מטבעות</span>
-                <span style="font-size:0.84rem;font-weight:700;color:#4B5563;line-height:1.4;">
-                  גררו על הדמות לסיבוב 360° — כל האביזרים מופיעים בתלת־ממד מלא על הרץ שלכם גם כאן וגם בריצה!
+                <span style="font-size:0.84rem;font-weight:700;color:#4B5563;line-height:1.35;">
+                  גררו לסיבוב 360°!
                 </span>
               </div>
             </div>
@@ -4156,12 +4340,16 @@
           </div>
         </div>
 
-        <!-- FAR-LEFT TAB: DEDICATED COLLECTION & CARDS SCREEN -->
+        <!-- SUB-TAB INSIDE COLLECTION: CARDS ALBUM -->
         <div id="tabCards" class="cr-tab-pane" data-tab-pane="cards">
+          <div class="subtab-bar" role="tablist" aria-label="אוסף וחברים">
+            <button class="subtab-btn active" data-sub-tab="cards" type="button">🃏 קלפים</button>
+            <button class="subtab-btn" data-sub-tab="social" type="button">👥 חברים</button>
+          </div>
           <div class="panel-card">
-            <h2 id="albumTitle" class="panel-title">🃏 אוסף קלפים ומדבקות (0/55)</h2>
+            <h2 id="albumTitle" class="panel-title">🃏 אלבום קלפים (0/55)</h2>
             <div id="albumGuestNotice" class="guest-modal-notice hidden">
-              ⚠️ מצב אורח: הקלפים והכוכבים אינם נשמרים לאחר היציאה מהמשחק.
+              ⚠️ מצב אורח — הקלפים אינם נשמרים
             </div>
             <div class="album-progress-bar-wrap">
               <div id="albumProgressFill" class="album-progress-bar-fill" style="width:0%"></div>
@@ -4173,23 +4361,24 @@
             <div id="inlineResetBox" class="inline-reset-confirm hidden">
               <p id="inlineResetText" class="inline-reset-text"></p>
               <div class="modal-footer">
-                <button id="confirmResetBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">כן, אפס את הנתונים שלי</button>
+                <button id="confirmResetBtn" class="btn btn-3d btn-logout btn-menu-mini" type="button">כן, אפס</button>
                 <button id="cancelResetBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">ביטול</button>
               </div>
             </div>
 
             <div class="modal-footer">
-              <button id="askResetBtn" class="btn btn-neutral btn-menu-mini" type="button">🗑️ איפוס התקדמות המשתמש</button>
+              <button id="askResetBtn" class="btn btn-neutral btn-menu-mini" type="button">🗑️ איפוס התקדמות</button>
             </div>
           </div>
         </div>
 
       </div>
 
-      <!-- CLASH ROYALE-STYLE PINNED 7-CATEGORY BOTTOM NAVIGATION BAR (RTL: Far Right -> Far Left) -->
-      <nav id="crBottomNav" class="cr-bottom-nav" role="tablist" aria-label="ניווט קטגוריות ראשי">
+      <!-- SPACIOUS 5-BUTTON BOTTOM NAVIGATION DOCK (KID-FRIENDLY) -->
+      <nav id="crBottomNav" class="cr-bottom-nav" role="tablist" aria-label="ניווט ראשי">
         <div class="cr-bottom-nav-inner">
           <button class="cr-nav-btn" data-menu-tab="shop" role="tab" type="button">
+            <span id="navShopBadge" class="cr-nav-badge hidden"></span>
             <span class="cr-nav-icon">🛍️</span>
             <span class="cr-nav-label">חנות</span>
           </button>
@@ -4198,59 +4387,27 @@
             <span class="cr-nav-icon">🏆</span>
             <span class="cr-nav-label">גביעים</span>
           </button>
-          <button class="cr-nav-btn" data-menu-tab="social" role="tab" type="button">
-            <span id="navSocialBadge" class="cr-nav-badge hidden"></span>
-            <span class="cr-nav-icon">👥</span>
-            <span class="cr-nav-label">חברים</span>
-          </button>
           <button class="cr-nav-btn is-home-tab active" data-menu-tab="home" role="tab" type="button">
             <span class="cr-nav-icon">🎮</span>
-            <span class="cr-nav-label">ראשי</span>
+            <span class="cr-nav-label">שחק</span>
           </button>
           <button class="cr-nav-btn" data-menu-tab="heroes" role="tab" type="button">
+            <span id="navPetsBadge" class="cr-nav-badge hidden"></span>
             <span class="cr-nav-icon">🎭</span>
-            <span class="cr-nav-label">דמויות</span>
-          </button>
-          <button class="cr-nav-btn" data-menu-tab="pets" role="tab" type="button">
-            <span id="navPetsBadge" class="cr-nav-badge">1/5</span>
-            <span class="cr-nav-icon">🐾</span>
-            <span class="cr-nav-label">מלווים</span>
+            <span class="cr-nav-label">גיבורים</span>
           </button>
           <button class="cr-nav-btn" data-menu-tab="cards" role="tab" type="button">
-            <span id="navCardsBadge" class="cr-nav-badge">0/55</span>
+            <span id="navCardsBadge" class="cr-nav-badge hidden"></span>
+            <span id="navSocialBadge" class="cr-nav-badge hidden"></span>
             <span class="cr-nav-icon">🃏</span>
-            <span class="cr-nav-label">קלפים</span>
+            <span class="cr-nav-label">אוסף</span>
           </button>
         </div>
       </nav>
     </section>
 
     <!-- =====================================================================
-         SCREEN 3: 60-SECOND COLORFUL MULTIPLICATION TABLE WARM-UP
-    ===================================================================== -->
-    <section id="studyScreen" class="screen scroll-screen">
-      <div class="screen-inner">
-        <div class="study-header-card">
-          <div id="studyBuddyPreview" class="study-buddy-preview"></div>
-          <h2 id="studyTitle" class="study-title">התבוננו בלוח הכפל הצבעוני לפני הריצה!</h2>
-          <div class="study-badges-row">
-            <span id="studyCountdown" class="countdown-badge">⏳ הריצה מתחילה בעוד: 60 שניות</span>
-            <span id="studyCrossBadge" class="cross-badge math-ltr">×</span>
-          </div>
-          <div class="study-btns-row">
-            <button id="studySkipBtn" class="btn btn-3d btn-green btn-menu-mini" type="button">התחל ריצה עכשיו ▶</button>
-            <button id="studyHomeBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">🏠 חזרה לבית</button>
-          </div>
-        </div>
-
-        <div class="table-frame">
-          <div id="studyTableGrid" class="mult-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         SCREEN 4: TRUE ENDLESS 3D RUNNER GAMEPLAY (ZERO OVERLAP LAYOUT)
+         SCREEN 4: TRUE ENDLESS 3D RUNNER GAMEPLAY (CALM ZERO-CLUTTER HUD)
     ===================================================================== -->
     <section id="gameScreen" class="screen">
       <!-- Dedicated Zone 1: Top Endless HUD & Equation Strip -->
@@ -4721,9 +4878,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=4.5.0"></script>
-  <script src="libs/engine3d.js?v=4.5.0"></script>
-  <script src="libs/cloud.js?v=4.5.0"></script>
+  <script src="libs/three.min.js?v=5.0.0"></script>
+  <script src="libs/engine3d.js?v=5.0.0"></script>
+  <script src="libs/cloud.js?v=5.0.0"></script>
   <script>
     (() => {
       "use strict";
@@ -5343,6 +5500,7 @@
           preferredMode: "action",
           preferredSpeed: "normal",
           preferredTopic: "mult",
+          preferredMaxNum: 5,
           passwordHash: null,
           soundEnabled: true,
           musicEnabled: true,
@@ -5580,6 +5738,7 @@
         base.preferredSpeed = ["slow", "normal", "fast"].includes(raw.preferredSpeed) ? raw.preferredSpeed : "normal";
         const validTopics = ["mult", "div", "addsub", "mix"];
         base.preferredTopic = validTopics.includes(raw.preferredTopic) ? raw.preferredTopic : "mult";
+        base.preferredMaxNum = [5, 10, 12].includes(Number(raw.preferredMaxNum)) ? Number(raw.preferredMaxNum) : 5;
         base.passwordHash = typeof raw.passwordHash === "string" && raw.passwordHash.length > 0 ? raw.passwordHash.slice(0, 64) : null;
         base.soundEnabled = raw.soundEnabled !== undefined ? Boolean(raw.soundEnabled) : true;
         base.musicEnabled = raw.musicEnabled !== undefined ? Boolean(raw.musicEnabled) : true;
@@ -5889,6 +6048,7 @@
                 loadedProfile.selectedPet = localClean.selectedPet;
                 loadedProfile.preferredSpeed = localClean.preferredSpeed;
                 loadedProfile.preferredTopic = localClean.preferredTopic;
+                loadedProfile.preferredMaxNum = localClean.preferredMaxNum;
                 loadedProfile.hasSeenHowTo = localClean.hasSeenHowTo || loadedProfile.hasSeenHowTo;
                 loadedProfile.trophyClaimed = localClean.trophyClaimed;
                 loadedProfile.chestsAvailable = localClean.chestsAvailable;
@@ -5922,7 +6082,9 @@
           }
 
           session.profile = loadedProfile;
+          session.selectedMaxNum = loadedProfile.preferredMaxNum || 5;
           session.lastSeenRoadStars = loadedProfile.totalStars || 0;
+          session.prevUnlockedTabs = null;
           ensureDailyState(session.profile);
           all[key] = session.profile;
           writeAllProfiles(all);
@@ -5974,7 +6136,9 @@
         session.isAdmin = false;
         session.userKey = null;
         session.profile = createDefaultProfile("אורח");
+        session.selectedMaxNum = 5;
         session.lastSeenRoadStars = 0;
+        session.prevUnlockedTabs = null;
         ensureDailyState(session.profile);
         bumpGuestTelemetry({ sessions: 1 });
         enterMainMenu();
@@ -7477,14 +7641,6 @@
               celebrate: false
             };
           }
-          if (session.activeScreen === "study" && els.studyBuddyPreview) {
-            return {
-              host: els.studyBuddyPreview,
-              avatarId: session.profile.selectedAvatar,
-              eq: buildAvatarRenderEq(session.profile.equippedAccessories, session.profile.selectedAvatar, session.profile),
-              celebrate: false
-            };
-          }
           if (session.activeScreen === "summary" && els.summaryBuddy) {
             return {
               host: els.summaryBuddy,
@@ -7715,13 +7871,13 @@
         headerMenuDrawer: document.getElementById("headerMenuDrawer"),
         headerSpeedDesc: document.getElementById("headerSpeedDesc"),
         helpHowToBtn: document.getElementById("helpHowToBtn"),
+        openTablePracticeBtn: document.getElementById("openTablePracticeBtn"),
         fullscreenToggleBtn: document.getElementById("fullscreenToggleBtn"),
         musicToggleBtn: document.getElementById("musicToggleBtn"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
 
         loginScreen: document.getElementById("loginScreen"),
         loginMascot: document.getElementById("loginMascot"),
-        studyBuddyPreview: document.getElementById("studyBuddyPreview"),
         loginForm: document.getElementById("loginForm"),
         loginSubmitBtn: document.getElementById("loginSubmitBtn"),
         usernameInput: document.getElementById("usernameInput"),
@@ -7734,6 +7890,7 @@
         menuScreen: document.getElementById("menuScreen"),
         crTabViewport: document.getElementById("crTabViewport"),
         crBottomNav: document.getElementById("crBottomNav"),
+        navShopBadge: document.getElementById("navShopBadge"),
         navTrophiesBadge: document.getElementById("navTrophiesBadge"),
         navSocialBadge: document.getElementById("navSocialBadge"),
         navPetsBadge: document.getElementById("navPetsBadge"),
@@ -7741,6 +7898,12 @@
         menuBuddyPreview: document.getElementById("menuBuddyPreview"),
         menuWelcomeName: document.getElementById("menuWelcomeName"),
         homeCurrentHeroLine: document.getElementById("homeCurrentHeroLine"),
+        homePlayNowBtn: document.getElementById("homePlayNowBtn"),
+        homeRunSummaryPills: document.getElementById("homeRunSummaryPills"),
+        homeToggleConfigBtn: document.getElementById("homeToggleConfigBtn"),
+        homeConfigDrawer: document.getElementById("homeConfigDrawer"),
+        homeToggleStatsBtn: document.getElementById("homeToggleStatsBtn"),
+        homeStatsCard: document.getElementById("homeStatsCard"),
         homeQuickTrophiesBtn: document.getElementById("homeQuickTrophiesBtn"),
         homeQuickTrophiesSub: document.getElementById("homeQuickTrophiesSub"),
         homeQuickPetsBtn: document.getElementById("homeQuickPetsBtn"),
@@ -7794,14 +7957,6 @@
         socialOnlineStrip: document.getElementById("socialOnlineStrip"),
         socialSearchInput: document.getElementById("socialSearchInput"),
         socialList: document.getElementById("socialList"),
-
-        studyScreen: document.getElementById("studyScreen"),
-        studyTitle: document.getElementById("studyTitle"),
-        studyCountdown: document.getElementById("studyCountdown"),
-        studyCrossBadge: document.getElementById("studyCrossBadge"),
-        studySkipBtn: document.getElementById("studySkipBtn"),
-        studyHomeBtn: document.getElementById("studyHomeBtn"),
-        studyTableGrid: document.getElementById("studyTableGrid"),
 
         gameScreen: document.getElementById("gameScreen"),
         hudHearts: document.getElementById("hudHearts"),
@@ -8141,18 +8296,17 @@
         const screens = {
           login: els.loginScreen,
           menu: els.menuScreen,
-          study: els.studyScreen,
           game: els.gameScreen,
           summary: els.summaryScreen,
           admin: els.adminScreen
         };
-        Object.values(screens).forEach(el => el.classList.remove("active"));
+        Object.values(screens).forEach(el => { if (el) el.classList.remove("active"); });
         if (screens[name]) {
           screens[name].classList.add("active");
           screens[name].scrollTop = 0;
         }
         updateHeaderUI();
-        if (name === "login" || name === "menu" || name === "study" || name === "summary") {
+        if (name === "login" || name === "menu" || name === "summary") {
           requestAnimationFrame(() => Turntable360.startLoop());
         }
       }
@@ -8192,18 +8346,115 @@
         });
       }
 
+      function getTabUnlockState(p) {
+        const runs = (p && Number(p.gamesPlayed)) || 0;
+        const stars = (p && Number(p.totalStars)) || 0;
+        const hasProgress = Boolean(
+          p && (
+            (p.ownedAccessories && p.ownedAccessories.length > 0) ||
+            (p.unlockedStickers && p.unlockedStickers.length > 0) ||
+            (p.bestGates && p.bestGates > 0)
+          )
+        );
+        const allOpen = hasProgress && (runs >= 3 || stars >= 10) || (runs >= 3 || stars >= 10);
+        return {
+          home: true,
+          trophies: allOpen || runs >= 1 || stars >= 1 || hasProgress,
+          shop: allOpen || runs >= 2 || stars >= 5,
+          heroes: allOpen || runs >= 2 || stars >= 5,
+          pets: allOpen || runs >= 2 || stars >= 5,
+          cards: allOpen || runs >= 3 || stars >= 10,
+          social: allOpen || runs >= 3 || stars >= 10
+        };
+      }
+
+      function getLockedTabHint(tabName) {
+        if (tabName === "trophies") return "🎮 שחקו ריצה אחת כדי לפתוח את 🏆 דרך הגביעים!";
+        if (tabName === "shop" || tabName === "heroes" || tabName === "pets") {
+          return "⭐ צברו 5 כוכבים (או 2 ריצות) כדי לפתוח חנות וגיבורים!";
+        }
+        return "⭐ צברו 10 כוכבים (או 3 ריצות) כדי לפתוח קלפים וחברים!";
+      }
+
+      function syncProgressiveNavUI(announceNew = false) {
+        const p = session.profile;
+        const state = getTabUnlockState(p);
+        const prev = session.prevUnlockedTabs || null;
+        const dockKeys = ["shop", "trophies", "home", "heroes", "cards"];
+        const newlyOpened = [];
+
+        dockKeys.forEach(dk => {
+          const btn = document.querySelector(`.cr-nav-btn[data-menu-tab="${dk}"]`);
+          if (!btn) return;
+          const unlocked = Boolean(state[dk]);
+          btn.classList.toggle("is-locked-tab", !unlocked);
+          if (announceNew && prev && !prev[dk] && unlocked) {
+            newlyOpened.push(dk);
+            btn.classList.add("just-unlocked");
+            setTimeout(() => btn.classList.remove("just-unlocked"), 2000);
+          }
+        });
+
+        // Show subtle lock badge when locked; otherwise keep clean progress/reward badges
+        if (els.navShopBadge) {
+          els.navShopBadge.textContent = state.shop ? "" : "🔒";
+          els.navShopBadge.classList.toggle("hidden", state.shop);
+        }
+        if (els.navTrophiesBadge && !state.trophies) {
+          els.navTrophiesBadge.textContent = "🔒";
+          els.navTrophiesBadge.classList.remove("hidden");
+        }
+        if (els.navPetsBadge && !state.heroes) {
+          els.navPetsBadge.textContent = "🔒";
+          els.navPetsBadge.classList.remove("hidden");
+        }
+        if (els.navCardsBadge && !state.cards) {
+          els.navCardsBadge.textContent = "🔒";
+          els.navCardsBadge.classList.remove("hidden");
+        }
+
+        if (els.homeQuickTrophiesBtn) {
+          els.homeQuickTrophiesBtn.classList.toggle("hidden", !state.trophies);
+        }
+        if (els.homeQuickPetsBtn) {
+          els.homeQuickPetsBtn.classList.toggle("hidden", !state.pets);
+        }
+
+        session.prevUnlockedTabs = { ...state };
+        if (newlyOpened.length > 0) {
+          const labelMap = { trophies: "🏆 גביעים", shop: "🛍️ חנות", heroes: "🎭 גיבורים", cards: "🃏 אוסף וחברים" };
+          const names = newlyOpened.map(k => labelMap[k] || k).join(" + ");
+          playSFX("milestone");
+          showToast(`✨ נפתח חדש: ${names}!`, 3200, true);
+        }
+        return state;
+      }
+
       function switchMenuTab(tabName, silent = false) {
         const allowed = ["shop", "trophies", "social", "home", "heroes", "pets", "cards"];
-        const target = allowed.includes(tabName) ? tabName : "home";
+        let target = allowed.includes(tabName) ? tabName : "home";
+        const unlockState = getTabUnlockState(session.profile);
+        if (!unlockState[target]) {
+          if (!silent) {
+            playSFX("click");
+            showToast(getLockedTabHint(target), 2600);
+            return;
+          }
+          target = "home";
+        }
         session.menuTab = target;
 
         document.querySelectorAll(".cr-tab-pane[data-tab-pane]").forEach(pane => {
           pane.classList.toggle("active", pane.dataset.tabPane === target);
         });
+        const dockTarget = target === "pets" ? "heroes" : (target === "social" ? "cards" : target);
         document.querySelectorAll(".cr-nav-btn[data-menu-tab]").forEach(btn => {
-          const isAct = btn.dataset.menuTab === target;
+          const isAct = btn.dataset.menuTab === dockTarget;
           btn.classList.toggle("active", isAct);
           btn.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+        document.querySelectorAll(".subtab-btn[data-sub-tab]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.subTab === target);
         });
         if (els.crTabViewport) els.crTabViewport.scrollTop = 0;
 
@@ -8249,8 +8500,32 @@
         saveActiveProfile();
         showScreen("menu");
         renderMenuUI();
+        syncProgressiveNavUI(true);
         switchMenuTab(targetTab, true);
         MusicEngine.startTrack("menu");
+      }
+
+      function renderHomeRunSummary() {
+        const p = session.profile;
+        const topic = p.preferredTopic || "mult";
+        const maxN = [5, 10, 12].includes(Number(p.preferredMaxNum)) ? Number(p.preferredMaxNum) : 5;
+        session.selectedMaxNum = maxN;
+        const mode = p.preferredMode === "relaxed" ? "relaxed" : "action";
+
+        const topicLbl = { mult: "✖️ כפל", div: "➗ חילוק", addsub: "➕➖ חיבור/חיסור", mix: "🎲 מיקס" }[topic] || "✖️ כפל";
+        const lvlLbl = maxN <= 5 ? "🌱 קל 1–5" : (maxN <= 10 ? "🚀 בינוני 1–10" : "👑 מאתגר 1–12");
+        const modeLbl = mode === "relaxed" ? "🐢 רגוע" : "🏃 אקשן";
+
+        if (els.homeRunSummaryPills) {
+          els.homeRunSummaryPills.innerHTML = `
+            <span class="home-run-pill-tag">${topicLbl}</span>
+            <span class="home-run-pill-tag">${lvlLbl}</span>
+            <span class="home-run-pill-tag">${modeLbl}</span>
+          `;
+        }
+        document.querySelectorAll("#homeLevelChips .level-chip-btn[data-level]").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.level) === maxN);
+        });
       }
 
       function renderMenuUI() {
@@ -8276,20 +8551,20 @@
 
         if (els.homeCurrentHeroLine) {
           els.homeCurrentHeroLine.innerHTML = "";
+          const curLvl = getHeroLevel(p, curAv.id);
           const lbl = document.createElement("span");
-          lbl.textContent = `🎭 דמות פעילה: ${curAv.name}`;
-          const sw = document.createElement("button");
-          sw.type = "button";
-          sw.className = "btn btn-blue btn-tool";
-          sw.style.cssText = "min-height:26px;padding:2px 9px;font-size:0.74rem;border-radius:999px;";
-          sw.textContent = "החלף דמות 🎭";
-          sw.addEventListener("click", () => { playSFX("click"); switchMenuTab("heroes"); });
+          lbl.textContent = `🎭 ${curAv.name} • רמה ${curLvl}/5`;
           els.homeCurrentHeroLine.appendChild(lbl);
-          els.homeCurrentHeroLine.appendChild(sw);
         }
 
+        renderHomeRunSummary();
+        const unlockSt = syncProgressiveNavUI(false);
+
         const unlockedCards = STICKER_BADGES.filter(b => p.unlockedStickers.includes(b.id)).length;
-        if (els.navCardsBadge) els.navCardsBadge.textContent = `${unlockedCards}/${STICKER_BADGES.length}`;
+        if (els.navCardsBadge && unlockSt.cards) {
+          els.navCardsBadge.textContent = unlockedCards > 0 ? `${unlockedCards}` : "";
+          els.navCardsBadge.classList.toggle("hidden", unlockedCards === 0);
+        }
 
         if (els.homeStatsGrid) {
           const a = p.analytics || createDefaultAnalytics();
@@ -8406,13 +8681,15 @@
         const readyQuests = (p.dailyQuests && p.dailyQuests.items ? p.dailyQuests.items : []).filter(q => !q.claimed && q.progress >= q.target).length;
         const totalReady = chCount + readyTrophies + readyQuests;
 
-        if (els.navTrophiesBadge) {
+        const unlockStEng = getTabUnlockState(p);
+        if (els.navTrophiesBadge && unlockStEng.trophies) {
           els.navTrophiesBadge.textContent = totalReady > 0 ? `🎁 ${totalReady}` : "";
           els.navTrophiesBadge.classList.toggle("hidden", totalReady === 0);
         }
         const unlockedPetsCount = COMPANIONS.filter(c => isCompanionUnlocked(p, c.id)).length;
-        if (els.navPetsBadge) {
-          els.navPetsBadge.textContent = `${unlockedPetsCount}/${COMPANIONS.length}`;
+        if (els.navPetsBadge && unlockStEng.heroes) {
+          els.navPetsBadge.textContent = "";
+          els.navPetsBadge.classList.add("hidden");
         }
 
         const nextMilestone = TROPHY_ROAD.find(m => !claimedSet.has(m.id)) || TROPHY_ROAD[TROPHY_ROAD.length - 1];
@@ -8423,23 +8700,23 @@
         if (els.homeQuickTrophiesBtn && els.homeQuickTrophiesSub) {
           els.homeQuickTrophiesBtn.classList.toggle("is-ready", totalReady > 0);
           if (totalReady > 0) {
-            els.homeQuickTrophiesSub.textContent = `🎁 יש ${totalReady} מתנות לחכות לך! לחץ כאן!`;
+            els.homeQuickTrophiesSub.textContent = `🎁 ${totalReady} מתנות!`;
           } else if (allDone) {
-            els.homeQuickTrophiesSub.textContent = `👑 אספת הכל! (${curStars} ⭐)`;
+            els.homeQuickTrophiesSub.textContent = `👑 ${curStars} ⭐`;
           } else {
-            els.homeQuickTrophiesSub.textContent = `⭐ ${curStars} / ${nextMilestone.stars} ← ${nextMilestone.icon}`;
+            els.homeQuickTrophiesSub.textContent = `⭐ ${curStars}/${nextMilestone.stars} ${nextMilestone.icon}`;
           }
         }
         if (els.homeQuickPetsTitle) {
           const activeComp = getActiveCompanion(p);
           els.homeQuickPetsTitle.textContent = activeComp
-            ? `🐾 מלווה: ${activeComp.emoji} ${activeComp.name}`
-            : "🐾 ללא מלווה כרגע";
+            ? `${activeComp.emoji} ${activeComp.name}`
+            : "🐾 ללא מלווה";
         }
 
         if (els.homeStreakPill) {
           const st = p.dailyStreak || { count: 1, shields: 1 };
-          els.homeStreakPill.textContent = `🔥 רצף יומי: ${st.count} ימים (🛡️ ${st.shields || 0} הגנות)`;
+          els.homeStreakPill.textContent = `🔥 ${st.count} ימים`;
         }
         if (els.homeChestBtn) {
           els.homeChestBtn.textContent = chCount > 0 ? `🎁 פתח תיבת הפתעה! (${chCount})` : `🎁 תיבות הפתעה: 0`;
@@ -9288,7 +9565,8 @@
           if (proceedIfPending) {
             session.profile.hasSeenHowTo = true;
             saveActiveProfile(false, true);
-            openStudyWarmup(lvl);
+            session.selectedMaxNum = lvl;
+            startGameRun();
           }
           return;
         }
@@ -9298,44 +9576,16 @@
         }
       }
 
-      function openStudyWarmup(maxNum) {
+      function launchRunDirect(maxNum) {
         if (!session.isLoggedIn) return;
+        const chosen = [5, 10, 12].includes(Number(maxNum)) ? Number(maxNum) : (session.profile.preferredMaxNum || 5);
+        session.selectedMaxNum = chosen;
+        session.profile.preferredMaxNum = chosen;
         if (!session.profile.hasSeenHowTo) {
-          openHowToModal(maxNum);
+          openHowToModal(chosen);
           return;
         }
-        playSFX("click");
-        session.selectedMaxNum = maxNum;
-        const topic = session.profile.preferredTopic || "mult";
-        if (topic === "addsub") {
-          startGameRun();
-          return;
-        }
-        showScreen("study");
-        MusicEngine.startTrack(trackForLevel(maxNum));
-
-        const av = currentAvatarObj();
-        els.studyTitle.textContent = topic === "div"
-          ? `${av.name}: טיפ לחילוק — חפשו את התוצאה בלוח הכפל וראו מי הכופל השני!`
-          : (topic === "mix"
-            ? `${av.name}: חימום מהיר בלוח הכפל לפני ריצת המיקס!`
-            : `${av.name}: בואו נתבונן בלוח הכפל הצבעוני לפני הריצה האינסופית!`);
-        buildColorfulTable(els.studyTableGrid, els.studyCrossBadge, maxNum, (r, c, res) => {
-          els.studyTitle.textContent = `${av.name}: יופי! ${r} פעמים ${c} זה ${res} ✨`;
-        });
-
-        let left = 60;
-        els.studyCountdown.textContent = `⏳ הריצה מתחילה בעוד: ${left} שניות`;
-        session.studyTimerId = setInterval(() => {
-          left--;
-          if (left <= 0) {
-            trackFeature("studyCompleted", 1);
-            saveActiveProfile();
-            startGameRun();
-          } else {
-            els.studyCountdown.textContent = `⏳ הריצה מתחילה בעוד: ${left} שניות`;
-          }
-        }, 1000);
+        startGameRun();
       }
 
       /* =======================================================================
@@ -11125,10 +11375,12 @@
         },
 
         setCompanionBubble(text, tone = "", isHintOffer = false) {
+          const clean = String(text || "").trim();
           els.companionBubble.className = "companion-bubble"
             + (tone ? ` tone-${tone}` : "")
-            + (isHintOffer ? " hint-offer" : "");
-          setRichLtrText(els.companionBubbleText, text);
+            + (isHintOffer ? " hint-offer" : "")
+            + (!clean ? " calm-hidden" : "");
+          setRichLtrText(els.companionBubbleText, clean);
         },
 
         canonicalQuestionKey(opKind, n1, n2) {
@@ -11401,16 +11653,8 @@
           els.equationRow.classList.add("pop");
           setTimeout(() => els.equationRow.classList.remove("pop"), 220);
 
-          const av = currentAvatarObj();
-          if (gateType === "boss") {
-            this.setCompanionBubble(`${av.name}: בוס חשבון! פתרו ${ltr(q.expr)} כדי לתקוף את הבוס! ⚡`);
-          } else if (gateType === "revenge") {
-            this.setCompanionBubble(`${av.name}: תרגיל שטעינו בו בעבר! פצחו את ${ltr(q.expr)} לבונוס! 💥`);
-          } else if (gateType === "bonus") {
-            this.setCompanionBubble(`${av.name}: שער זהב! ענו נכון על ${ltr(q.expr)} ל־+20🪙 ו־+2⭐!`);
-          } else {
-            this.setCompanionBubble(`${av.name}: מה התשובה של ${ltr(q.expr)}?`);
-          }
+          // Calm HUD: keep companion bubble hidden during normal gates (only appears for hint / relaxed / mistake!)
+          this.setCompanionBubble("");
 
           if (this.rivalTarget && !this.rivalPassed && (this.rivalTarget.bestGates - this.gatesPassed) <= 2 && (this.rivalTarget.bestGates - this.gatesPassed) >= 1) {
             const rem = this.rivalTarget.bestGates - this.gatesPassed;
@@ -11537,11 +11781,14 @@
 
         updateHUD() {
           els.hudHearts.textContent = "❤️".repeat(Math.max(0, this.hearts)) + "🤍".repeat(Math.max(0, 3 - this.hearts));
-          els.hudGates.textContent = `שערים: ${this.gatesPassed}`;
-          els.hudStreak.textContent = this.streak >= 5 ? `🔥 סופר־זרימה: ${this.streak}!` : `🔥 רצף: ${this.streak}`;
-          els.hudStreak.classList.toggle("streak-hot", this.streak >= 3 && this.streak < 5);
-          els.hudStreak.classList.toggle("streak-fever", this.streak >= 5);
-          if (els.hudWorld) els.hudWorld.textContent = this.currentTheme().name;
+          els.hudGates.textContent = `🚧 ${this.gatesPassed}`;
+          if (els.hudStreak) {
+            els.hudStreak.classList.toggle("hidden", this.streak < 3);
+            els.hudStreak.textContent = this.streak >= 5 ? `🔥 ${this.streak}!` : `🔥 ${this.streak}`;
+            els.hudStreak.classList.toggle("streak-hot", this.streak >= 3 && this.streak < 5);
+            els.hudStreak.classList.toggle("streak-fever", this.streak >= 5);
+          }
+          if (els.hudWorld) els.hudWorld.classList.add("hidden");
           els.equationRow.classList.toggle("turbo-mode", this.turboTimer > 0);
 
           const tags = [];
@@ -11965,16 +12212,10 @@
               trackFeature("turbosTriggered", 1);
               playSFX("turbo");
               if (!hitMilestone && !hitNewWorld && !specBanner) this.addSkyPopup(`🚀 טורבו! ${ltr("+10")} 🪙`, "#DB2777", false);
-              this.setCompanionBubble(
-                `${av.name}: רצף ${this.streak}! ${eqStr} (${ltr(`+${starsWon}`)} ⭐)`,
-                "success"
-              );
+              this.setCompanionBubble("");
             } else {
               if (!hitMilestone && !hitNewWorld && !specBanner) this.addSkyPopup(`בול! ${ltr(`+${bonusCoins}`)} 🪙`, "#059669", false);
-              this.setCompanionBubble(
-                `${av.name}: מעולה! ${eqStr} (${ltr(`+${starsWon}`)} ⭐)`,
-                "success"
-              );
+              this.setCompanionBubble("");
             }
 
             syncStickers(true);
@@ -13430,7 +13671,23 @@
         trackFeature("tableOpened", 1);
         saveActiveProfile();
         Runner.setPaused(true);
+        if (els.tableResumeBtn) els.tableResumeBtn.textContent = "חזרה לריצה ▶";
         buildColorfulTable(els.modalTableGrid, els.modalCrossBadge, session.selectedMaxNum);
+        els.tableModal.classList.add("open");
+      }
+
+      function openStandaloneTableModal() {
+        playSFX("click");
+        toggleHeaderMenu(false);
+        if (Runner.running && !Runner.ending) {
+          openInGameTableModal();
+          return;
+        }
+        const sz = [5, 10, 12].includes(Number(session.profile && session.profile.preferredMaxNum))
+          ? Number(session.profile.preferredMaxNum)
+          : 10;
+        if (els.tableResumeBtn) els.tableResumeBtn.textContent = "סגור ✔";
+        buildColorfulTable(els.modalTableGrid, els.modalCrossBadge, sz);
         els.tableModal.classList.add("open");
       }
 
@@ -13576,6 +13833,9 @@
       if (els.helpHowToBtn) {
         els.helpHowToBtn.addEventListener("click", () => openHowToModal(null));
       }
+      if (els.openTablePracticeBtn) {
+        els.openTablePracticeBtn.addEventListener("click", openStandaloneTableModal);
+      }
       if (els.homeChestBtn) {
         els.homeChestBtn.addEventListener("click", () => { playSFX("click"); openChestModal(); });
       }
@@ -13661,7 +13921,6 @@
       }
 
       els.headerHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
-      els.studyHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
       els.summaryHomeBtn.addEventListener("click", () => { playSFX("click"); enterMainMenu("home"); });
 
       document.querySelectorAll(".cr-nav-btn[data-menu-tab]").forEach(btn => {
@@ -13745,16 +14004,41 @@
         renderMenuUI();
       });
 
-      document.querySelectorAll("[data-level]").forEach(btn => {
+      if (els.homePlayNowBtn) {
+        els.homePlayNowBtn.addEventListener("click", () => {
+          const maxN = (session.profile && session.profile.preferredMaxNum) || session.selectedMaxNum || 5;
+          launchRunDirect(maxN);
+        });
+      }
+      if (els.homeToggleConfigBtn && els.homeConfigDrawer) {
+        els.homeToggleConfigBtn.addEventListener("click", () => {
+          playSFX("click");
+          const isHidden = els.homeConfigDrawer.classList.toggle("hidden");
+          els.homeToggleConfigBtn.textContent = isHidden ? "⚙️ שנה" : "✔ סגור";
+        });
+      }
+      if (els.homeToggleStatsBtn && els.homeStatsCard) {
+        els.homeToggleStatsBtn.addEventListener("click", () => {
+          playSFX("click");
+          els.homeStatsCard.classList.toggle("hidden");
+        });
+      }
+      document.querySelectorAll(".subtab-btn[data-sub-tab]").forEach(btn => {
         btn.addEventListener("click", () => {
-          openStudyWarmup(Number(btn.dataset.level));
+          playSFX("click");
+          switchMenuTab(btn.dataset.subTab);
         });
       });
 
-      els.studySkipBtn.addEventListener("click", () => {
-        trackFeature("studySkipped", 1);
-        saveActiveProfile();
-        startGameRun();
+      document.querySelectorAll("#homeLevelChips [data-level]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lvl = Number(btn.dataset.level) || 5;
+          session.selectedMaxNum = lvl;
+          session.profile.preferredMaxNum = lvl;
+          playSFX("click");
+          saveActiveProfile();
+          renderHomeRunSummary();
+        });
       });
       els.summaryRunAgainBtn.addEventListener("click", startGameRun);
 
