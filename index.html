@@ -4869,7 +4869,7 @@
             <div class="admin-controls-row">
               <h2 class="admin-card-title">👥 פירוט מלא לפי שחקן (לחצו לפרטי Engagement מלאים)</h2>
               <div style="display:flex;flex-wrap:wrap;gap:8px;flex:1 1 320px;justify-content:flex-end;">
-                <input id="adminSearchInput" class="admin-search-input" type="search" placeholder="חיפוש שחקן לפי שם..." aria-label="חיפוש שחקן" />
+                <input id="adminSearchInput" class="admin-search-input" type="search" name="player_filter_query_noautofill" autocomplete="off" spellcheck="false" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="חיפוש שחקן לפי שם..." aria-label="חיפוש שחקן" />
                 <select id="adminPlayerFilterSelect" class="admin-select" aria-label="סינון קטגוריית שחקנים">
                   <option value="all">הכל (פעילים + מחוקים)</option>
                   <option value="active">שחקנים פעילים בלבד</option>
@@ -5290,9 +5290,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=5.2.0"></script>
-  <script src="libs/engine3d.js?v=5.2.0"></script>
-  <script src="libs/cloud.js?v=5.2.0"></script>
+  <script src="libs/three.min.js?v=5.2.1"></script>
+  <script src="libs/engine3d.js?v=5.2.1"></script>
+  <script src="libs/cloud.js?v=5.2.1"></script>
   <script>
     (() => {
       "use strict";
@@ -5307,7 +5307,7 @@
       const FEEDBACK_COOLDOWNS_KEY = "mult_surfer_feedback_cooldowns_v1";
       const FEEDBACK_LOCAL_KEY = "mult_surfer_feedback_local_v1";
       const FEEDBACK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-      const APP_VERSION = "v5.2.0";
+      const APP_VERSION = "v5.2.1";
       const FEEDBACK_CATEGORY_LABELS = {
         idea: "💡 רעיון לשיפור",
         bug: "🐞 תקלה / באג",
@@ -6344,9 +6344,28 @@
         session.isGuest = false;
         session.isAdmin = true;
         session.userKey = null;
+        session.adminTab = "overview";
+        session.adminCardsFilter = "all";
+        // Always start with clean search & filters (and prevent browser password autofill!)
+        if (els.adminSearchInput) {
+          els.adminSearchInput.value = "";
+          els.adminSearchInput.setAttribute("readonly", "readonly");
+        }
+        if (els.adminPlayerFilterSelect) els.adminPlayerFilterSelect.value = "all";
+        if (els.adminSortSelect) els.adminSortSelect.value = "lastSeen";
+        if (els.adminCardsRarityFilter) els.adminCardsRarityFilter.value = "all";
+        if (els.adminFeedbackStatusFilter) els.adminFeedbackStatusFilter.value = "all";
+        if (els.adminFeedbackCatFilter) els.adminFeedbackCatFilter.value = "all";
         showScreen("admin");
         renderAdminDashboard(true);
         MusicEngine.stop();
+        // Extra guard against delayed browser autofill right after adminPassForm submit
+        setTimeout(() => {
+          if (els.adminSearchInput && els.adminSearchInput.value.trim().toLowerCase() === ADMIN_EMAIL) {
+            els.adminSearchInput.value = "";
+            if (session.isAdmin) renderAdminDashboard(false);
+          }
+        }, 180);
       }
 
       function openPlayerPassLoginModal(pending) {
@@ -10826,6 +10845,15 @@
         });
       }
 
+      function escapeHTML(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
       async function fetchAdminFeedbackItems() {
         if (!session.isAdmin) return [];
         const localItems = readLocalFeedbackList();
@@ -11121,7 +11149,11 @@
         renderAdminBarList(els.adminEasterEggsSummary, eggRows, "אין קלפי Easter Egg.");
 
         // Per-Player Cards (filtered & sorted; deleted profiles ALWAYS shown at bottom or via "פרופילים מחוקים" filter!)
-        const q = (els.adminSearchInput.value || "").trim().toLowerCase();
+        let q = (els.adminSearchInput.value || "").trim().toLowerCase();
+        if (q === ADMIN_EMAIL) {
+          els.adminSearchInput.value = "";
+          q = "";
+        }
         const sortBy = els.adminSortSelect.value || "lastSeen";
         const filterMode = (els.adminPlayerFilterSelect && els.adminPlayerFilterSelect.value) || "all";
 
