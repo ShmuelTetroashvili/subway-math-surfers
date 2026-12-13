@@ -20,6 +20,10 @@
 
   const LEASE_TTL_MS = 45000;
   const HEARTBEAT_INTERVAL_MS = 15000;
+  const FEEDBACK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+  const VALID_FEEDBACK_CATEGORIES = new Set(["bug", "difficulty", "design", "idea", "other"]);
+  const VALID_FEEDBACK_MOODS = new Set(["love", "ok", "improve"]);
+  const VALID_FEEDBACK_STATUSES = new Set(["new", "done"]);
   const VALID_AVATARS = new Set([
     "fox", "unicorn", "lion", "robot", "panda",
     "dragon", "astronaut", "owl", "penguin", "cat"
@@ -199,6 +203,7 @@
         getDoc: fsMod.getDoc,
         getDocs: fsMod.getDocs,
         setDoc: fsMod.setDoc,
+        updateDoc: fsMod.updateDoc,
         deleteDoc: fsMod.deleteDoc,
         runTransaction: fsMod.runTransaction,
         increment: fsMod.increment
@@ -625,6 +630,195 @@
     }
   }
 
+  // ============================================================================
+  // ANONYMOUS-SAFE USER FEEDBACK SYSTEM (30-DAY SERVER-ENFORCED COOLDOWN)
+  // - feedbackCooldowns/{userKey}: stores ONLY lastSubmittedAt (no content, list forbidden!)
+  // - feedback/{randomId}: stores ONLY feedback content (no userKey, day-rounded date, null sender when anonymous!)
+  // ============================================================================
+  function generateRandomFeedbackId() {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let out = "fb_";
+    if (global.crypto && typeof global.crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      global.crypto.getRandomValues(bytes);
+      for (let i = 0; i < bytes.length; i++) out += chars[bytes[i] % chars.length];
+      return out;
+    }
+    for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  async function checkFeedbackCooldown(userKey) {
+    const docId = toDocId(userKey);
+    if (!docId) return { ok: false, canSubmit: false, remainingMs: 0, remainingDays: 0, fromCloud: false };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, canSubmit: true, remainingMs: 0, remainingDays: 0, lastSubmittedAt: 0, fromCloud: false };
+    }
+
+    try {
+      const snap = await withTimeout(fb.getDoc(fb.doc(fb.db, "feedbackCooldowns", docId)), 5000);
+      if (!snap.exists()) {
+        return { ok: true, canSubmit: true, remainingMs: 0, remainingDays: 0, lastSubmittedAt: 0, fromCloud: true };
+      }
+      const lastTs = Number(snap.data().lastSubmittedAt) || 0;
+      const elapsed = Date.now() - lastTs;
+      const remainingMs = Math.max(0, FEEDBACK_COOLDOWN_MS - elapsed);
+      const remainingDays = remainingMs > 0 ? Math.ceil(remainingMs / 86400000) : 0;
+      return {
+        ok: true,
+        canSubmit: remainingMs <= 0,
+        remainingMs,
+        remainingDays,
+        lastSubmittedAt: lastTs,
+        fromCloud: true
+      };
+    } catch (err) {
+      console.warn("CloudDB checkFeedbackCooldown failed:", err && err.message ? err.message : err);
+      return { ok: false, canSubmit: true, remainingMs: 0, remainingDays: 0, lastSubmittedAt: 0, fromCloud: false };
+    }
+  }
+
+  async function submitFeedback(userKey, entry) {
+    const docId = toDocId(userKey);
+    if (!docId) return { ok: false, reason: "INVALID_KEY" };
+
+    const category = VALID_FEEDBACK_CATEGORIES.has(entry && entry.category) ? entry.category : "other";
+    const mood = VALID_FEEDBACK_MOODS.has(entry && entry.mood) ? entry.mood : "ok";
+    const message = String((entry && entry.message) || "").trim().slice(0, 500);
+    if (message.length < 3) return { ok: false, reason: "MESSAGE_TOO_SHORT" };
+
+    const isAnonymous = Boolean(entry && entry.isAnonymous);
+    const cleanSender = isAnonymous
+      ? null
+      : (String((entry && entry.senderName) || "שחקן").trim().slice(0, 50) || "שחקן");
+    const appVersion = String((entry && entry.appVersion) || "v5.2.0").trim().slice(0, 24) || "v5.2.0";
+
+    const now = Date.now();
+    // Day-rounded UTC midnight timestamp so Admin can sort by date without ever correlating exact time-of-day!
+    const submittedDay = Math.floor(now / 86400000) * 86400000;
+    const feedbackId = generateRandomFeedbackId();
+    const payload = {
+      category,
+      mood,
+      message,
+      isAnonymous,
+      senderName: cleanSender,
+      submittedDay,
+      appVersion,
+      status: "new"
+    };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, fromCloud: false, id: feedbackId, entry: payload, lastSubmittedAt: now };
+    }
+
+    const cooldownRef = fb.doc(fb.db, "feedbackCooldowns", docId);
+    const feedbackRef = fb.doc(fb.db, "feedback", feedbackId);
+    try {
+      await withTimeout(
+        fb.runTransaction(fb.db, async tx => {
+          const cdSnap = await tx.get(cooldownRef);
+          const txNow = Date.now();
+          if (cdSnap.exists()) {
+            const prevTs = Number(cdSnap.data().lastSubmittedAt) || 0;
+            const remainingMs = FEEDBACK_COOLDOWN_MS - (txNow - prevTs);
+            if (remainingMs > 0) {
+              const err = new Error("COOLDOWN_ACTIVE");
+              err.code = "COOLDOWN_ACTIVE";
+              err.remainingDays = Math.ceil(remainingMs / 86400000);
+              err.lastSubmittedAt = prevTs;
+              throw err;
+            }
+          }
+          tx.set(cooldownRef, { lastSubmittedAt: txNow });
+          tx.set(feedbackRef, payload);
+        }),
+        8000
+      );
+      return { ok: true, fromCloud: true, id: feedbackId, entry: payload, lastSubmittedAt: now };
+    } catch (err) {
+      if (err && err.code === "COOLDOWN_ACTIVE") {
+        return {
+          ok: false,
+          fromCloud: true,
+          reason: "COOLDOWN_ACTIVE",
+          remainingDays: err.remainingDays || 30,
+          lastSubmittedAt: err.lastSubmittedAt || now
+        };
+      }
+      console.warn("CloudDB submitFeedback failed:", err && err.message ? err.message : err);
+      return { ok: false, fromCloud: false, reason: (err && err.code) || (err && err.message) || "SUBMIT_FAILED" };
+    }
+  }
+
+  async function fetchAllFeedback() {
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { fromCloud: false, items: [] };
+    }
+    try {
+      const snap = await withTimeout(fb.getDocs(fb.collection(fb.db, "feedback")), 8000);
+      const items = [];
+      snap.forEach(d => {
+        const data = d.data() || {};
+        items.push({
+          id: d.id,
+          category: VALID_FEEDBACK_CATEGORIES.has(data.category) ? data.category : "other",
+          mood: VALID_FEEDBACK_MOODS.has(data.mood) ? data.mood : "ok",
+          message: String(data.message || ""),
+          isAnonymous: Boolean(data.isAnonymous),
+          senderName: data.isAnonymous ? null : (data.senderName || null),
+          submittedDay: Number(data.submittedDay) || 0,
+          appVersion: String(data.appVersion || ""),
+          status: VALID_FEEDBACK_STATUSES.has(data.status) ? data.status : "new"
+        });
+      });
+      items.sort((a, b) => (b.submittedDay - a.submittedDay) || (a.status === "new" ? -1 : 1));
+      return { fromCloud: true, items };
+    } catch (err) {
+      console.warn("CloudDB fetchAllFeedback failed:", err && err.message ? err.message : err);
+      return { fromCloud: false, items: [] };
+    }
+  }
+
+  async function updateFeedbackStatus(feedbackId, nextStatus) {
+    const id = String(feedbackId || "").trim();
+    const status = VALID_FEEDBACK_STATUSES.has(nextStatus) ? nextStatus : "done";
+    if (!id) return { ok: false, reason: "INVALID_ID" };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, fromCloud: false, status };
+    }
+    try {
+      await withTimeout(fb.updateDoc(fb.doc(fb.db, "feedback", id), { status }), 6000);
+      return { ok: true, fromCloud: true, status };
+    } catch (err) {
+      console.warn("CloudDB updateFeedbackStatus failed:", err && err.message ? err.message : err);
+      return { ok: false, fromCloud: false, reason: (err && err.code) || "UPDATE_FAILED" };
+    }
+  }
+
+  async function deleteFeedbackEntry(feedbackId) {
+    const id = String(feedbackId || "").trim();
+    if (!id) return { ok: false, reason: "INVALID_ID" };
+
+    await withTimeout(ready, 5000).catch(() => false);
+    if (!online || !fb) {
+      return { ok: true, fromCloud: false };
+    }
+    try {
+      await withTimeout(fb.deleteDoc(fb.doc(fb.db, "feedback", id)), 6000);
+      return { ok: true, fromCloud: true };
+    } catch (err) {
+      console.warn("CloudDB deleteFeedbackEntry failed:", err && err.message ? err.message : err);
+      return { ok: false, fromCloud: false, reason: (err && err.code) || "DELETE_FAILED" };
+    }
+  }
+
   // Immediately release active username lock when player closes or navigates away from tab
   global.addEventListener("pagehide", () => {
     if (activeSessionKey) {
@@ -655,6 +849,12 @@
     fetchDeletedPlayers,
     deleteAndArchivePlayer,
     restoreDeletedPlayer,
-    permanentlyPurgeDeletedPlayer
+    permanentlyPurgeDeletedPlayer,
+    FEEDBACK_COOLDOWN_MS,
+    checkFeedbackCooldown,
+    submitFeedback,
+    fetchAllFeedback,
+    updateFeedbackStatus,
+    deleteFeedbackEntry
   };
 })(window);

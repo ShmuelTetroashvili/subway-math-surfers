@@ -72,6 +72,34 @@ rules_version = '2';
 //   - update: valid schema + non-decreasing aggregate counters
 //   - delete: denied
 //
+// Collection: feedbackCooldowns
+// Document ID: {userKey} — normalized lowercase trimmed username (1..64 chars)
+// Allowed Fields ONLY (1 field, required):
+//   - lastSubmittedAt: number (required, epoch ms, request.time +/- 5 minutes)
+// Access:
+//   - get: valid normalized userKey (self-check before opening feedback form)
+//   - list: denied (preserves true anonymity; prevents correlating users with feedback)
+//   - create: valid normalized userKey + valid timestamp within +/- 5 minutes
+//   - update: valid normalized userKey + valid timestamp + >= 30 days elapsed since lastSubmittedAt
+//   - delete: denied (cannot wipe own cooldown to bypass 30-day limit)
+//
+// Collection: feedback
+// Document ID: {feedbackId} — random ID string (10..64 chars; unlinked from userKey)
+// Allowed Fields ONLY (8 fields, all required):
+//   - category: string (required, enum: 'bug' | 'difficulty' | 'design' | 'idea' | 'other')
+//   - mood: string (required, enum: 'love' | 'ok' | 'improve')
+//   - message: string (required, 3..500 chars, >= 3 chars after trim)
+//   - isAnonymous: bool (required)
+//   - senderName: null if isAnonymous == true; else string (1..50 chars, non-blank after trim)
+//   - submittedDay: number (required, UTC day-rounded epoch ms, 0..request.time + 24h)
+//   - appVersion: string (required, 1..24 chars, non-blank after trim)
+//   - status: string (required, enum: 'new' | 'done'; must be 'new' on create)
+// Access:
+//   - read: public (Admin Dashboard feedback view; zero PII on anonymous entries, no userKey)
+//   - create: valid feedbackId + full 8-field schema validation + status == 'new'
+//   - update: valid feedbackId + full schema validation + only 'status' field modified (in ['new', 'done'])
+//   - delete: valid feedbackId (Admin triage cleanup)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -264,6 +292,77 @@ service cloud.firestore {
              isMonotonicCounterField(resource.data, request.resource.data, 'gatesPassed');
     }
 
+    // Validate feedback cooldown document (exact 1 field within +/- 5 minutes of server time)
+    // Explicitly handles int and float in CEL to avoid mixed-type arithmetic/comparison errors.
+    function isValidFeedbackCooldown(data) {
+      let nowMs = request.time.toMillis();
+      return data.keys().hasOnly(['lastSubmittedAt']) &&
+             data.keys().hasAll(['lastSubmittedAt']) &&
+             ((data.lastSubmittedAt is int &&
+               data.lastSubmittedAt >= nowMs - 300000 &&
+               data.lastSubmittedAt <= nowMs + 300000) ||
+              (data.lastSubmittedAt is float &&
+               data.lastSubmittedAt >= float(nowMs - 300000) &&
+               data.lastSubmittedAt <= float(nowMs + 300000)));
+    }
+
+    // Enforce exact 30-day (2,592,000,000 ms) server-time cooldown between feedback submissions
+    function isCooldownElapsed(existing) {
+      let nowMs = request.time.toMillis();
+      return ('lastSubmittedAt' in existing) &&
+             ((existing.lastSubmittedAt is int &&
+               (nowMs - existing.lastSubmittedAt) >= 2592000000) ||
+              (existing.lastSubmittedAt is float &&
+               (float(nowMs) - existing.lastSubmittedAt) >= 2592000000.0));
+    }
+
+    // Validate random feedback document ID (10..64 chars)
+    function isValidFeedbackId(feedbackId) {
+      return feedbackId is string &&
+             feedbackId.size() >= 10 &&
+             feedbackId.size() <= 64;
+    }
+
+    // Validate full feedback document schema, enums, anonymity invariant, ranges, and size limits
+    function isValidFeedbackDoc(data) {
+      let nowMs = request.time.toMillis();
+      return data.keys().hasOnly([
+               'category', 'mood', 'message', 'isAnonymous',
+               'senderName', 'submittedDay', 'appVersion', 'status'
+             ]) &&
+             data.keys().hasAll([
+               'category', 'mood', 'message', 'isAnonymous',
+               'senderName', 'submittedDay', 'appVersion', 'status'
+             ]) &&
+             data.category is string &&
+             data.category in ['bug', 'difficulty', 'design', 'idea', 'other'] &&
+             data.mood is string &&
+             data.mood in ['love', 'ok', 'improve'] &&
+             data.message is string &&
+             data.message.size() >= 3 &&
+             data.message.size() <= 500 &&
+             data.message.trim().size() >= 3 &&
+             data.isAnonymous is bool &&
+             ((data.isAnonymous == true && data.senderName == null) ||
+              (data.isAnonymous == false &&
+               data.senderName is string &&
+               data.senderName.size() >= 1 &&
+               data.senderName.size() <= 50 &&
+               data.senderName.trim().size() >= 1)) &&
+             ((data.submittedDay is int &&
+               data.submittedDay >= 0 &&
+               data.submittedDay <= nowMs + 86400000) ||
+              (data.submittedDay is float &&
+               data.submittedDay >= 0.0 &&
+               data.submittedDay <= float(nowMs + 86400000))) &&
+             data.appVersion is string &&
+             data.appVersion.size() >= 1 &&
+             data.appVersion.size() <= 24 &&
+             data.appVersion.trim().size() >= 1 &&
+             data.status is string &&
+             data.status in ['new', 'done'];
+    }
+
     // ===============================================================
     // Default Deny Rule
     // ===============================================================
@@ -310,6 +409,31 @@ service cloud.firestore {
       allow update: if isValidGuestTelemetry(request.resource.data) &&
                        isMonotonicGuestTelemetryUpdate();
       allow delete: if false;
+    }
+
+    // Per-user 30-day feedback cooldown tracker (unlinked from feedback docs; listing strictly denied)
+    match /feedbackCooldowns/{userKey} {
+      allow get: if isValidPlayerKey(userKey);
+      allow list: if false;
+      allow create: if isValidPlayerKey(userKey) &&
+                       isValidFeedbackCooldown(request.resource.data);
+      allow update: if isValidPlayerKey(userKey) &&
+                       isValidFeedbackCooldown(request.resource.data) &&
+                       isCooldownElapsed(resource.data);
+      allow delete: if false;
+    }
+
+    // Anonymous / optional-name user feedback entries (unlinked from userKey)
+    match /feedback/{feedbackId} {
+      allow read: if true;
+      allow create: if isValidFeedbackId(feedbackId) &&
+                       isValidFeedbackDoc(request.resource.data) &&
+                       request.resource.data.status == 'new';
+      allow update: if isValidFeedbackId(feedbackId) &&
+                       isValidFeedbackDoc(request.resource.data) &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+                       request.resource.data.status in ['new', 'done'];
+      allow delete: if isValidFeedbackId(feedbackId);
     }
   }
 }

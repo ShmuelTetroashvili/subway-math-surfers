@@ -3907,6 +3907,218 @@
       cursor: pointer;
     }
 
+    /* User Feedback Modal & Admin Feedback Inbox */
+    .fb-section-label {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .fb-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fb-chip {
+      border: 2px solid #D8CCA8;
+      background: #FFFDF7;
+      color: var(--text-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+    }
+    .fb-chip:hover { background: #FEF3C7; }
+    .fb-chip.active {
+      background: linear-gradient(180deg, #EFF6FF, #DBEAFE);
+      border-color: #2563EB;
+      color: #1E3A8A;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
+    }
+    .fb-mood-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .fb-mood-btn {
+      border: 2px solid #E2CE83;
+      background: #FFFDF7;
+      border-radius: 14px;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .fb-mood-btn .fb-mood-emo { font-size: 1.45rem; line-height: 1.1; }
+    .fb-mood-btn.active {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.22);
+    }
+    .fb-textarea {
+      width: 100%;
+      min-height: 108px;
+      max-height: 200px;
+      resize: vertical;
+      border: 2px solid #D8CCA8;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      background: #FFFFFF;
+      line-height: 1.45;
+      box-sizing: border-box;
+    }
+    .fb-textarea:focus {
+      outline: none;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+    .fb-char-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .fb-anon-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #F5F3FF;
+      border: 2px solid #C4B5FD;
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: right;
+      user-select: none;
+    }
+    .fb-anon-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: #6D28D9;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .fb-anon-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #4C1D95;
+      display: block;
+    }
+    .fb-anon-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #5B21B6;
+      display: block;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .fb-cooldown-box {
+      background: #EFF6FF;
+      border: 2px solid #93C5FD;
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      color: #1E3A8A;
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+    .fb-cooldown-box .fb-cd-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .admin-fb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .admin-fb-card {
+      background: #FFFDF7;
+      border: 2px solid #E5D4A1;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-fb-card.is-new {
+      border-color: #3B82F6;
+      background: #F8FAFF;
+    }
+    .admin-fb-card.is-done {
+      opacity: 0.78;
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+    }
+    .admin-fb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .admin-fb-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 900;
+    }
+    .fb-badge.cat { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .fb-badge.anon { background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD; }
+    .fb-badge.named { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+    .fb-badge.status-new { background: #2563EB; color: #FFFFFF; }
+    .fb-badge.status-done { background: #10B981; color: #FFFFFF; }
+    .fb-badge.meta { background: #F1F5F9; color: #475569; }
+    .admin-fb-msg {
+      background: #FFFFFF;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .admin-fb-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .admin-detail-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -4108,6 +4320,7 @@
           </div>
           <button id="helpHowToBtn" class="btn hdr-drawer-item btn-blue" type="button" role="menuitem">❓ איך משחקים</button>
           <button id="openTablePracticeBtn" class="btn hdr-drawer-item btn-amber" type="button" role="menuitem">📊 לוח הכפל</button>
+          <button id="openFeedbackBtn" class="btn hdr-drawer-item btn-green hidden" type="button" role="menuitem">💬 שלח משוב למפתח</button>
           <button id="openPlayerPassBtn" class="btn hdr-drawer-item btn-purple hidden" type="button" role="menuitem">🔓 סיסמת פרופיל</button>
           <button id="openDeleteAccountBtn" class="btn hdr-drawer-item btn-delete-acct hidden" type="button" role="menuitem">🗑️ מחיקת משתמש</button>
           <div id="headerLogoutDivider" class="hdr-drawer-divider hidden"></div>
@@ -4624,6 +4837,7 @@
         <div class="admin-view-tabs" role="tablist">
           <button id="adminTabOverview" class="admin-view-tab active" data-admin-tab="overview" type="button">📊 סקירה ושחקנים</button>
           <button id="adminTabCards" class="admin-view-tab" data-admin-tab="cards" type="button">🃏 עמוד קלפים (מי השיג כל קלף)</button>
+          <button id="adminTabFeedback" class="admin-view-tab" data-admin-tab="feedback" type="button">💬 משובים</button>
         </div>
 
         <div id="adminOverviewView" style="display:flex;flex-direction:column;gap:12px;">
@@ -4692,6 +4906,30 @@
               </select>
             </div>
             <div id="adminCardsGrid" class="admin-cards-grid"></div>
+          </div>
+        </div>
+
+        <div id="adminFeedbackView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="admin-card">
+            <div class="admin-controls-row">
+              <h2 class="admin-card-title">💬 תיבת משובים מהשחקנים (גישה למנהל בלבד — אנונימיות נשמרת מלאה!)</h2>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;">
+                <select id="adminFeedbackStatusFilter" class="admin-select" aria-label="סינון משובים לפי סטטוס">
+                  <option value="all">הכל (חדשים + טופלו)</option>
+                  <option value="new">🆕 חדשים בלבד</option>
+                  <option value="done">✅ שטופלו בלבד</option>
+                </select>
+                <select id="adminFeedbackCatFilter" class="admin-select" aria-label="סינון משובים לפי נושא">
+                  <option value="all">כל הנושאים</option>
+                  <option value="bug">🐞 תקלה / באג</option>
+                  <option value="difficulty">🧮 רמת הקושי</option>
+                  <option value="design">🎨 דמויות ועיצוב</option>
+                  <option value="idea">💡 רעיון לשיפור</option>
+                  <option value="other">💬 אחר</option>
+                </select>
+              </div>
+            </div>
+            <div id="adminFeedbackList" class="admin-fb-list"></div>
           </div>
         </div>
       </div>
@@ -4980,9 +5218,81 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=5.1.0"></script>
-  <script src="libs/engine3d.js?v=5.1.0"></script>
-  <script src="libs/cloud.js?v=5.1.0"></script>
+  <!-- =========================================================================
+       MODAL 8: USER FEEDBACK MODAL (30-DAY SERVER COOLDOWN + TRUE ANONYMITY!)
+  ========================================================================= -->
+  <div id="feedbackModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="feedbackModalTitle" class="modal-title">💬 שליחת משוב למפתח המשחק</h3>
+        <button class="btn btn-close" data-close-modal="feedbackModal" type="button" aria-label="סגור">✕</button>
+      </div>
+
+      <div id="feedbackLoadingBox" class="fb-cooldown-box hidden">
+        ⏳ בודק זמינות שליחת משוב...
+      </div>
+
+      <div id="feedbackCooldownBox" class="fb-cooldown-box hidden">
+        <span class="fb-cd-icon">🙏</span>
+        <div id="feedbackCooldownText">כבר שלחת משוב ב־30 הימים האחרונים.</div>
+      </div>
+
+      <form id="feedbackForm" style="display:flex;flex-direction:column;gap:12px;" novalidate>
+        <div>
+          <span class="fb-section-label">על מה תרצו לספר לנו?</span>
+          <div id="feedbackCategoryRow" class="fb-chip-row" role="radiogroup" aria-label="נושא המשוב">
+            <button class="fb-chip active" type="button" data-fb-cat="idea">💡 רעיון לשיפור</button>
+            <button class="fb-chip" type="button" data-fb-cat="bug">🐞 תקלה / באג</button>
+            <button class="fb-chip" type="button" data-fb-cat="difficulty">🧮 רמת הקושי</button>
+            <button class="fb-chip" type="button" data-fb-cat="design">🎨 דמויות ועיצוב</button>
+            <button class="fb-chip" type="button" data-fb-cat="other">💬 אחר</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="fb-section-label">איך החוויה שלכם במשחק?</span>
+          <div id="feedbackMoodRow" class="fb-mood-row" role="radiogroup" aria-label="דירוג חוויה">
+            <button class="fb-mood-btn" type="button" data-fb-mood="love"><span class="fb-mood-emo">😍</span><span>אהבתי!</span></button>
+            <button class="fb-mood-btn active" type="button" data-fb-mood="ok"><span class="fb-mood-emo">🙂</span><span>נחמד</span></button>
+            <button class="fb-mood-btn" type="button" data-fb-mood="improve"><span class="fb-mood-emo">😕</span><span>יש מה לשפר</span></button>
+          </div>
+        </div>
+
+        <div>
+          <label class="fb-section-label" for="feedbackMessageInput">מה פחות אהבתם או מה הייתם משנים/משפרים?</label>
+          <textarea
+            id="feedbackMessageInput"
+            class="fb-textarea"
+            maxlength="500"
+            placeholder="כתבו כאן בחופשיות מה פחות אהבתם, מה מבלבל או איזה שיפור הייתם רוצים לראות במשחק..."
+          ></textarea>
+          <div class="fb-char-row">
+            <span>ניתן לשלוח משוב אחד בכל 30 ימים</span>
+            <span id="feedbackCharCount">0 / 500</span>
+          </div>
+        </div>
+
+        <label class="fb-anon-label" for="feedbackAnonCheck">
+          <input id="feedbackAnonCheck" type="checkbox" checked />
+          <div>
+            <span class="fb-anon-title">🕵️ שלח באנונימיות מלאה (מומלץ)</span>
+            <span class="fb-anon-sub">גם מנהל המשחק לא יוכל לדעת מי שלח — השם שלך כלל לא נשמר עם המשוב.</span>
+          </div>
+        </label>
+
+        <div id="feedbackErrorSlot" class="login-error" role="alert"></div>
+
+        <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:0;">
+          <button id="feedbackCancelBtn" class="btn btn-3d btn-neutral btn-menu-mini" type="button">ביטול</button>
+          <button id="feedbackSubmitBtn" class="btn btn-3d btn-green btn-menu-mini" type="submit">📨 שלח משוב</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="libs/three.min.js?v=5.2.0"></script>
+  <script src="libs/engine3d.js?v=5.2.0"></script>
+  <script src="libs/cloud.js?v=5.2.0"></script>
   <script>
     (() => {
       "use strict";
@@ -4994,6 +5304,22 @@
       const DELETED_PROFILES_KEY = "mult_surfer_deleted_profiles_v1";
       const ACTIVE_USER_KEY = "mult_surfer_active_user_v1";
       const GUEST_TELEMETRY_KEY = "mult_surfer_guest_telemetry_v1";
+      const FEEDBACK_COOLDOWNS_KEY = "mult_surfer_feedback_cooldowns_v1";
+      const FEEDBACK_LOCAL_KEY = "mult_surfer_feedback_local_v1";
+      const FEEDBACK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+      const APP_VERSION = "v5.2.0";
+      const FEEDBACK_CATEGORY_LABELS = {
+        idea: "💡 רעיון לשיפור",
+        bug: "🐞 תקלה / באג",
+        difficulty: "🧮 רמת הקושי",
+        design: "🎨 דמויות ועיצוב",
+        other: "💬 אחר"
+      };
+      const FEEDBACK_MOOD_LABELS = {
+        love: "😍 אהבתי!",
+        ok: "🙂 נחמד",
+        improve: "😕 יש מה לשפר"
+      };
       const ADMIN_EMAIL = "shmuel098765@gmail.com";
       const ADMIN_PASS_HASH = "ba95b69e";
       function verifyAdminPass(raw) {
@@ -6413,6 +6739,220 @@
         renderLoginScreen();
         MusicEngine.startTrack("menu");
         showToast(`🗑️ המשתמש "${displayName}" וכל הנתונים שלו נמחקו בהצלחה.`, 3800);
+      }
+
+      // =========================================================================
+      // USER FEEDBACK SYSTEM (30-DAY SERVER COOLDOWN + TRUE ANONYMITY)
+      // =========================================================================
+      function readLocalFeedbackCooldowns() {
+        try {
+          const raw = localStorage.getItem(FEEDBACK_COOLDOWNS_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (e) { return {}; }
+      }
+
+      function writeLocalFeedbackCooldown(userKey, ts) {
+        try {
+          const all = readLocalFeedbackCooldowns();
+          all[userKey] = Number(ts) || Date.now();
+          localStorage.setItem(FEEDBACK_COOLDOWNS_KEY, JSON.stringify(all));
+        } catch (e) {}
+      }
+
+      function readLocalFeedbackList() {
+        try {
+          const raw = localStorage.getItem(FEEDBACK_LOCAL_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+
+      function writeLocalFeedbackList(items) {
+        try {
+          localStorage.setItem(FEEDBACK_LOCAL_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+        } catch (e) {}
+      }
+
+      function formatDaysHe(days) {
+        const d = Math.max(1, Math.ceil(Number(days) || 1));
+        if (d === 1) return "יום אחד";
+        if (d === 2) return "יומיים";
+        return `${d} ימים`;
+      }
+
+      function setFeedbackModalState(mode, cooldownDays = 0) {
+        if (els.feedbackLoadingBox) els.feedbackLoadingBox.classList.toggle("hidden", mode !== "loading");
+        if (els.feedbackCooldownBox) els.feedbackCooldownBox.classList.toggle("hidden", mode !== "cooldown");
+        if (els.feedbackForm) els.feedbackForm.classList.toggle("hidden", mode !== "form");
+        if (mode === "cooldown" && els.feedbackCooldownText) {
+          els.feedbackCooldownText.innerHTML =
+            `תודה רבה! כבר שלחת משוב ב־30 הימים האחרונים.<br/>ניתן יהיה לשלוח משוב חדש בעוד <strong>${formatDaysHe(cooldownDays)}</strong>.`;
+        }
+      }
+
+      async function openFeedbackModal() {
+        if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) {
+          showToast("כדי לשלוח משוב יש להתחבר עם שם משתמש 😊", 2600);
+          return;
+        }
+        playSFX("click");
+        toggleHeaderMenu(false);
+        if (Runner.running && !Runner.paused && !Runner.ending) {
+          Runner.setPaused(true);
+          session.feedbackPausedRunner = true;
+        } else {
+          session.feedbackPausedRunner = false;
+        }
+
+        // Reset form state cleanly
+        session.feedbackCategory = "idea";
+        session.feedbackMood = "ok";
+        if (els.feedbackCategoryRow) {
+          els.feedbackCategoryRow.querySelectorAll("[data-fb-cat]").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.fbCat === "idea");
+          });
+        }
+        if (els.feedbackMoodRow) {
+          els.feedbackMoodRow.querySelectorAll("[data-fb-mood]").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.fbMood === "ok");
+          });
+        }
+        if (els.feedbackMessageInput) els.feedbackMessageInput.value = "";
+        if (els.feedbackCharCount) els.feedbackCharCount.textContent = "0 / 500";
+        if (els.feedbackAnonCheck) els.feedbackAnonCheck.checked = true;
+        if (els.feedbackErrorSlot) {
+          els.feedbackErrorSlot.textContent = "";
+          els.feedbackErrorSlot.classList.remove("visible");
+        }
+        if (els.feedbackSubmitBtn) {
+          els.feedbackSubmitBtn.disabled = false;
+          els.feedbackSubmitBtn.textContent = "📨 שלח משוב";
+        }
+
+        setFeedbackModalState("loading");
+        if (els.feedbackModal) els.feedbackModal.classList.add("open");
+
+        // Check BOTH cloud cooldown (authoritative) and local cooldown cache
+        const localAll = readLocalFeedbackCooldowns();
+        const localLast = Number(localAll[session.userKey]) || 0;
+        let lastTs = localLast;
+
+        if (window.CloudDB && typeof window.CloudDB.checkFeedbackCooldown === "function") {
+          const cd = await window.CloudDB.checkFeedbackCooldown(session.userKey);
+          if (cd && cd.fromCloud && cd.lastSubmittedAt > lastTs) {
+            lastTs = cd.lastSubmittedAt;
+            writeLocalFeedbackCooldown(session.userKey, lastTs);
+          }
+        }
+
+        const remainingMs = lastTs > 0 ? Math.max(0, FEEDBACK_COOLDOWN_MS - (Date.now() - lastTs)) : 0;
+        if (remainingMs > 0) {
+          setFeedbackModalState("cooldown", Math.ceil(remainingMs / 86400000));
+        } else {
+          setFeedbackModalState("form");
+        }
+      }
+
+      function closeFeedbackModal() {
+        if (els.feedbackModal) els.feedbackModal.classList.remove("open");
+        if (session.feedbackPausedRunner) {
+          session.feedbackPausedRunner = false;
+          if (Runner.running) Runner.setPaused(false);
+        }
+      }
+
+      async function handleFeedbackSubmit(e) {
+        if (e) e.preventDefault();
+        if (!session.isLoggedIn || session.isGuest || session.isAdmin || !session.userKey) return;
+
+        const msg = els.feedbackMessageInput ? els.feedbackMessageInput.value.trim() : "";
+        if (msg.length < 3) {
+          if (els.feedbackErrorSlot) {
+            els.feedbackErrorSlot.textContent = "נא לכתוב לפחות 3 תווים כדי שנוכל להבין את המשוב 😊";
+            els.feedbackErrorSlot.classList.add("visible");
+          }
+          return;
+        }
+        if (els.feedbackErrorSlot) {
+          els.feedbackErrorSlot.textContent = "";
+          els.feedbackErrorSlot.classList.remove("visible");
+        }
+
+        const isAnonymous = els.feedbackAnonCheck ? Boolean(els.feedbackAnonCheck.checked) : true;
+        const senderName = isAnonymous ? null : (session.profile.displayName || session.userKey);
+        const category = session.feedbackCategory || "idea";
+        const mood = session.feedbackMood || "ok";
+
+        if (els.feedbackSubmitBtn) {
+          els.feedbackSubmitBtn.disabled = true;
+          els.feedbackSubmitBtn.textContent = "שולח משוב... ⏳";
+        }
+
+        let res = null;
+        if (window.CloudDB && typeof window.CloudDB.submitFeedback === "function") {
+          res = await window.CloudDB.submitFeedback(session.userKey, {
+            category,
+            mood,
+            message: msg,
+            isAnonymous,
+            senderName,
+            appVersion: APP_VERSION
+          });
+        } else {
+          const now = Date.now();
+          res = {
+            ok: true,
+            fromCloud: false,
+            id: `fb_local_${now.toString(36)}`,
+            lastSubmittedAt: now,
+            entry: {
+              category,
+              mood,
+              message: msg.slice(0, 500),
+              isAnonymous,
+              senderName,
+              submittedDay: Math.floor(now / 86400000) * 86400000,
+              appVersion: APP_VERSION,
+              status: "new"
+            }
+          };
+        }
+
+        if (!res || !res.ok) {
+          if (res && res.reason === "COOLDOWN_ACTIVE") {
+            if (res.lastSubmittedAt) writeLocalFeedbackCooldown(session.userKey, res.lastSubmittedAt);
+            setFeedbackModalState("cooldown", res.remainingDays || 30);
+            return;
+          }
+          if (els.feedbackErrorSlot) {
+            els.feedbackErrorSlot.textContent = "לא הצלחנו לשלוח את המשוב כרגע. נסו שוב בעוד רגע 🙏";
+            els.feedbackErrorSlot.classList.add("visible");
+          }
+          if (els.feedbackSubmitBtn) {
+            els.feedbackSubmitBtn.disabled = false;
+            els.feedbackSubmitBtn.textContent = "📨 שלח משוב";
+          }
+          return;
+        }
+
+        // Persist cooldown locally & keep local fallback copy when offline
+        writeLocalFeedbackCooldown(session.userKey, res.lastSubmittedAt || Date.now());
+        if (!res.fromCloud && res.entry) {
+          const localList = readLocalFeedbackList();
+          localList.unshift({ id: res.id, ...res.entry });
+          writeLocalFeedbackList(localList);
+        }
+
+        playSFX("correct");
+        closeFeedbackModal();
+        showToast(
+          isAnonymous
+            ? "🕵️ המשוב שלך נשלח באנונימיות מלאה! תודה שעוזרים לשפר את המשחק 💙"
+            : "💬 המשוב שלך נשלח בהצלחה! תודה רבה שעוזרים לשפר את המשחק 💙",
+          3600,
+          true
+        );
       }
 
       /* =======================================================================
@@ -7993,6 +8533,20 @@
         headerLogoutBtn: document.getElementById("headerLogoutBtn"),
         headerLogoutDivider: document.getElementById("headerLogoutDivider"),
         openDeleteAccountBtn: document.getElementById("openDeleteAccountBtn"),
+        openFeedbackBtn: document.getElementById("openFeedbackBtn"),
+        feedbackModal: document.getElementById("feedbackModal"),
+        feedbackLoadingBox: document.getElementById("feedbackLoadingBox"),
+        feedbackCooldownBox: document.getElementById("feedbackCooldownBox"),
+        feedbackCooldownText: document.getElementById("feedbackCooldownText"),
+        feedbackForm: document.getElementById("feedbackForm"),
+        feedbackCategoryRow: document.getElementById("feedbackCategoryRow"),
+        feedbackMoodRow: document.getElementById("feedbackMoodRow"),
+        feedbackMessageInput: document.getElementById("feedbackMessageInput"),
+        feedbackCharCount: document.getElementById("feedbackCharCount"),
+        feedbackAnonCheck: document.getElementById("feedbackAnonCheck"),
+        feedbackErrorSlot: document.getElementById("feedbackErrorSlot"),
+        feedbackCancelBtn: document.getElementById("feedbackCancelBtn"),
+        feedbackSubmitBtn: document.getElementById("feedbackSubmitBtn"),
         deleteAccountModal: document.getElementById("deleteAccountModal"),
         deleteAccountNameDisplay: document.getElementById("deleteAccountNameDisplay"),
         deleteAccountConfirmCheck: document.getElementById("deleteAccountConfirmCheck"),
@@ -8224,8 +8778,13 @@
         adminExitBtn: document.getElementById("adminExitBtn"),
         adminTabOverview: document.getElementById("adminTabOverview"),
         adminTabCards: document.getElementById("adminTabCards"),
+        adminTabFeedback: document.getElementById("adminTabFeedback"),
         adminOverviewView: document.getElementById("adminOverviewView"),
         adminCardsView: document.getElementById("adminCardsView"),
+        adminFeedbackView: document.getElementById("adminFeedbackView"),
+        adminFeedbackStatusFilter: document.getElementById("adminFeedbackStatusFilter"),
+        adminFeedbackCatFilter: document.getElementById("adminFeedbackCatFilter"),
+        adminFeedbackList: document.getElementById("adminFeedbackList"),
         adminCardsRarityFilter: document.getElementById("adminCardsRarityFilter"),
         adminCardsGrid: document.getElementById("adminCardsGrid"),
         adminKpiGrid: document.getElementById("adminKpiGrid"),
@@ -8321,7 +8880,8 @@
           els.tableModal,
           els.chestModal,
           els.rewardRevealModal,
-          els.deleteAccountModal
+          els.deleteAccountModal,
+          els.feedbackModal
         ].forEach(m => { if (m) m.classList.remove("open"); });
         session.pendingFirstRunMaxNum = null;
         session.howToPausedRunner = false;
@@ -8344,6 +8904,9 @@
         }
         if (els.openDeleteAccountBtn) {
           els.openDeleteAccountBtn.classList.toggle("hidden", !logged || session.isGuest || session.isAdmin);
+        }
+        if (els.openFeedbackBtn) {
+          els.openFeedbackBtn.classList.toggle("hidden", !logged || session.isGuest || session.isAdmin);
         }
 
         const showHome = logged && session.activeScreen !== "menu" && session.activeScreen !== "login";
@@ -10263,10 +10826,148 @@
         });
       }
 
+      async function fetchAdminFeedbackItems() {
+        if (!session.isAdmin) return [];
+        const localItems = readLocalFeedbackList();
+        if (window.CloudDB && typeof window.CloudDB.fetchAllFeedback === "function") {
+          const res = await window.CloudDB.fetchAllFeedback();
+          if (res && res.fromCloud) {
+            return res.items || [];
+          }
+        }
+        return localItems;
+      }
+
+      function renderAdminFeedbackInbox() {
+        if (!session.isAdmin || !els.adminFeedbackList) return;
+        const allItems = Array.isArray(session.adminFeedbackItems) ? session.adminFeedbackItems : [];
+        const newCount = allItems.filter(it => it.status === "new").length;
+        if (els.adminTabFeedback) {
+          els.adminTabFeedback.textContent = newCount > 0 ? `💬 משובים (${newCount} חדשים)` : `💬 משובים (${allItems.length})`;
+        }
+
+        const statusFilter = els.adminFeedbackStatusFilter ? els.adminFeedbackStatusFilter.value : "all";
+        const catFilter = els.adminFeedbackCatFilter ? els.adminFeedbackCatFilter.value : "all";
+        const filtered = allItems.filter(it => {
+          if (statusFilter !== "all" && it.status !== statusFilter) return false;
+          if (catFilter !== "all" && it.category !== catFilter) return false;
+          return true;
+        });
+
+        els.adminFeedbackList.innerHTML = "";
+        if (filtered.length === 0) {
+          els.adminFeedbackList.innerHTML = `<div class="empty-msg">אין משובים להצגה בסינון הנוכחי 💬</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement("div");
+          card.className = `admin-fb-card ${item.status === "done" ? "is-done" : "is-new"}`;
+
+          const catLbl = FEEDBACK_CATEGORY_LABELS[item.category] || "💬 אחר";
+          const moodLbl = FEEDBACK_MOOD_LABELS[item.mood] || "🙂 נחמד";
+          const dateStr = item.submittedDay
+            ? new Date(item.submittedDay).toLocaleDateString("he-IL")
+            : "—";
+          const senderBadge = item.isAnonymous || !item.senderName
+            ? `<span class="fb-badge anon">🕵️ אנונימי</span>`
+            : `<span class="fb-badge named">👤 ${escapeHTML(item.senderName)}</span>`;
+          const statusBadge = item.status === "done"
+            ? `<span class="fb-badge status-done">✅ טופל</span>`
+            : `<span class="fb-badge status-new">🆕 חדש</span>`;
+
+          card.innerHTML = `
+            <div class="admin-fb-head">
+              <div class="admin-fb-badges">
+                ${statusBadge}
+                <span class="fb-badge cat">${catLbl}</span>
+                <span class="fb-badge meta">${moodLbl}</span>
+                ${senderBadge}
+              </div>
+              <div class="admin-fb-badges">
+                <span class="fb-badge meta">📅 ${dateStr}</span>
+                ${item.appVersion ? `<span class="fb-badge meta">${escapeHTML(item.appVersion)}</span>` : ""}
+              </div>
+            </div>
+            <div class="admin-fb-msg">${escapeHTML(item.message)}</div>
+            <div class="admin-fb-actions">
+              <button class="btn btn-tool ${item.status === "done" ? "btn-blue" : "btn-green"}" type="button" data-fb-toggle>
+                ${item.status === "done" ? "↩️ החזר לחדש" : "✅ סמן כטופל"}
+              </button>
+              <button class="btn btn-tool btn-logout" type="button" data-fb-delete>🗑️ מחק</button>
+            </div>
+          `;
+
+          const toggleBtn = card.querySelector("[data-fb-toggle]");
+          if (toggleBtn) {
+            toggleBtn.addEventListener("click", async () => {
+              playSFX("click");
+              const nextStatus = item.status === "done" ? "new" : "done";
+              toggleBtn.disabled = true;
+              const res = window.CloudDB && window.CloudDB.updateFeedbackStatus
+                ? await window.CloudDB.updateFeedbackStatus(item.id, nextStatus)
+                : { ok: true, fromCloud: false };
+              if (res && res.ok) {
+                item.status = nextStatus;
+                if (!res.fromCloud) writeLocalFeedbackList(allItems);
+                renderAdminFeedbackInbox();
+                showToast(nextStatus === "done" ? "המשוב סומן כטופל ✅" : "המשוב הוחזר לחדש 🆕", 1800);
+              } else {
+                toggleBtn.disabled = false;
+                showToast("שגיאה בעדכון סטטוס המשוב", 2200);
+              }
+            });
+          }
+
+          const delBtn = card.querySelector("[data-fb-delete]");
+          if (delBtn) {
+            let armed = false;
+            delBtn.addEventListener("click", async () => {
+              playSFX("click");
+              if (!armed) {
+                armed = true;
+                delBtn.textContent = "⚠️ לחץ שוב למחיקה";
+                setTimeout(() => {
+                  if (armed && delBtn.isConnected) {
+                    armed = false;
+                    delBtn.textContent = "🗑️ מחק";
+                  }
+                }, 4000);
+                return;
+              }
+              delBtn.disabled = true;
+              const res = window.CloudDB && window.CloudDB.deleteFeedbackEntry
+                ? await window.CloudDB.deleteFeedbackEntry(item.id)
+                : { ok: true, fromCloud: false };
+              if (res && res.ok) {
+                session.adminFeedbackItems = allItems.filter(x => x.id !== item.id);
+                if (!res.fromCloud) writeLocalFeedbackList(session.adminFeedbackItems);
+                renderAdminFeedbackInbox();
+                showToast("המשוב נמחק לצמיתות 🗑️", 2000);
+              } else {
+                delBtn.disabled = false;
+                armed = false;
+                delBtn.textContent = "🗑️ מחק";
+                showToast("שגיאה במחיקת המשוב", 2200);
+              }
+            });
+          }
+
+          els.adminFeedbackList.appendChild(card);
+        });
+      }
+
       async function renderAdminDashboard(forceRefresh = false) {
         if (forceRefresh || !session.cloudAdminData || !session.cloudAdminData.deletedPlayersMap) {
           els.adminSubtitle.textContent = "☁️ טוען נתוני שחקנים מכל המכשירים בענן...";
-          session.cloudAdminData = await fetchMergedPlayersData(true);
+          const [mergedRes, fbItems] = await Promise.all([
+            fetchMergedPlayersData(true),
+            fetchAdminFeedbackItems()
+          ]);
+          session.cloudAdminData = mergedRes;
+          session.adminFeedbackItems = fbItems;
+        } else if (!Array.isArray(session.adminFeedbackItems)) {
+          session.adminFeedbackItems = await fetchAdminFeedbackItems();
         }
         const mergedData = session.cloudAdminData;
         const all = mergedData.playersMap || {};
@@ -10339,13 +11040,16 @@
           ? `☁️ מסונכרן לענן (${ADMIN_EMAIL}) • ${players.length} שחקנים פעילים • 🟢 ${mergedData.onlineCount} מחוברים${delSuffix} • עודכן: ${formatDateTimeHe(Date.now())}`
           : `📱 תצוגה מקומית (${ADMIN_EMAIL}) • ${players.length} שחקנים פעילים${delSuffix} • עודכן: ${formatDateTimeHe(Date.now())}`;
 
-        // Toggle Admin View Tabs (Overview vs Cards Achievers Explorer)
-        const isCardsTab = session.adminTab === "cards";
-        if (els.adminTabOverview) els.adminTabOverview.classList.toggle("active", !isCardsTab);
-        if (els.adminTabCards) els.adminTabCards.classList.toggle("active", isCardsTab);
-        if (els.adminOverviewView) els.adminOverviewView.classList.toggle("hidden", isCardsTab);
-        if (els.adminCardsView) els.adminCardsView.classList.toggle("hidden", !isCardsTab);
+        // Toggle Admin View Tabs (Overview vs Cards Achievers Explorer vs Feedback Inbox)
+        const curAdminTab = session.adminTab || "overview";
+        if (els.adminTabOverview) els.adminTabOverview.classList.toggle("active", curAdminTab === "overview");
+        if (els.adminTabCards) els.adminTabCards.classList.toggle("active", curAdminTab === "cards");
+        if (els.adminTabFeedback) els.adminTabFeedback.classList.toggle("active", curAdminTab === "feedback");
+        if (els.adminOverviewView) els.adminOverviewView.classList.toggle("hidden", curAdminTab !== "overview");
+        if (els.adminCardsView) els.adminCardsView.classList.toggle("hidden", curAdminTab !== "cards");
+        if (els.adminFeedbackView) els.adminFeedbackView.classList.toggle("hidden", curAdminTab !== "feedback");
         renderAdminCardsExplorer(players);
+        renderAdminFeedbackInbox();
 
         // KPI Cards
         const kpis = [
@@ -10981,7 +11685,8 @@
           exportedAt: new Date().toISOString(),
           source: data && data.fromCloud ? "firebase_cloud_merged" : "local_only",
           guestTelemetry: data ? data.guestTel : readGuestTelemetry(),
-          players: data ? data.playersMap : readAllProfiles()
+          players: data ? data.playersMap : readAllProfiles(),
+          feedback: Array.isArray(session.adminFeedbackItems) ? session.adminFeedbackItems : []
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
@@ -14020,6 +14725,50 @@
       if (els.openDeleteAccountBtn) {
         els.openDeleteAccountBtn.addEventListener("click", openDeleteAccountModal);
       }
+      if (els.openFeedbackBtn) {
+        els.openFeedbackBtn.addEventListener("click", openFeedbackModal);
+      }
+      if (els.feedbackCategoryRow) {
+        els.feedbackCategoryRow.addEventListener("click", e => {
+          const btn = e.target.closest("[data-fb-cat]");
+          if (!btn) return;
+          playSFX("click");
+          session.feedbackCategory = btn.dataset.fbCat || "idea";
+          els.feedbackCategoryRow.querySelectorAll("[data-fb-cat]").forEach(b => {
+            b.classList.toggle("active", b === btn);
+          });
+        });
+      }
+      if (els.feedbackMoodRow) {
+        els.feedbackMoodRow.addEventListener("click", e => {
+          const btn = e.target.closest("[data-fb-mood]");
+          if (!btn) return;
+          playSFX("click");
+          session.feedbackMood = btn.dataset.fbMood || "ok";
+          els.feedbackMoodRow.querySelectorAll("[data-fb-mood]").forEach(b => {
+            b.classList.toggle("active", b === btn);
+          });
+        });
+      }
+      if (els.feedbackMessageInput && els.feedbackCharCount) {
+        els.feedbackMessageInput.addEventListener("input", () => {
+          els.feedbackCharCount.textContent = `${els.feedbackMessageInput.value.length} / 500`;
+        });
+      }
+      if (els.feedbackForm) {
+        els.feedbackForm.addEventListener("submit", handleFeedbackSubmit);
+      }
+      if (els.feedbackCancelBtn) {
+        els.feedbackCancelBtn.addEventListener("click", () => {
+          playSFX("click");
+          closeFeedbackModal();
+        });
+      }
+      if (els.feedbackModal) {
+        els.feedbackModal.addEventListener("click", e => {
+          if (e.target === els.feedbackModal) closeFeedbackModal();
+        });
+      }
       if (els.deleteAccountConfirmCheck && els.deleteAccountConfirmBtn) {
         els.deleteAccountConfirmCheck.addEventListener("change", () => {
           els.deleteAccountConfirmBtn.disabled = !els.deleteAccountConfirmCheck.checked;
@@ -14335,6 +15084,23 @@
           if (session.isAdmin) renderAdminDashboard(false);
         });
       }
+      if (els.adminTabFeedback) {
+        els.adminTabFeedback.addEventListener("click", () => {
+          playSFX("click");
+          session.adminTab = "feedback";
+          if (session.isAdmin) renderAdminDashboard(false);
+        });
+      }
+      if (els.adminFeedbackStatusFilter) {
+        els.adminFeedbackStatusFilter.addEventListener("change", () => {
+          if (session.isAdmin) renderAdminFeedbackInbox();
+        });
+      }
+      if (els.adminFeedbackCatFilter) {
+        els.adminFeedbackCatFilter.addEventListener("change", () => {
+          if (session.isAdmin) renderAdminFeedbackInbox();
+        });
+      }
       if (els.adminCardsRarityFilter) {
         els.adminCardsRarityFilter.addEventListener("change", () => {
           session.adminCardsFilter = els.adminCardsRarityFilter.value || "all";
@@ -14371,7 +15137,10 @@
       document.querySelectorAll("[data-close-modal]").forEach(btn => {
         btn.addEventListener("click", () => {
           playSFX("click");
-          const m = document.getElementById(btn.dataset.closeModal);
+          const id = btn.dataset.closeModal;
+          if (id === "feedbackModal") { closeFeedbackModal(); return; }
+          if (id === "deleteAccountModal") { closeDeleteAccountModal(); return; }
+          const m = document.getElementById(id);
           if (m) m.classList.remove("open");
         });
       });
