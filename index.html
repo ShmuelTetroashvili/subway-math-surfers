@@ -1872,6 +1872,75 @@
       opacity: 1;
     }
 
+    /* One-time First-Run Dash-to-Gate Tip Overlay */
+    .dash-tip-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+    }
+    .dash-tip-overlay.hidden { display: none !important; }
+    .dash-tip-card {
+      width: 100%;
+      max-width: 350px;
+      background: #FFFDF7;
+      border: 3px solid #38BDF8;
+      border-radius: 22px;
+      padding: 16px 18px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: dashTipPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes dashTipPop {
+      from { transform: scale(0.86) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .dash-tip-icon {
+      font-size: 2.3rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dash-tip-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .dash-tip-body {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.48;
+    }
+    .dash-tip-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .dash-tip-pill {
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #1E40AF;
+    }
+
     .runner-canvas {
       display: block;
       width: 100%;
@@ -4750,6 +4819,18 @@
           <div id="powerupInlineRow" class="powerup-inline-row hidden"></div>
         </div>
         <div id="skyBannerOverlay" class="sky-banner-overlay" aria-live="polite"></div>
+        <div id="dashTipOverlay" class="dash-tip-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dashTipTitle">
+          <div class="dash-tip-card">
+            <div class="dash-tip-icon">⬆️⚡</div>
+            <h3 id="dashTipTitle" class="dash-tip-title">יודעים את התשובה? זנקו ישר לשער!</h3>
+            <p class="dash-tip-body">לא צריך לחכות שהדמות תרוץ עד השער — ברגע שבחרתם נתיב אפשר לזנק מיד קדימה:</p>
+            <div class="dash-tip-pills">
+              <span class="dash-tip-pill">📱 החלקה למעלה ⬆️</span>
+              <span class="dash-tip-pill">⌨️ חץ למעלה ⬆️</span>
+            </div>
+            <button id="dashTipConfirmBtn" class="btn btn-3d btn-green btn-menu-mini" type="button" style="width:100%;">הבנתי! בואו נשחק 🚀</button>
+          </div>
+        </div>
       </div>
 
       <!-- Dedicated Zone 3: Bottom Companion Bubble & Thumb Controls Strip -->
@@ -5098,6 +5179,12 @@
         </div>
         <div class="howto-modal-step" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;align-items:center;gap:10px;">
+            <span class="howto-modal-icon">⚡</span>
+            <span><strong>טיפ מהיר:</strong> כבר יודעים את התשובה? החליקו <strong>למעלה ⬆️</strong> או לחצו <strong>חץ למעלה</strong> כדי לזנק ישר אל השער!</span>
+          </div>
+        </div>
+        <div class="howto-modal-step" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;gap:10px;">
             <span class="howto-modal-icon">3️⃣</span>
             <span>מרוויחים ⭐ כוכבים ו🪙 מטבעות ופותחים מתנות, חברים מלווים ואביזרים!</span>
           </div>
@@ -5290,9 +5377,9 @@
     </div>
   </div>
 
-  <script src="libs/three.min.js?v=5.2.1"></script>
-  <script src="libs/engine3d.js?v=5.2.1"></script>
-  <script src="libs/cloud.js?v=5.2.1"></script>
+  <script src="libs/three.min.js?v=5.3.0"></script>
+  <script src="libs/engine3d.js?v=5.3.0"></script>
+  <script src="libs/cloud.js?v=5.3.0"></script>
   <script>
     (() => {
       "use strict";
@@ -5306,8 +5393,9 @@
       const GUEST_TELEMETRY_KEY = "mult_surfer_guest_telemetry_v1";
       const FEEDBACK_COOLDOWNS_KEY = "mult_surfer_feedback_cooldowns_v1";
       const FEEDBACK_LOCAL_KEY = "mult_surfer_feedback_local_v1";
+      const DASH_TIP_SEEN_KEY = "mult_surfer_seen_dash_tip_v1";
       const FEEDBACK_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-      const APP_VERSION = "v5.2.1";
+      const APP_VERSION = "v5.3.0";
       const FEEDBACK_CATEGORY_LABELS = {
         idea: "💡 רעיון לשיפור",
         bug: "🐞 תקלה / באג",
@@ -7282,6 +7370,24 @@
           playTone(783.99, 0.08, 0.12, "sine", 0.13);
           playTone(659.25, 0.16, 0.16, "triangle", 0.13);
           playTone(523.25, 0.25, 0.22, "sine", 0.12);
+        } else if (type === "dash") {
+          // Energetic supersonic dash-to-gate whoosh!
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+            g.gain.setValueAtTime(0.14, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          } catch (e) {}
+          playTone(784, 0.03, 0.08, "sine", 0.10);
+          playTone(1046.5, 0.08, 0.10, "sine", 0.11);
         } else if (type === "boss_zap") {
           // Electric charge-up -> lightning throw -> thunderous zap into Boss!
           playTone(420, 0.00, 0.08, "sawtooth", 0.10);
@@ -8682,6 +8788,8 @@
         runnerCanvas: document.getElementById("runnerCanvas"),
         worldFlashOverlay: document.getElementById("worldFlashOverlay"),
         skyBannerOverlay: document.getElementById("skyBannerOverlay"),
+        dashTipOverlay: document.getElementById("dashTipOverlay"),
+        dashTipConfirmBtn: document.getElementById("dashTipConfirmBtn"),
         relaxedBar: document.getElementById("relaxedBar"),
         relaxedLaunchBtn: document.getElementById("relaxedLaunchBtn"),
         btnLaneLeft: document.getElementById("btnLaneLeft"),
@@ -12202,6 +12310,15 @@
           this.lastDt = 0.016;
           this.render();
           this.rafId = requestAnimationFrame(ts => this.loop(ts));
+
+          // One-time brief tip on first run explaining ArrowUp / Swipe-Up instant dash to gate!
+          if (!hasSeenDashTip() && els.dashTipOverlay) {
+            this.dashTipTimeoutId = setTimeout(() => {
+              this.dashTipTimeoutId = null;
+              if (!this.running || this.ending || hasSeenDashTip()) return;
+              showDashTipOverlay();
+            }, 380);
+          }
         },
 
         recordRunIfActive(endedBy = "home") {
@@ -12252,6 +12369,12 @@
             clearTimeout(this.gameOverTimeoutId);
             this.gameOverTimeoutId = null;
           }
+          if (this.dashTipTimeoutId) {
+            clearTimeout(this.dashTipTimeoutId);
+            this.dashTipTimeoutId = null;
+          }
+          if (els.dashTipOverlay) els.dashTipOverlay.classList.add("hidden");
+          session.dashTipOpen = false;
           if (this.rafId) {
             cancelAnimationFrame(this.rafId);
             this.rafId = null;
@@ -12609,6 +12732,25 @@
           }
         },
 
+        // Instant high-speed dash straight into the upcoming gate (ArrowUp / W / Swipe Up!)
+        dashToGate() {
+          if (!this.running || this.paused || this.ending) return;
+          if (!this.gate || this.gate.resolved || this.gate.dashing) return;
+          if (this.cardCelebrateTimer > 0 || this.bonkTimer > 0.35) return;
+
+          if (this.waitingAtGate) {
+            this.waitingAtGate = false;
+            els.relaxedBar.classList.remove("visible");
+          }
+          this.gate.releasedFromCalm = true;
+          this.gate.dashing = true;
+          this.gate.dashSpeed = Math.max(240, (Math.max(10, this.gate.z) - 2.5) / 0.22);
+          this.hopTimer = 0.22;
+          playSFX("dash");
+          this.spawnDust(this.visualLane, 10);
+          trackFeature("gateDashes", 1);
+        },
+
         addSkyPopup(text, color, isPriority = false) {
           // Strict single-slot upper-sky banner (never overlaps another popup, gates, or HUD)
           const item = {
@@ -12815,15 +12957,21 @@
             speed = Math.max(speed, 44);
           }
 
+          // Instant player-triggered supersonic Dash-to-Gate (ArrowUp / Swipe Up!)
+          const isGateDashing = Boolean(this.gate && !this.gate.resolved && this.gate.dashing && !this.ending);
+          if (isGateDashing) {
+            speed = this.gate.dashSpeed || 320;
+          }
+
           // Smooth slow-motion during new-card celebration so the full-screen jump & cards overhead shine!
-          if (this.cardCelebrateTimer > 0 && !this.ending) {
+          if (!isGateDashing && this.cardCelebrateTimer > 0 && !this.ending) {
             speed *= 0.16;
             // Safety cushion: never let an unresolved gate collide while celebrating card(s)!
             if (this.gate && !this.gate.resolved && this.gate.z < 24) speed = 0;
-          } else if (this.bonkTimer > 0 && !this.ending) {
+          } else if (!isGateDashing && this.bonkTimer > 0 && !this.ending) {
             // Brief slowdown while rubbing head after a wrong gate bonk
             speed *= 0.38;
-          } else if (this.bossAttackTimer > 0.22 && !this.ending) {
+          } else if (!isGateDashing && this.bossAttackTimer > 0.22 && !this.ending) {
             // Dramatic cinematic pace while hero leaps and throws gate electricity into the Boss!
             speed *= 0.55;
           }
@@ -12832,7 +12980,7 @@
           this.lastSpeed = speed;
 
           const diff = this.lane - this.visualLane;
-          this.visualLane += diff * Math.min(1, dt * 18);
+          this.visualLane += diff * Math.min(1, dt * (isGateDashing ? 34 : 18));
           if (Math.abs(diff) < 0.005) this.visualLane = this.lane;
           const targetCamX = (this.visualLane - 1) * 0.52;
           this.camX += (targetCamX - this.camX) * Math.min(1, dt * 10);
@@ -12906,29 +13054,35 @@
             });
           }
 
-          // Collect coins
+          // Collect coins (swept Z check ensures dashing at high speed still picks up every coin in lane!)
           const playerProj = this.project(this.visualLane, 0);
           for (const c of this.coins) {
             if (c.collected) continue;
+            const prevCoinZ = c.z;
             c.z -= speed * dt;
-            if (this.magnetTimer > 0 && c.z < 52 && c.z > -4) {
+            if (this.magnetTimer > 0 && c.z < 52 && prevCoinZ > -4) {
+              if (isGateDashing && c.z < 28) {
+                this.collectCoin(c);
+                continue;
+              }
               const cp = this.project(c.lane, c.z);
               c.pullX = (c.pullX ?? cp.x) + (playerProj.x - (c.pullX ?? cp.x)) * Math.min(1, dt * 12);
               c.pullY = (c.pullY ?? cp.y - 22 * cp.scale) + ((playerProj.y - 36) - (c.pullY ?? cp.y)) * Math.min(1, dt * 12);
               if (Math.hypot(c.pullX - playerProj.x, c.pullY - (playerProj.y - 36)) < 26) {
                 this.collectCoin(c);
               }
-            } else if (c.z < 6 && c.z > -5 && Math.abs(c.lane - this.visualLane) < 0.48) {
+            } else if (c.z < 6 && prevCoinZ > -5 && (Math.abs(c.lane - this.visualLane) < 0.48 || (isGateDashing && c.lane === this.lane))) {
               this.collectCoin(c);
             }
           }
           this.coins = this.coins.filter(c => !c.collected && c.z > -12);
 
-          // Collect power-ups
+          // Collect power-ups (swept Z check during dash too!)
           for (const pu of this.powerups) {
             if (pu.collected) continue;
+            const prevPuZ = pu.z;
             pu.z -= speed * dt;
-            if (pu.z < 7 && pu.z > -5 && Math.abs(pu.lane - this.visualLane) < 0.52) {
+            if (pu.z < 7 && prevPuZ > -5 && (Math.abs(pu.lane - this.visualLane) < 0.52 || (isGateDashing && pu.lane === this.lane))) {
               pu.collected = true;
               if (pu.type === "magnet") {
                 const activePetMag = getActiveCompanion(session.profile);
@@ -12967,6 +13121,11 @@
             }
 
             if (!this.gate.resolved && this.gate.z <= 2.5) {
+              if (this.gate.dashing) {
+                this.gate.z = 2.0; // Prevent high-speed dash overshoot so celebration & Boss lightning shine cleanly!
+                this.gate.dashing = false;
+                this.visualLane = this.lane;
+              }
               this.gate.resolved = true;
               this.resolveGate(this.gate);
             }
@@ -14647,45 +14806,102 @@
       /* =======================================================================
          12. INPUT CONTROLS (SWIPE, TAP LANE, THUMB BUTTONS, KEYBOARD)
       ======================================================================= */
-      let ptrX = 0, ptrY = 0, ptrSwiped = false;
+      function hasSeenDashTip() {
+        try {
+          if (localStorage.getItem(DASH_TIP_SEEN_KEY) === "1") return true;
+        } catch (e) {}
+        return Boolean(session.profile && session.profile.hasSeenDashTip);
+      }
+
+      function markDashTipSeen() {
+        try { localStorage.setItem(DASH_TIP_SEEN_KEY, "1"); } catch (e) {}
+        if (session.profile) session.profile.hasSeenDashTip = true;
+      }
+
+      function showDashTipOverlay() {
+        if (!els.dashTipOverlay || !Runner.running || Runner.ending) return;
+        session.dashTipOpen = true;
+        Runner.setPaused(true);
+        els.dashTipOverlay.classList.remove("hidden");
+      }
+
+      function dismissDashTipOverlay() {
+        if (!session.dashTipOpen) return;
+        session.dashTipOpen = false;
+        markDashTipSeen();
+        if (els.dashTipOverlay) els.dashTipOverlay.classList.add("hidden");
+        if (Runner.running) Runner.setPaused(false);
+      }
+
+      let ptrX = 0, ptrY = 0, ptrDown = false, ptrSwiped = false;
 
       els.runnerCanvas.addEventListener("pointerdown", e => {
         if (!Runner.running || Runner.paused || Runner.ending) return;
         ptrX = e.clientX;
         ptrY = e.clientY;
+        ptrDown = true;
         ptrSwiped = false;
       });
 
       els.runnerCanvas.addEventListener("pointermove", e => {
-        if (!Runner.running || Runner.paused || Runner.ending || ptrSwiped) return;
+        if (!ptrDown || !Runner.running || Runner.paused || Runner.ending || ptrSwiped) return;
         const dx = e.clientX - ptrX;
         const dy = e.clientY - ptrY;
         if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) {
           ptrSwiped = true;
           Runner.moveDelta(dx > 0 ? 1 : -1);
-        } else if (dy < -32 && Math.abs(dy) > Math.abs(dx) && Runner.waitingAtGate) {
+        } else if (dy < -28 && Math.abs(dy) > Math.abs(dx)) {
           ptrSwiped = true;
-          Runner.launchRelaxed();
+          Runner.dashToGate();
         }
       });
 
       els.runnerCanvas.addEventListener("pointerup", e => {
-        if (!Runner.running || Runner.paused || Runner.ending || ptrSwiped) return;
+        const wasDown = ptrDown;
+        ptrDown = false;
+        if (!wasDown || !Runner.running || Runner.paused || Runner.ending || ptrSwiped) return;
         const rect = els.runnerCanvas.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width;
         const tappedLane = relX < 0.34 ? 0 : (relX > 0.66 ? 2 : 1);
         if (Runner.waitingAtGate && tappedLane === Runner.lane) {
-          Runner.launchRelaxed();
+          Runner.dashToGate();
         } else {
           Runner.switchLane(tappedLane);
         }
       });
 
+      els.runnerCanvas.addEventListener("pointercancel", () => {
+        ptrDown = false;
+        ptrSwiped = false;
+      });
+
       els.btnLaneLeft.addEventListener("pointerdown", e => { e.preventDefault(); Runner.moveDelta(-1); });
       els.btnLaneRight.addEventListener("pointerdown", e => { e.preventDefault(); Runner.moveDelta(1); });
-      els.relaxedLaunchBtn.addEventListener("click", () => Runner.launchRelaxed());
+      els.relaxedLaunchBtn.addEventListener("click", () => Runner.dashToGate());
+      if (els.dashTipConfirmBtn) {
+        els.dashTipConfirmBtn.addEventListener("click", () => {
+          playSFX("click");
+          dismissDashTipOverlay();
+        });
+      }
+      if (els.dashTipOverlay) {
+        els.dashTipOverlay.addEventListener("click", e => {
+          if (e.target === els.dashTipOverlay) {
+            playSFX("click");
+            dismissDashTipOverlay();
+          }
+        });
+      }
 
       document.addEventListener("keydown", e => {
+        if (session.dashTipOpen) {
+          if (e.key === "ArrowUp" || e.key === " " || e.key === "Enter" || e.key === "Escape") {
+            e.preventDefault();
+            playSFX("click");
+            dismissDashTipOverlay();
+          }
+          return;
+        }
         if (!Runner.running || Runner.paused || Runner.ending) return;
         if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
           e.preventDefault();
@@ -14693,10 +14909,13 @@
         } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
           e.preventDefault();
           Runner.moveDelta(1);
-        } else if (e.key === "ArrowUp" || e.key === " " || e.key === "Enter") {
+        } else if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+          e.preventDefault();
+          Runner.dashToGate();
+        } else if (e.key === " " || e.key === "Enter") {
           if (Runner.waitingAtGate) {
             e.preventDefault();
-            Runner.launchRelaxed();
+            Runner.dashToGate();
           }
         }
       });

@@ -6109,13 +6109,14 @@
         });
       }
 
+      const isDashingNow = Boolean(runner.gate && runner.gate.dashing && !runner.gate.resolved);
       if (speedLinesGroup) {
-        const showStreaks = (Boolean(fastMode) || runner.turboTimer > 0) && speed > 4 && !runner.ending;
+        const showStreaks = (Boolean(fastMode) || runner.turboTimer > 0 || isDashingNow) && speed > 4 && !runner.ending;
         speedLinesGroup.visible = showStreaks;
         if (showStreaks) {
-          speedStreakMat.color.set(runner.turboTimer > 0 ? "#F472B6" : "#FEF08A");
+          speedStreakMat.color.set(isDashingNow ? "#38BDF8" : (runner.turboTimer > 0 ? "#F472B6" : "#FEF08A"));
           for (const st of speedStreaks) {
-            st.position.z += dzWorld * 1.65;
+            st.position.z += dzWorld * (isDashingNow ? 2.4 : 1.65);
             if (st.position.z > 9) st.position.z -= 114;
           }
         }
@@ -6301,9 +6302,11 @@
       camera.position.x = smoothCamX;
 
       const baseFov = camera.aspect < 0.85 ? 64 : 52;
-      const targetFov = runner.turboTimer > 0 && zb < 0.2 ? baseFov + 5 : baseFov;
+      const targetFov = isDashingNow && zb < 0.2
+        ? baseFov + 8
+        : (runner.turboTimer > 0 && zb < 0.2 ? baseFov + 5 : baseFov);
       if (Math.abs(camera.fov - targetFov) > 0.05) {
-        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * (isDashingNow ? 16 : 8));
         camera.updateProjectionMatrix();
       }
 
